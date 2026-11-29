@@ -2,6 +2,12 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.3 — 2026-11-29
+
+- Dialog and drawer: on older Safari the body of a tall dialog no longer runs out of it, cut at the bottom of the screen: the
+  header and the footer keep their size and the body shrinks and scrolls (`min-height: 0`); `100vh` stands in where `100dvh` is
+  unknown.
+
 ## 1.3.2 — 2026-11-28
 
 - Sheets on phones (`sheet-on-mobile`, still opt-in: without it nothing changes): the dropdown, the context menu, the info tip,
