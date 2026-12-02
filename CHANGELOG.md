@@ -2,6 +2,22 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.4 — 2026-12-02
+
+- Code block: the line numbers keep a column of their own. From line 10 on they ran past it, and code scrolled sideways (most
+  code on a phone) ran into them; now it slides under them. With `wrap`, the rest of a long line starts under its code again,
+  not slightly to the left of it.
+- Code block and inline code: phones keep the text at the size it was given (`text-size-adjust: 100%`), so the browser cannot
+  enlarge some lines of a block and not the others.
+- Security: charts no longer let the data write markup. The `color` of a series is used only when it is a real CSS colour
+  (otherwise the palette colour), and the values in the hidden table read by screen readers are escaped; before, a series
+  colour or a value that came from an API could run a script in the page.
+- Security: a search suggestion or a command (`sav-search`, `sav-command`) goes only to relative, http(s), `mailto:` and `tel:`
+  addresses: a `javascript:` or `data:` `href` that came with the data is ignored.
+- Security: the `id` of a `sav-tab` is escaped in the tab list; `sav-input type="password"` and `sav-password` send their value
+  with the form but no longer keep it as state the browser restores (back button, reopened tab), like a native password field.
+- The highlighter and the dedenting of code blocks take linear time: a very long name or many blank lines no longer freeze the page.
+
 ## 1.3.3 — 2026-11-29
 
 - Dialog and drawer: on older Safari the body of a tall dialog no longer runs out of it, cut at the bottom of the screen: the
