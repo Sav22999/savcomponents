@@ -437,7 +437,7 @@ window.SAVC_DOCS = [
 <sav-date-picker label="The phone's own picker" native-on-mobile placeholder="Native on phones"></sav-date-picker>` },
     ],
     attrs: [['mode', 'date · month · year · datetime', 'What to pick. Values: 2026-11-16, 2026-11, 2026, 2026-11-16T10:30. datetime shows the time (hours and minutes) under the calendar: a day keeps the panel open, Done closes it, Now picks this moment.'], ['value · min · max', 'ISO date', 'Same format as the mode (min and max of a datetime limit the days).'], ['label · help · placeholder', 'string', ''],
-      ['locale', 'string', 'Language of names and the first day of the week; default the page language.'], ['first-day', 'number', '0 = Sunday, 1 = Monday…'], ['format', 'short · medium · long · full', 'How the chosen date is written.'],
+      ['locale', 'string', 'Language of names and the first day of the week; default the page language.'], ['time-zone', 'IANA zone', 'mode="datetime": the zone of the time, shown after it; el.timeZone.'], ['first-day', 'number', '0 = Sunday, 1 = Monday…'], ['format', 'short · medium · long · full', 'How the chosen date is written.'],
       ['clearable', 'boolean', ''], ['sheet-on-mobile · native-on-mobile · native', 'boolean', 'How it opens on phones.'], ['size', 'sm · md · lg', ''], ['name · required · disabled · readonly', '', 'Form behaviour.'], ['auto-text', 'boolean', 'The chosen day and today are black or white, whichever is readable on what is behind them (WCAG AA, at least 4.5:1), also with your own colours.'], ['placement', 'bottom-start · bottom-end · top-start · top-end', 'Where the calendar opens, when there is room.']],
     events: [['input · change', 'When a date is chosen.'], ['sav-show · sav-hide', 'The list or calendar opened or closed.']],
   },
@@ -449,13 +449,15 @@ window.SAVC_DOCS = [
 <sav-time-picker label="Every 15 minutes" step="15" placeholder="Pick a time" sheet-on-mobile></sav-time-picker>
 <sav-time-picker label="12 hours" hour-cycle="12" value="18:45"></sav-time-picker>
 <sav-time-picker label="Office hours" min="08:00" max="18:00" native-on-mobile help="From 8 to 18."></sav-time-picker>` },
+      { title: 'Time zone', html: `<sav-time-picker label="In New York" value="09:00" time-zone="America/New_York"></sav-time-picker>
+<sav-time-picker label="Meeting (choose the zone)" value="15:30" time-zone-select help="Without time-zone: the zone of this device."></sav-time-picker>` },
       { title: 'On phones', html: `<sav-time-picker label="Sheet from the bottom" sheet-on-mobile placeholder="Try it at phone width"></sav-time-picker>
 <sav-time-picker label="Columns under the field" placeholder="As on wide screens"></sav-time-picker>
 <sav-time-picker label="The phone's own picker" native-on-mobile placeholder="Native on phones"></sav-time-picker>` },
     ],
-    attrs: [['value · min · max', 'HH:MM', '24-hour time.'], ['step', 'number', 'Minutes between choices, default 5.'], ['hour-cycle', '12 · 24', 'Default from the language.'], ['locale', 'string', ''],
+    attrs: [['value · min · max', 'HH:MM', '24-hour time.'], ['step', 'number', 'Minutes between choices, default 5.'], ['hour-cycle', '12 · 24', 'Default from the language.'], ['time-zone', 'IANA zone (Europe/Rome)', 'The zone of the time, shown after it; default the zone of the device. Read and set with el.timeZone.'], ['time-zone-select', 'boolean', 'A list of every zone under the columns, to choose it.'], ['locale', 'string', ''],
       ['label · help · placeholder', 'string', ''], ['clearable', 'boolean', ''], ['sheet-on-mobile · native-on-mobile · native', 'boolean', 'How it opens on phones.'], ['size', 'sm · md · lg', ''], ['name · required · disabled · readonly', '', 'Form behaviour.'], ['auto-text', 'boolean', 'The chosen time is black or white, whichever is readable on its highlight (WCAG AA, at least 4.5:1), also with your own colours.'], ['placement', 'bottom-start · bottom-end · top-start · top-end', 'Where the list opens, when there is room.']],
-    events: [['input', 'At every change in the columns.'], ['change', 'When the popup closes with a new time.'], ['sav-show · sav-hide', 'The list or calendar opened or closed.']],
+    events: [['input', 'At every change in the columns, and when the zone changes.'], ['change', 'When the popup closes with a new time, or the zone is changed.'], ['sav-show · sav-hide', 'The list or calendar opened or closed.']],
   },
   {
     id: 'checkbox', name: 'Checkbox & Switch', play: { tag: 'sav-switch', tags: [{ tag: 'sav-switch', label: 'Switch' }, { tag: 'sav-checkbox', label: 'Checkbox' }], text: 'Notifications', attrs: { checked: true } }, tag: 'sav-checkbox · sav-switch', group: 'Forms', icon: 'square-check',

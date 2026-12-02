@@ -2,6 +2,16 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.5 — 2026-12-02
+
+- Time picker: the time zone. `time-zone="Europe/Rome"` says in which zone the time is (its short name follows the time in the
+  field: CET, GMT-5…); `time-zone-select` adds a `sav-select` with search under the columns: every zone with its offset, the zone of
+  the device marked, so the person can choose it. Without them nothing changes. The zone is read and set with `el.timeZone` (the zone of
+  the device when none was given); changing it fires `input` and `change`. The value stays 24-hour `HH:MM`. «Now» gives the time
+  of now in the zone of the field.
+- Date picker, `mode="datetime"`: `time-zone` too. The zone follows the date and time in the field and «Now» is the moment of
+  now in that zone; `el.timeZone` reads it.
+
 ## 1.3.4 — 2026-12-02
 
 - Code block: the line numbers keep a column of their own. From line 10 on they ran past it, and code scrolled sideways (most
