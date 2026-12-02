@@ -28,9 +28,10 @@
   const A = { installed: false, savaccount: false, user: null, csrf: '', favs: new Set(), items: [], ready: false };
 
   // The accounts API lives on saveriomorelli.com (it has the database); this site is static.
-  // A developer can point the docs to another API with localStorage "savc-api".
+  // A developer can point the docs to another API with localStorage "savc-api", only on their own computer: on the site a script
+  // that wrote it once would receive every later password and token.
   let API = document.querySelector('meta[name="savc-api"]')?.content || 'https://www.saveriomorelli.com/projects/savcomponents/api/';
-  try { API = localStorage.getItem('savc-api') || API; } catch {}
+  try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API = localStorage.getItem('savc-api') || API; } catch {}
   const tokenStore = {
     get() { try { return localStorage.getItem('savc-token') || ''; } catch { return ''; } },
     set(t) { try { t ? localStorage.setItem('savc-token', t) : localStorage.removeItem('savc-token'); } catch {} },

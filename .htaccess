@@ -1,13 +1,15 @@
 # SavComponents — savcomponents.com (Aruba, Apache)
 
 DirectoryIndex index.html
+Options -Indexes
 
 # Old hosting file (phpinfo): never serve it, in case a copy is still on the server
 <Files "ver.php">
   Require all denied
 </Files>
-# Tools, caches and repository files are not for the browser
-RedirectMatch 404 ^/(tools|cache|academy-android|\.git|\.idea)(/|$)
+# Tools, caches (the salt of the usage count is there) and repository folders (.git, .claude, .github, .agent…) are not
+# for the browser; only .well-known (the links of the Academy app) is
+RedirectMatch 404 ^/(tools|cache|academy-android|\.(?!well-known/)[^/]+)(/|$)
 <FilesMatch "^\.|\.(md|sh)$">
   Require all denied
 </FilesMatch>
@@ -26,6 +28,11 @@ RedirectMatch 404 ^/(tools|cache|academy-android|\.git|\.idea)(/|$)
 </IfModule>
 
 <IfModule mod_headers.c>
+  # Always https; files are what their type says; other sites cannot frame the pages (the accounts live here)
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
   # The site itself (pages, docs scripts and styles, dist/) has no version in its address: browsers must check for a newer
   # copy every time (they reuse it when unchanged), so an update shows up at once. Released versions keep their long cache.
   # "private": only the visitor's browser may keep a copy, not the hosting's proxy cache (Aruba's served an old home page

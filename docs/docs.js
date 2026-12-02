@@ -1054,7 +1054,7 @@ input.addEventListener('change', () => console.log(input.value));`, 'ts')}
     playMarkup, knobsFor, richField, dataEditor, wireData, keysJoin, keysField, applyDeps, multiValue, multiAttrs, multiAttr, knobLabel, jsonOk, plain, titleCase, slug, libUrl: LIB_URL, sriAttr, store, hashParts,
     themeConfig: () => ({ style: store.get('savc-style', 'tilt'), mode: store.get('savc-mode', 'auto'), tokens: themeTokens(), settings: { ...theme } }),
     applyThemeConfig(cfg) {
-      theme = { ...(cfg.settings || {}) };
+      theme = cleanTheme(cfg.settings);
       store.set('savc-style', cfg.style || 'tilt');
       Sav.setStyle(cfg.style || 'tilt');
       applyTheme();
@@ -1146,7 +1146,17 @@ input.addEventListener('change', () => console.log(input.value));`, 'ts')}
   const DENSITY = { compact: ['1.75rem', '2.125rem', '2.625rem'], normal: ['2rem', '2.5rem', '3rem'], comfortable: ['2.25rem', '2.875rem', '3.5rem'] };
   const COLOR_KEYS = ['primary', 'success', 'warning', 'danger', 'neutral'];
 
-  let theme = store.get('savc-theme', {});
+  /** Settings of the customiser that come from the browser or from a saved theme go into its HTML: only plain values stay
+      (numbers, true/false, colours, font and option names), never markup or quotes. */
+  function cleanTheme(o) {
+    const out = {};
+    if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) {
+      if (!/^[A-Za-z][\w-]{0,30}$/.test(k)) continue;
+      if (typeof v === 'number' && Number.isFinite(v) || typeof v === 'boolean' || typeof v === 'string' && /^[\w#.,%() +-]{0,60}$/.test(v)) out[k] = v;
+    }
+    return out;
+  }
+  let theme = cleanTheme(store.get('savc-theme', {}));
 
   /** Picks dark or light text for a solid background */
   function onColor(hex) {
@@ -1203,10 +1213,11 @@ input.addEventListener('change', () => console.log(input.value));`, 'ts')}
 
   function renderThemer() {
     const body = $('#themerBody');
-    const mode = store.get('savc-mode', 'auto');
+    const mode = ['light', 'dark', 'auto'].includes(store.get('savc-mode', 'auto')) ? store.get('savc-mode', 'auto') : 'auto';
+    const style = Sav.styles.includes(store.get('savc-style', 'tilt')) ? store.get('savc-style', 'tilt') : 'tilt';
     body.innerHTML = `
       <div class="t-sec"><div class="t-lbl">Presets</div><div class="presets">${Object.entries(PRESETS).map(([n, p]) => `<sav-button class="preset" appearance="outline" variant="neutral" size="sm" block data-p="${n}"><span class="pv" slot="prefix" aria-hidden="true">${COLOR_KEYS.slice(0, 4).map((k) => `<i style="background:${p[k] || defaultColor(k)}"></i>`).join('')}</span>${n}</sav-button>`).join('')}</div></div>
-      <div class="t-sec"><sav-select id="tStyle" label="Style" size="sm" value="${store.get('savc-style', 'tilt')}" help="${STYLE_INFO[store.get('savc-style', 'tilt')][1]}">${Sav.styles.map((s) => `<option value="${s}">${STYLE_INFO[s][0]}</option>`).join('')}</sav-select></div>
+      <div class="t-sec"><sav-select id="tStyle" label="Style" size="sm" value="${style}" help="${STYLE_INFO[style][1]}">${Sav.styles.map((s) => `<option value="${s}">${STYLE_INFO[s][0]}</option>`).join('')}</sav-select></div>
       <div class="t-sec"><sav-radio-group label="Mode" appearance="buttons" size="sm" id="tMode" value="${mode}"><sav-radio value="light">Light</sav-radio><sav-radio value="dark">Dark</sav-radio><sav-radio value="auto">System</sav-radio></sav-radio-group></div>
       <div class="t-sec"><div class="t-lbl">Colours</div><div class="colors">${COLOR_KEYS.map((k) => `<sav-color-picker size="sm" data-k="${k}" label="${k[0].toUpperCase() + k.slice(1)}" value="${theme[k] || defaultColor(k)}"></sav-color-picker>`).join('')}</div></div>
       <div class="t-sec"><sav-range id="tRadius" label="Corner radius" min="0" max="20" value="${theme.radius ?? parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sav-radius'))}" show-value unit="px"></sav-range></div>

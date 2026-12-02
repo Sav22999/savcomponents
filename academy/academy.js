@@ -123,7 +123,7 @@
 
   /* ================================================================ account: the SavComponents account (same token as the portal) */
   let API = document.querySelector('meta[name="savc-api"]')?.content || 'https://www.saveriomorelli.com/projects/savcomponents/api/';
-  try { API = localStorage.getItem('savc-api') || API; } catch {}
+  try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API = localStorage.getItem('savc-api') || API; } catch {} // only for local tests
   const token = { get: () => { try { return localStorage.getItem('savc-token') || ''; } catch { return ''; } }, set: (t) => { try { t ? localStorage.setItem('savc-token', t) : localStorage.removeItem('savc-token'); } catch {} } };
   const ERR = {
     unauthenticated: 'Please sign in again.', disabled: 'This account has been disabled.', email_unverified: 'Confirm your email first: check your inbox.',

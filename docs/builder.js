@@ -107,13 +107,17 @@
 
   /* ------------------------------------------------------------ settings that come from outside (a shared link, a saved item) */
 
-  /** The HTML inside the component, without scripts, frames or event handlers: a link can carry any text. */
+  /** The HTML inside the component, without scripts, frames or event handlers: a link can carry any text.
+      Addresses are read the way the browser reads them (new URL drops tabs and line breaks, so "java&#9;script:" is caught)
+      and only http(s), mailto and tel stay; SVG and MathML go entirely (their <a>, <animate> and <set> can make links). */
+  const URL_ATTR = /^(href|src|srcset|action|formaction|xlink:href|poster|background|cite|data|ping|codebase|manifest|lowsrc|dynsrc)$/i;
+  const goodUrl = (v) => { try { return /^(https?|mailto|tel):$/.test(new URL(v, location.href).protocol); } catch { return false; } };
   function safeHtml(html) {
     const t = document.createElement('template');
     t.innerHTML = String(html || '');
-    t.content.querySelectorAll('script, iframe, object, embed, link, meta, style, base, form, frame, frameset').forEach((n) => n.remove());
+    t.content.querySelectorAll('script, iframe, object, embed, applet, link, meta, style, base, form, frame, frameset, svg, math, map, area, portal, template, noscript, xmp, noembed, noframes').forEach((n) => n.remove());
     t.content.querySelectorAll('*').forEach((el) => {
-      for (const a of [...el.attributes]) if (/^on/i.test(a.name) || /^\s*(javascript|data|vbscript):/i.test(a.value) && /^(href|src|action|formaction|xlink:href|srcdoc)$/i.test(a.name) || a.name === 'srcdoc') el.removeAttribute(a.name);
+      for (const a of [...el.attributes]) if (/^on/i.test(a.name) || a.name === 'srcdoc' || a.name.includes(':') || (URL_ATTR.test(a.name) && !goodUrl(a.value))) el.removeAttribute(a.name);
     });
     return t.innerHTML;
   }
@@ -794,7 +798,7 @@
     // the scale follows the room (window resized, panel folded) and the height of what is shown (a menu that opens, a longer text)
     // the preview is for trying: its links and forms do not leave the builder (the settings would be lost); the event log still sees the click
     const pv = $('#bldPreview');
-    pv.addEventListener('click', (e) => { if (e.composedPath().some((n) => n.localName === 'a' && n.hasAttribute?.('href'))) e.preventDefault(); });
+    pv.addEventListener('click', (e) => { if (e.composedPath().some((n) => (n.localName === 'a' || n.localName === 'area') && n.hasAttribute?.('href'))) e.preventDefault(); });
     pv.addEventListener('submit', (e) => e.preventDefault(), true);
     // suggestions and commands with a link would open it from code: in the preview they only close
     for (const t of ['sav-pick', 'sav-select']) pv.addEventListener(t, (e) => { if (e.detail?.item?.href) { e.preventDefault(); e.target.hide?.(); e.target.close?.(); } });

@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 const OWN_HOSTS = ['savcomponents.com', 'www.savcomponents.com'];
 const KEEP_MONTHS = 24;
+const LOG_MAX_BYTES = 8 * 1024 * 1024; // about 200,000 lines (site, day, version) in a month
 
 $dir = __DIR__ . '/cache/usage';
 
@@ -33,11 +34,6 @@ if (!preg_match('/^\d+\.\d+\.\d+$/', $v) || !in_array($f, ['sav.js', 'sav.css'],
 }
 $file = __DIR__ . "/v/$v/$f";
 
-try {
-    count_site($dir, $v);
-} catch (Throwable $e) { /* counting never stops the library */
-}
-
 // the same answer as the static file: a released version never changes, so it is cached for a year
 $size = filesize($file);
 $mtime = filemtime($file);
@@ -50,10 +46,16 @@ header('ETag: ' . $etag);
 header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $mtime) . ' GMT');
 if (trim((string)($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $etag) {
     http_response_code(304);
-    exit;
+} else {
+    header('Content-Length: ' . $size);
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') readfile($file);
 }
-header('Content-Length: ' . $size);
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') readfile($file);
+// counted only after the file has left: however busy the log is, nobody waits for it
+if (function_exists('fastcgi_finish_request')) fastcgi_finish_request(); else flush();
+try {
+    count_site($dir, $v);
+} catch (Throwable $e) { /* counting never stops the library */
+}
 exit;
 
 /** The site of the page that loads the library: the host of the Referer (or Origin), or '' when it does not count. */
@@ -83,9 +85,13 @@ function count_site(string $dir, string $version): void
     $id = substr(hash_hmac('sha256', $host, $salt), 0, 20);
 
     $day = gmdate('Y-m-d');
-    $fh = @fopen("$dir/" . substr($day, 0, 7) . '.log', 'c+');
+    $log = "$dir/" . substr($day, 0, 7) . '.log';
+    // the Origin and Referer headers can be made up: a month that grew this big is being filled on purpose, stop counting it
+    if (is_file($log) && filesize($log) > LOG_MAX_BYTES) return;
+    $fh = @fopen($log, 'c+');
     if (!$fh) return;
-    if (flock($fh, LOCK_EX)) {
+    // another request is writing: this visit is skipped rather than queued
+    if (flock($fh, LOCK_EX | LOCK_NB)) {
         // one line per site, day and version: "2026-11-22 <hash> 1.0.0"
         $line = "$day $id $version";
         $seen = false;

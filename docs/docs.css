@@ -31,7 +31,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-padding-top: calc(var(--top-h) + 16px); }
+html { scroll-padding-top: calc(var(--top-h) + 16px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { min-height: 100vh; }
 a { color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)); }
 code { font-family: var(--sav-font-mono); font-size: .86em; padding: .1em .35em; border-radius: var(--sav-radius-sm); background: var(--sav-color-surface-2); color: var(--sav-color-text); }

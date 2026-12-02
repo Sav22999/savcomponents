@@ -45,7 +45,10 @@ if (function_exists('curl_init')) {
 
 if ($status === 200 && is_string($css)) {
     if (!is_dir($dir)) @mkdir($dir, 0755, true);
-    @file_put_contents($file, $css, LOCK_EX);
+    // written aside and then renamed: a request at the same moment reads the old copy or the new one, never half of it
+    $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
+    if (@file_put_contents($tmp, $css) !== false && @rename($tmp, $file)) $tmp = '';
+    if ($tmp !== '') @unlink($tmp);
     header('Cache-Control: public, max-age=' . TTL);
     echo $css;
 } elseif ($status === 404) {
