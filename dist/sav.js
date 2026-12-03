@@ -1,12 +1,12 @@
 /*!
- * SavComponents v1.3.6 — web components, no dependencies
+ * SavComponents v1.3.7 — web components, no dependencies
  * Load dist/sav.css first: every component reads its --sav-* custom properties.
  */
 (() => {
   'use strict';
   if (window.Sav && window.Sav.version) return;
 
-  const Sav = (window.Sav = { version: '1.3.6' });
+  const Sav = (window.Sav = { version: '1.3.7' });
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -6647,7 +6647,9 @@
       :host { display: block; }
       .m { display: grid; gap: 2px; padding: var(--padding, .35rem); border-radius: var(--sav-radius); }
       :host([appearance="card"]) .m, :host([data-flyout]) .m { border: var(--sav-border-width) solid var(--sav-color-border); background: var(--sav-color-surface); background-image: var(--sav-sheen, none); box-shadow: var(--sav-shadow-sm); }
-      :host([data-flyout]) .m { box-shadow: var(--sav-shadow-lg); min-width: 12rem; }
+      /* a submenu that drops down from a bar or flies out of a rail floats over the page: the panel of the popups (thicker in Glass) */
+      :host([data-flyout]) .m { background-color: var(--sav-color-panel, var(--sav-color-surface)); box-shadow: var(--sav-panel-shadow, var(--sav-shadow-lg)); min-width: 12rem;
+                                -webkit-backdrop-filter: var(--sav-backdrop, none); backdrop-filter: var(--sav-backdrop, none); }
       :host([data-nested]:not([data-flyout])) .m { padding: 2px 0 2px .9rem; }
       :host([orientation="horizontal"]) .m { display: flex; align-items: center; flex-wrap: wrap; }
       :host([collapsed]) { width: max-content; }
@@ -8802,7 +8804,7 @@
       dialog::backdrop { background: var(--sav-color-overlay, rgb(0 0 0 / .35)); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
       dialog[open] { animation: sav-cmd calc(.16s * var(--sav-motion, 1)) var(--sav-easing); }
       .pnl { position: relative; isolation: isolate; display: flex; flex-direction: column; max-height: inherit; border-radius: var(--sav-radius-lg); font-family: var(--sav-font); }
-      .pnl::before { content: ""; position: absolute; inset: 0; z-index: -1; border: var(--sav-border-width) solid var(--sav-color-border); border-radius: inherit; background: var(--sav-color-surface);
+      .pnl::before { content: ""; position: absolute; inset: 0; z-index: -1; border: var(--sav-border-width) solid var(--sav-color-border); border-radius: inherit; background: var(--sav-color-panel, var(--sav-color-surface));
                      background-image: var(--sav-sheen, none); box-shadow: var(--sav-panel-shadow, var(--sav-shadow-lg)); -webkit-backdrop-filter: var(--sav-backdrop, none); backdrop-filter: var(--sav-backdrop, none); transform: rotate(${PANEL_TILT}); }
       .q { display: flex; align-items: center; gap: .65rem; padding: .85rem 1rem; border-bottom: var(--sav-border-width) solid var(--sav-color-border); }
       .q svg { width: 1.15rem; height: 1.15rem; color: var(--sav-color-text-muted); flex: none; }

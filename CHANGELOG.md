@@ -2,6 +2,12 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.7 — 2026-12-03
+
+- Glass: the submenus of `sav-menu` (dropping down from a horizontal bar, flying out of a rail) and the panel of
+  `sav-command` get `--sav-color-panel` and the blur behind, like the other popups since 1.3.6: the page under them no longer
+  shows through.
+
 ## 1.3.6 — 2026-12-03
 
 - Date picker: `mode="datetime"` with `time-zone` written in the page no longer stops the library. When the field was already in
