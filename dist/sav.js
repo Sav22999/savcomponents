@@ -1,12 +1,12 @@
 /*!
- * SavComponents v1.3.5 — web components, no dependencies
+ * SavComponents v1.3.6 — web components, no dependencies
  * Load dist/sav.css first: every component reads its --sav-* custom properties.
  */
 (() => {
   'use strict';
   if (window.Sav && window.Sav.version) return;
 
-  const Sav = (window.Sav = { version: '1.3.5' });
+  const Sav = (window.Sav = { version: '1.3.6' });
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -534,7 +534,9 @@
   const panelLayer = (sel) => `
     ${sel} { isolation: isolate; overflow: visible; background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
     ${sel}::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border: var(--sav-border-width) solid var(--sav-color-border); border-radius: inherit;
-      background: var(--sav-color-surface); background-image: var(--sav-sheen, none); box-shadow: var(--sav-panel-shadow, var(--sav-shadow-lg)); -webkit-backdrop-filter: var(--sav-backdrop, none); backdrop-filter: var(--sav-backdrop, none);
+      /* --sav-color-panel: what floats over the page (menus, lists, pickers). Only Glass sets it, thicker than its cards, so
+         the text under a menu does not show through; elsewhere it is the surface colour */
+      background: var(--sav-color-panel, var(--sav-color-surface)); background-image: var(--sav-sheen, none); box-shadow: var(--sav-panel-shadow, var(--sav-shadow-lg)); -webkit-backdrop-filter: var(--sav-backdrop, none); backdrop-filter: var(--sav-backdrop, none);
       transform: rotate(${PANEL_TILT}); }
     /* like the card in Tilt: a tinted plate of the same size leaning the other way, instead of an offset shadow */
     ${sel}::after { content: ""; display: var(--sav-panel-back, none); position: absolute; inset: 0; z-index: -2; pointer-events: none; border-radius: inherit;
@@ -2139,6 +2141,13 @@
   };
   const userLocale = (el) => safeLocale(el.getAttribute('locale')) || safeLocale(el.closest('[lang]')?.getAttribute('lang')) || safeLocale(navigator.language) || 'en';
   const pad = (n) => String(n).padStart(2, '0');
+  /* The time zone, for both pickers. These live here, before the two classes: an element that is already in the page is
+     upgraded the moment its class is defined, so sav-date-picker (defined first) cannot reach into SavTimePicker yet. */
+  const localZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } };
+  /** A short name of a zone in the language of the element: CET, GMT+1… */
+  const zoneName = (el, z, style = 'short') => {
+    try { return new Intl.DateTimeFormat(userLocale(el), { timeZone: z, timeZoneName: style }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value || z; } catch { return z; }
+  };
 
   const PICKER = `
     .box { cursor: pointer; padding-right: .55rem; }
@@ -2695,11 +2704,11 @@
     displayHtml() {
       if (!this._v) return '';
       // datetime with time-zone: the zone of the time after it (CET, GMT-5…), as sav-time-picker does
-      const z = this.mode === 'datetime' && this.getAttribute('time-zone') ? `<span class="tz" style="margin-inline-start:.4em;color:var(--sav-color-text-muted);font-size:.85em">${esc(SavTimePicker.prototype.zoneName.call(this, this.timeZone))}</span>` : '';
+      const z = this.mode === 'datetime' && this.getAttribute('time-zone') ? `<span class="tz" style="margin-inline-start:.4em;color:var(--sav-color-text-muted);font-size:.85em">${esc(zoneName(this, this.timeZone))}</span>` : '';
       return esc(this.fmt(this._v)) + z;
     }
     /** mode="datetime": the zone of the time (IANA), the attribute time-zone or the zone of the device. The value stays local to it. */
-    get timeZone() { return this.getAttribute('time-zone') || SavTimePicker.localZone(); }
+    get timeZone() { return this.getAttribute('time-zone') || localZone(); }
     set timeZone(z) { if (z) this.setAttribute('time-zone', z); else this.removeAttribute('time-zone'); }
     key(y, m, d) { return this.mode === 'year' ? String(y) : this.mode === 'month' ? `${y}-${pad(m)}` : `${y}-${pad(m)}-${pad(d)}`; }
     inRange(k) {
@@ -2901,8 +2910,8 @@
      * The time zone of the time (IANA, e.g. Europe/Rome): the attribute time-zone, else the zone of the device. The value stays
      * HH:MM; the zone is read with el.timeZone. With time-zone-select a list under the columns lets the person change it.
      */
-    static localZone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } }
-    get timeZone() { return this.getAttribute('time-zone') || SavTimePicker.localZone(); }
+    static localZone() { return localZone(); }
+    get timeZone() { return this.getAttribute('time-zone') || localZone(); }
     set timeZone(z) { if (z) this.setAttribute('time-zone', z); else this.removeAttribute('time-zone'); }
     setZone(z, fire) {
       if (!z || z === this.timeZone) return;
@@ -2911,9 +2920,7 @@
     }
     /** The zone is shown when it was set or can be chosen; a short name: CET, GMT+1… */
     get showsZone() { return this.hasAttribute('time-zone') || this.hasAttribute('time-zone-select'); }
-    zoneName(z = this.timeZone, style = 'short') {
-      try { return new Intl.DateTimeFormat(userLocale(this), { timeZone: z, timeZoneName: style }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value || z; } catch { return z; }
-    }
+    zoneName(z = this.timeZone, style = 'short') { return zoneName(this, z, style); }
     zoneOptions() {
       const here = this.timeZone;
       let all = [];
@@ -3546,7 +3553,7 @@
       :host([readonly]) .s, :host([disabled]) .s { cursor: default; }
       :host([disabled]) { opacity: .55; }
     `];
-    static get observedAttributes() { return [...FC, 'label', 'help', 'value', 'max', 'readonly']; }
+    static get observedAttributes() { return [...FC, 'label', 'aria-label', 'help', 'value', 'max', 'readonly']; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       this.shadowRoot.innerHTML = `<div class="w" part="form-control"><div class="lbl" part="label"><slot name="label"></slot><span class="lbl-text"></span></div>
@@ -3576,7 +3583,8 @@
       stars.innerHTML = Array.from({ length: max }, (_, k) => `<span class="s" data-i="${k + 1}">${svgIcon(icon)}${svgIcon(icon, 'full')}</span>`).join('');
       stars.tabIndex = this.isDisabled ? -1 : 0;
       stars.setAttribute('aria-valuemin', '0'); stars.setAttribute('aria-valuemax', String(max));
-      stars.setAttribute('aria-label', this.getAttribute('label') || T(this, 'Rating'));
+      // label shows a caption above the stars; aria-label only names them for screen readers (a rating next to a title, in a card…)
+      stars.setAttribute('aria-label', this.getAttribute('label') || this.getAttribute('aria-label') || T(this, 'Rating'));
       this.readonly ? stars.setAttribute('aria-readonly', 'true') : stars.removeAttribute('aria-readonly');
       this.syncLabels(this.$('.w'));
       this.paint(this._value);
@@ -4424,11 +4432,24 @@
       :host { --_eb: ${CUR_EB(12)}; }
       :host(:is([auto-text], [data-auto-text])[current]) > .i { color: ${AUTO_TEXT}; }
     `;
-    static get observedAttributes() { return ['open', 'data-rail', 'disabled', 'checked', 'type']; }
+    static get observedAttributes() { return ['open', 'data-rail', 'disabled', 'checked', 'type', 'href']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
         this.shadowRoot.innerHTML = `<div class="i" part="base">${svgIcon('check', 'chk')}<slot name="prefix"></slot><span class="lab" part="label"><slot></slot></span><slot name="suffix"></slot>${svgIcon('chevron-right', 'arr')}</div><div class="sub" part="submenu"><slot name="submenu"></slot></div>`;
         this.$('slot[name="submenu"]').addEventListener('slotchange', () => this.sync());
+        // href: the item is a link. The menu still fires sav-select first, then the page goes there (Enter does the same,
+        // the menus click the item); ⌘/Ctrl or the middle button open it in a new tab, like a link
+        const follow = (e) => {
+          if (e.composedPath().some((n) => n.slot === 'submenu')) return; // a click in its own submenu
+          const href = this.getAttribute('href');
+          if (!href || this.disabled || this.hasSubmenu) return;
+          const url = safeHref(href);
+          if (!url) return;
+          if (this.getAttribute('target') === '_blank' || e.ctrlKey || e.metaKey || e.button === 1) window.open(url, '_blank', 'noopener');
+          else location.href = url;
+        };
+        this.addEventListener('click', follow);
+        this.addEventListener('auxclick', (e) => { if (e.button === 1) follow(e); });
       }
       if (!this.hasAttribute('role')) this.setAttribute('role', this.getAttribute('type') === 'checkbox' ? 'menuitemcheckbox' : 'menuitem');
       if (!this.hasAttribute('tabindex')) this.tabIndex = -1;
@@ -4448,6 +4469,7 @@
       const box = this.parentElement?.closest('sav-menu, sav-context-menu');
       this.toggleAttribute('data-in-flyout', !!box && (box.localName === 'sav-context-menu' ? !box.hasAttribute('data-sheet') : box.hasAttribute('data-flyout')));
       if (sub) { this.setAttribute('aria-haspopup', 'menu'); this.setAttribute('aria-expanded', String(this.open)); } else { this.removeAttribute('aria-haspopup'); this.removeAttribute('aria-expanded'); }
+      this.toggleAttribute('data-link', this.hasAttribute('href'));
       // in a rail only the icon shows: the label is the tooltip and the accessible name
       const label = [...this.childNodes].filter((n) => n.nodeType === 3 || (n.nodeType === 1 && !n.slot)).map((n) => n.textContent).join('').trim();
       if (this.hasAttribute('data-rail')) { this.title = label; this.setAttribute('aria-label', label); } else if (this.title === label) { this.removeAttribute('title'); this.removeAttribute('aria-label'); }
@@ -6836,10 +6858,12 @@
       .bar { position: relative; isolation: isolate; display: flex; align-items: center; gap: .75rem; min-height: var(--height); padding: 0 var(--padding); }
       /* the background is a layer, so it can lean (floating, in Tilt) without the content leaning */
       .bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--sav-header-bg, var(--sav-color-surface)); background-image: var(--sav-sheen, none);
-        border-bottom: var(--sav-border-width) solid var(--sav-color-border); }
+        border-bottom: var(--sav-border-width) solid var(--sav-color-border);
+        /* Glass: the page is blurred behind the bar, as behind every other surface of the style */
+        -webkit-backdrop-filter: var(--sav-backdrop, none); backdrop-filter: var(--sav-backdrop, none); }
       :host([appearance="transparent"]) .bar::before { background: color-mix(in oklab, var(--sav-color-bg) 80%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(12px); backdrop-filter: saturate(1.6) blur(12px); }
-      :host([appearance="plain"]) .bar::before { background: none; border: 0; }
-      :host([appearance="floating"]) .bar::before { border: var(--sav-border-width) solid var(--sav-color-border); border-radius: var(--sav-radius-lg); box-shadow: var(--sav-shadow-md); transform: rotate(${PANEL_TILT}); }
+      :host([appearance="plain"]) .bar::before { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+      :host([appearance="floating"]) .bar::before { border: var(--sav-border-width) solid var(--sav-color-border); border-radius: var(--sav-radius-lg); box-shadow: var(--sav-shadow); transform: rotate(${PANEL_TILT}); }
       .logo { display: flex; align-items: center; flex: none; min-width: 0; }
       ::slotted([slot="logo"]) { display: inline-flex; align-items: center; gap: .55rem; color: var(--sav-color-text); text-decoration: none; font-size: 1.1rem; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
       /* the links take the free room, so search and actions always sit on the right; align moves the links inside it */
@@ -6864,7 +6888,9 @@
       /* narrow: the links become a panel under the header, opened by the menu button */
       :host([data-compact][data-has-nav]) .burger { display: grid; }
       :host([data-compact]) .nav { position: absolute; top: calc(100% + .35rem); left: var(--padding); right: var(--padding); flex-direction: column; align-items: stretch; gap: .1rem; padding: .4rem;
-        border: var(--sav-border-width) solid var(--sav-color-border); border-radius: var(--sav-radius); background: var(--sav-color-surface); background-image: var(--sav-sheen, none); box-shadow: var(--sav-shadow-lg); }
+        border: var(--sav-border-width) solid var(--sav-color-border); border-radius: var(--sav-radius); background: var(--sav-color-panel, var(--sav-color-surface)); background-image: var(--sav-sheen, none); box-shadow: var(--sav-shadow-lg);
+        /* over the page, so it must stay readable: in Glass it is thicker than a card and blurs what is under it */
+        -webkit-backdrop-filter: var(--sav-backdrop, none); backdrop-filter: var(--sav-backdrop, none); }
       :host([data-compact]:not([data-open])) .nav { display: none; }
       :host([data-compact]) ::slotted(a) { padding: .7rem .8rem; }
       :host([data-compact]) .logo { margin-right: auto; } /* logo on the left, the buttons on the right */

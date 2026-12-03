@@ -726,7 +726,7 @@ window.SAVC_DOCS = [
     demos: [{ title: 'Basic', html: `<sav-rating label="Your rating" value="3"></sav-rating>
 <sav-rating value="4" readonly style="--size: 1.1rem"></sav-rating>
 <sav-rating value="2" max="5" icon="heart" style="--color: var(--sav-color-danger); --size: 2rem"></sav-rating>` }],
-    attrs: [['value · max', 'number', 'Default max 5.'], ['icon', 'icon name', 'Default star.'], ['readonly · disabled', 'boolean', ''], ['label · help · name', 'string', ''], ['--size · --color · --empty', 'CSS', ''], ['required', 'boolean', 'A score must be given before the form is sent.']],
+    attrs: [['value · max', 'number', 'Default max 5.'], ['icon', 'icon name', 'Default star.'], ['readonly · disabled', 'boolean', ''], ['label · help · name', 'string', 'label shows a caption above the stars.'], ['aria-label', 'string', 'Names the stars for screen readers without a visible caption.'], ['--size · --color · --empty', 'CSS', ''], ['required', 'boolean', 'A score must be given before the form is sent.']],
     events: [['change', 'detail.value']],
   },
 
@@ -1173,7 +1173,7 @@ window.SAVC_DOCS = [
       ['expandable', 'boolean', 'Dragging the handle up (or tapping it) unfolds it to --max-height; dragging down folds it again.'], ['no-drag', 'boolean', 'Dragging the handle or the title down does not close it.'],
       ['persistent', 'boolean', 'A click outside or dragging it down does not close it.'], ['stay-open', 'boolean', 'Stays open after an action is chosen.'],
       ['--width', 'CSS', 'Width on wide screens, default 36rem (100vw: the whole width).'], ['--max-height · --min-height · --half', 'CSS', 'Default 90dvh, 0 and 50dvh.'], ['--footer-background', 'CSS', 'Colour of the footer.'],
-      ['value · disabled · variant="danger" · type="checkbox" · checked', '', 'On sav-menu-item.']],
+      ['value · disabled · variant="danger" · type="checkbox" · checked', '', 'On sav-menu-item.'], ['href · target', 'url · _blank', 'On sav-menu-item: the item is a link (sav-select fires first). ⌘/Ctrl-click opens it in a new tab.']],
     slots: [['(default)', 'sav-menu-item, sav-menu-label and sav-divider, or any content.'], ['label', 'Rich title'], ['header-actions', 'Buttons next to the close button'], ['footer', 'Buttons above Cancel']],
     events: [['sav-select', 'An action was chosen: detail.item, detail.value, detail.checked (checkbox items). Call event.preventDefault() to keep the sheet open.'], ['change', 'With checkbox items: detail.value is the list of checked values.'],
       ['sav-show · sav-after-show · sav-hide · sav-after-hide', ''], ['sav-request-close', 'Cancelable; detail.source = close-button · cancel · keyboard · overlay · drag · button']],
@@ -1219,7 +1219,7 @@ window.SAVC_DOCS = [
   <sav-menu-item><sav-icon slot="prefix" name="mail"></sav-icon>Email</sav-menu-item>
   <sav-menu-item><sav-icon slot="prefix" name="message-circle"></sav-icon>Message</sav-menu-item>
 </sav-dropdown>` }],
-    attrs: [['placement', 'bottom-start · bottom-end · top-start · top-end · right-start …', ''], ['multiple', 'boolean', 'Every item is a checkbox and the menu stays open; read the choices from value.'], ['sheet-on-mobile', 'boolean', 'On phones the menu opens as an action sheet (sav-action-sheet): handle, title, close button and Cancel (Done, with multiple or stay-open).'], ['label', 'string', 'Title of the sheet on phones (default: the text of the trigger).'], ['stay-open', 'boolean', 'Keeps it open after a choice.'], ['disabled', 'boolean', ''], ['--min-width · --max-height', 'CSS', ''], ['value · disabled · variant="danger" · type="checkbox" · checked', '', 'On sav-menu-item.']],
+    attrs: [['placement', 'bottom-start · bottom-end · top-start · top-end · right-start …', ''], ['multiple', 'boolean', 'Every item is a checkbox and the menu stays open; read the choices from value.'], ['sheet-on-mobile', 'boolean', 'On phones the menu opens as an action sheet (sav-action-sheet): handle, title, close button and Cancel (Done, with multiple or stay-open).'], ['label', 'string', 'Title of the sheet on phones (default: the text of the trigger).'], ['stay-open', 'boolean', 'Keeps it open after a choice.'], ['disabled', 'boolean', ''], ['--min-width · --max-height', 'CSS', ''], ['value · disabled · variant="danger" · type="checkbox" · checked', '', 'On sav-menu-item.'], ['href · target', 'url · _blank', 'On sav-menu-item: the item is a link (sav-select fires first). ⌘/Ctrl-click opens it in a new tab.']],
     events: [['sav-select', 'detail.item, detail.value'], ['change', 'With multiple or checkbox items: detail.value is the list of checked values.'], ['sav-show · sav-hide', '']],
     methods: [['show() · hide()', ''], ['value', 'The checked values (array).']],
   },
@@ -1277,7 +1277,7 @@ document.getElementById('demo-ctx-files').addEventListener('sav-select', e => Sa
 </sav-context-menu>` }],
     attrs: [['for', 'id', 'The element whose right click opens the menu. Without it, the elements inside with slot="target" are the area.'], ['label', 'string', 'Name of the menu for screen readers, and title of the sheet on phones.'],
       ['sheet-on-mobile', 'boolean', 'On phones the menu opens as an action sheet (sav-action-sheet), titled by label; submenus open in place under their item.'], ['stay-open', 'boolean', 'Keeps it open after a choice.'], ['disabled', 'boolean', 'The browser’s own menu shows again.'], ['--min-width · --max-height', 'CSS', ''],
-      ['value · disabled · variant="danger" · type="checkbox" · checked', '', 'On sav-menu-item.'], ['<sav-menu slot="submenu">', '', 'Inside a sav-menu-item: a submenu that flies out to the side (on the left when there is no room on the right).']],
+      ['value · disabled · variant="danger" · type="checkbox" · checked', '', 'On sav-menu-item.'], ['href · target', 'url · _blank', 'On sav-menu-item: the item is a link (sav-select fires first). ⌘/Ctrl-click opens it in a new tab.'], ['<sav-menu slot="submenu">', '', 'Inside a sav-menu-item: a submenu that flies out to the side (on the left when there is no room on the right).']],
     slots: [['target', 'The area that opens the menu, when for is not used.'], ['(default)', 'sav-menu-item, sav-menu-label and sav-divider.']],
     events: [['sav-show', 'Before it opens: detail.target is the element right-clicked, detail.x and detail.y the point. Call event.preventDefault() to let the browser’s menu show instead.'], ['sav-select', 'detail.item, detail.value, detail.checked (checkbox items), detail.target'], ['change', 'With checkbox items: detail.value is the list of checked values.'], ['sav-hide', '']],
     methods: [['show(x, y) · hide()', 'show() with a point of the window (clientX, clientY) leaves the focus where it is; without one it opens under the area and the focus moves into the menu, as from the keyboard.'], ['target', 'The area; set it to an element from script.'], ['contextTarget', 'The element right-clicked the last time.']],
@@ -1534,7 +1534,7 @@ document.getElementById('demo-ctx-files').addEventListener('sav-select', e => Sa
 </sav-menu>` } ],
     attrs: [['label', 'string', 'Name for screen readers.'], ['appearance', 'plain · card', ''], ['orientation', 'vertical · horizontal', 'horizontal: a bar; its submenus drop down.'],
       ['collapsed', 'boolean', 'A rail: icons only, the labels become tooltips, submenus fly out to the side.'], ['collapsible', 'boolean', 'Adds the button that folds the list into a rail and back.'],
-      ['selectable', 'boolean', 'Marks the clicked item as current (also inside submenus).'], ['current · open · value · variant · type · disabled', '', 'sav-menu-item; open shows its submenu.'],
+      ['selectable', 'boolean', 'Marks the clicked item as current (also inside submenus).'], ['current · open · value · variant · type · disabled', '', 'sav-menu-item; open shows its submenu.'], ['href · target', 'url · _blank', 'sav-menu-item: the item is a link.'],
       ['<sav-menu slot="submenu">', 'child', 'Inside a sav-menu-item: its submenu (it can hold more).'], ['auto-text', 'boolean', 'The current item is black or white, whichever is readable on its highlight (WCAG AA, at least 4.5:1), also with your own colours. Set it on the outer sav-menu: it reaches the submenus too.']],
     events: [['sav-select', 'detail.value, detail.item'], ['sav-toggle', 'detail.item, detail.open (a submenu) · detail.collapsed (the rail)']],
   },

@@ -2,6 +2,24 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.6 — 2026-12-03
+
+- Date picker: `mode="datetime"` with `time-zone` written in the page no longer stops the library. When the field was already in
+  the page as the script ran, it asked the time picker for the name of the zone before the time picker existed («Cannot access
+  'SavTimePicker' before initialization»), and every component defined after it was left undefined. The two pickers now share
+  the code of the time zone.
+- Glass: what floats over the page reads better. Menus, dropdown lists, selects, pickers, popovers, info tips and the folded menu
+  of the header get `--sav-color-panel`, thicker than the glass of cards (light: 84%, dark: 86%) and blurred behind, so the text
+  under them no longer shows through. The other styles do not set it and keep the surface colour; set it to change the panels only.
+- Header: in Glass the bar blurs the page behind it like every other surface (`appearance="floating"` and `bar`), and the folded
+  menu that opens under a narrow header is a frosted panel instead of a see-through one. The floating bar takes the normal shadow
+  (it asked for a token that does not exist).
+- Rating: `aria-label` names the stars for screen readers without showing a caption (`label` still shows one), for a rating next
+  to a title or inside a card.
+- Menu item: `href` (and `target="_blank"`) makes the item a link, in dropdowns, menus, context menus and action sheets: the menu
+  fires `sav-select` as usual, then the page goes to the address; ⌘/Ctrl-click and the middle button open it in a new tab. Only
+  relative, http(s), `mailto:` and `tel:` addresses are followed.
+
 ## 1.3.5 — 2026-12-02
 
 - Time picker: the time zone. `time-zone="Europe/Rome"` says in which zone the time is (its short name follows the time in the
