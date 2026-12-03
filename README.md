@@ -5,6 +5,8 @@ No framework, no build step. Themes with CSS custom properties and five styles (
 
 **Site and documentation: https://savcomponents.com**
 
+![SavComponents — plain HTML tags, restyled live: Brutal, Glass, dark](https://raw.githubusercontent.com/yasirwhite/opendemo-media/main/Sav22999-savcomponents/savcomponents-demo.gif)
+
 ## Use it on any site
 
 ```html
