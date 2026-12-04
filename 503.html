@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" class="sav-theme-auto sav-style-tilt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>503 — Service unavailable · SavComponents</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/docs/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/dist/sav.css">
+  <script>
+    /* same style and mode as the rest of the site (Tilt unless the visitor chose another) */
+    try {
+      const mode = JSON.parse(localStorage.getItem('savc-mode') || '"auto"');
+      const st = JSON.parse(localStorage.getItem('savc-style') || '"tilt"');
+      const dark = mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.className = (dark ? 'sav-theme-dark' : 'sav-theme-light') + (st && st !== 'soft' ? ' sav-style-' + st : '');
+    } catch (e) {}
+  </script>
+  <script src="/dist/sav.js" defer></script>
+  <style>
+    .err-top { padding: 18px 20px; }
+    .err-home { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; color: var(--sav-color-text); font-weight: 650; }
+    .err-home img { display: block; }
+    main.err { min-height: calc(100dvh - 68px); display: grid; place-items: center; padding: 4vh 20px 8vh; box-sizing: border-box; }
+    .err-wrap { width: 100%; max-width: 560px; display: grid; justify-items: center; text-align: center; }
+    .err-code {
+      margin: 0; font-weight: 800; line-height: .9; letter-spacing: -.05em;
+      font-size: clamp(5rem, 22vw, 11rem); color: var(--sav-color-primary);
+      background: linear-gradient(180deg, var(--sav-color-primary), color-mix(in oklab, var(--sav-color-primary) 55%, var(--sav-color-text)));
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .err-title { margin: .4rem 0 0; letter-spacing: -.02em; }
+    .err-text { margin: .6rem 0 0; max-width: 42ch; line-height: 1.6; color: var(--sav-color-text-muted, inherit); }
+    .err-actions { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin-top: 1.8rem; }
+    .vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  </style>
+</head>
+<body class="sav-base">
+<header class="err-top">
+  <a class="err-home" href="/" aria-label="SavComponents — home">
+    <img src="/docs/logo.svg" alt="" width="30" height="30">
+    <span>SavComponents</span>
+  </a>
+</header>
+<main class="err">
+  <div class="err-wrap">
+    <h1 class="vh">503 — Service unavailable</h1>
+    <p class="err-code" aria-hidden="true">503</p>
+    <p class="err-title" aria-hidden="true">Back soon</p>
+    <p class="err-text">SavComponents is briefly unavailable, probably for maintenance. Please try again shortly.</p>
+    <div class="err-actions">
+      <sav-button href="/" variant="primary" icon="house">Back to SavComponents</sav-button>
+      <sav-button appearance="ghost" variant="neutral" icon="refresh-cw" onclick="location.reload()">Try again</sav-button>
+    </div>
+  </div>
+</main>
+</body>
+</html>
