@@ -1,6 +1,8 @@
 /* SavComponents documentation site. Built on the library tokens, so the customiser re-themes the docs too. */
 
 /* Stack Sans Notch is the signature of Saverio Morelli: only .credit-name uses it */
+/* Inter, only for the name SavComponents: the same typeface as the logo files (docs/brand) */
+@font-face { font-family: Inter; src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Stack Sans Notch"; src: url("../fonts/stack-sans-notch.ttf") format("truetype"); font-weight: 200 700; font-display: swap; }
 
 :root {
@@ -61,7 +63,8 @@ kbd { font-family: var(--sav-font-mono); font-size: .75em; padding: .1em .4em; b
   border-bottom: 1px solid var(--sav-color-border);
 }
 .brand { display: flex; align-items: center; gap: .65rem; color: var(--sav-color-text); text-decoration: none; font-size: 1.1rem; letter-spacing: -.01em; white-space: nowrap; }
-.brand b { font-weight: 800; }
+.brand > span:last-child, .hero-name { font-family: Inter, var(--sav-font-sans, system-ui), sans-serif; font-weight: 400; }
+.brand b, .hero-name b { font-weight: 800; }
 .logo { width: 28px; height: 28px; flex: none; background: url("logo.svg") center / contain no-repeat; transition: transform .3s var(--sav-easing); }
 .brand:hover .logo { transform: rotate(-10deg); }
 .ver-pick { margin-left: -.4rem; }

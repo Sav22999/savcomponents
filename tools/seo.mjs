@@ -66,7 +66,7 @@ for (const g of groups) {
 writeFileSync(join(root, 'llms-full.txt'), full);
 
 // sitemap.xml: the pages (the components are parts of one page, #button…, which search engines read as one address)
-const pages = ['', 'academy/', 'privacy.html'];
+const pages = ['', 'academy/', 'privacy.html', 'logos.html'];
 writeFileSync(join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${SITE}/${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 
 // index.html: structured data and the page for whoever reads without JavaScript
