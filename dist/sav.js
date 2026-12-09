@@ -1,12 +1,12 @@
 /*!
- * SavComponents v1.3.7 — web components, no dependencies
+ * SavComponents v1.3.8 — web components, no dependencies
  * Load dist/sav.css first: every component reads its --sav-* custom properties.
  */
 (() => {
   'use strict';
   if (window.Sav && window.Sav.version) return;
 
-  const Sav = (window.Sav = { version: '1.3.7' });
+  const Sav = (window.Sav = { version: '1.3.8' });
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -5138,8 +5138,11 @@
     get value() { const sel = this.chips.filter((c) => c.hasAttribute('selected')).map(SavChipGroup.chipValue); return this.multiple ? sel : sel[0] || ''; }
     set value(v) { const want = new Set(Array.isArray(v) ? v : String(v).split(',').map((x) => x.trim()).filter(Boolean)); this.chips.forEach((c) => c.toggleAttribute('selected', want.has(SavChipGroup.chipValue(c)))); }
     pick(chip) {
+      /* required: the last selected chip stays on (pressing it again changes nothing, so no change event) */
+      const sel = this.chips.filter((c) => c.hasAttribute('selected'));
+      if (this.required && chip.hasAttribute('selected') && sel.length === 1) return;
       if (this.multiple) chip.toggleAttribute('selected');
-      else { const on = !chip.selected || !this.required; this.chips.forEach((c) => c.toggleAttribute('selected', c === chip && on)); }
+      else { const on = !chip.hasAttribute('selected'); this.chips.forEach((c) => c.toggleAttribute('selected', c === chip && on)); }
       this.emit('change', { value: this.value });
     }
   }

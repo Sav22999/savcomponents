@@ -2,6 +2,12 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.8 — 2026-12-09
+
+- Chip group: `required` keeps one chip selected, as the docs say. Pressing the selected chip of a single-choice group switched it
+  off and left the group empty (the check was inverted); now it stays on and no `change` is fired. With `multiple`, the last
+  selected chip stays on too. Without `required`, pressing the selected chip still empties the group.
+
 ## 1.3.7 — 2026-12-03
 
 - Glass: the submenus of `sav-menu` (dropping down from a horizontal bar, flying out of a rail) and the panel of
