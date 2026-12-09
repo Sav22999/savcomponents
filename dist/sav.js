@@ -1,12 +1,12 @@
 /*!
- * SavComponents v1.3.8 — web components, no dependencies
+ * SavComponents v1.3.9 — web components, no dependencies
  * Load dist/sav.css first: every component reads its --sav-* custom properties.
  */
 (() => {
   'use strict';
   if (window.Sav && window.Sav.version) return;
 
-  const Sav = (window.Sav = { version: '1.3.8' });
+  const Sav = (window.Sav = { version: '1.3.9' });
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -6998,11 +6998,15 @@
   /* ================================================================== sav-sortable (drag and drop to reorder) */
 
   /** Reorders its children by dragging (mouse, touch, pen) or with the keyboard: Space to pick up, arrows to move, Space to drop, Escape to cancel.
-      grip shows the drag handle (six dots) in each item, at the start or with grip="end" at the end; handle="grip" lets only that handle drag. */
+      grip shows the drag handle (six dots) in each item, at the start or with grip="end" at the end; handle="grip" lets only that handle drag.
+      direction="grid" lays the items in rows (columns="4", or as many as fit) and moves them in both directions: the item goes
+      where the pointer is in reading order, and the up and down arrows move it by a row. */
   class SavSortable extends SavElement {
     static styles = `
       :host { display: grid; gap: var(--gap, .5rem); }
       :host([direction="horizontal"]) { grid-auto-flow: column; justify-content: start; }
+      :host([direction="grid"]) { grid-template-columns: repeat(var(--sav-sortable-columns, auto-fill), minmax(var(--sav-sortable-min, 6rem), 1fr)); }
+      :host([direction="grid"][columns]) { --sav-sortable-min: 0px; }
       ::slotted(*) { touch-action: none; cursor: grab; transition: transform calc(.18s * var(--sav-motion, 1)) var(--sav-easing), box-shadow calc(.18s * var(--sav-motion, 1)); }
       ::slotted([data-sav-dragging]) { cursor: grabbing; opacity: .92; box-shadow: var(--sav-shadow-lg); z-index: 5; position: relative; transform: rotate(var(--sav-knob-tilt, 0deg)) scale(1.02); }
       ::slotted([data-sav-grabbed]) { outline: var(--sav-focus-width) dashed var(--sav-color-focus); outline-offset: 3px; }
@@ -7015,12 +7019,16 @@
       this.shadowRoot.innerHTML = '<slot></slot><div class="live" aria-live="assertive"></div>';
       this.setAttribute('role', 'list');
       const prep = () => { this.items.forEach((el) => { el.setAttribute('role', 'listitem'); if (!el.hasAttribute('tabindex')) el.tabIndex = 0; el.setAttribute('aria-roledescription', T(this, 'sortable item')); el.setAttribute('aria-describedby', ''); }); this.grips(); };
-      this.$('slot').addEventListener('slotchange', prep); prep();
+      this.$('slot').addEventListener('slotchange', prep); prep(); this.columns();
       this.addEventListener('pointerdown', (e) => this.down(e));
       this.addEventListener('keydown', (e) => this.key(e));
     }
-    static get observedAttributes() { return ['grip', 'direction', 'handle']; }
-    changed() { this.grips(); }
+    static get observedAttributes() { return ['grip', 'direction', 'handle', 'columns']; }
+    changed() { this.grips(); this.columns(); }
+    /** columns="4" of a grid, as a custom property the styles read */
+    columns() { const n = parseInt(this.getAttribute('columns'), 10); n > 0 ? this.style.setProperty('--sav-sortable-columns', String(n)) : this.style.removeProperty('--sav-sortable-columns'); }
+    /** the columns of a grid as laid out now: the items on the first row */
+    cols() { const it = this.items, top = it[0]?.offsetTop; return Math.max(1, it.filter((x) => x.offsetTop === top).length); }
     /** the drag handle in each item (grip, grip="end"): a small icon added as the item's first or last child, left out of screen readers */
     grips() {
       const want = this.hasAttribute('grip'), end = this.getAttribute('grip') === 'end', horiz = this.getAttribute('direction') === 'horizontal', only = this.getAttribute('handle') === 'grip';
@@ -7043,7 +7051,7 @@
       if (!el || el.hasAttribute('data-no-drag')) return;
       const handle = this.getAttribute('handle') === 'grip' ? '[data-sav-grip]' : this.getAttribute('handle');
       if (handle ? !e.target.closest(handle) : e.target.closest('input, textarea, select, a, [contenteditable]')) return;
-      const horiz = this.getAttribute('direction') === 'horizontal';
+      const horiz = this.getAttribute('direction') === 'horizontal', grid = this.getAttribute('direction') === 'grid';
       const natural = () => { const t = el.style.translate; el.style.translate = ''; const r = el.getBoundingClientRect(); el.style.translate = t; return r; };
       const start = natural(), sx = e.clientX, sy = e.clientY, from = this.items.indexOf(el); let moved = false;
       const move = (m) => {
@@ -7052,10 +7060,13 @@
         m.preventDefault();
         const p = horiz ? m.clientX : m.clientY;
         const others = this.items.filter((x) => x !== el);
-        const target = others.find((o) => { const r = o.getBoundingClientRect(); return p < (horiz ? r.left + r.width / 2 : r.top + r.height / 2); });
+        const rtl = getComputedStyle(this).direction === 'rtl';
+        // in a grid: the first item the pointer is before in reading order (a row above, or the same row and before its middle)
+        const target = others.find((o) => { const r = o.getBoundingClientRect(); return grid ? m.clientY < r.top || (m.clientY < r.bottom && (rtl ? m.clientX > r.left + r.width / 2 : m.clientX < r.left + r.width / 2)) : p < (horiz ? r.left + r.width / 2 : r.top + r.height / 2); });
         if (target) { if (target !== el.nextElementSibling) this.insertBefore(el, target); } else if (el !== this.lastElementChild) this.append(el);
         const now = natural();
-        el.style.translate = horiz ? `${m.clientX - sx - (now.left - start.left)}px 0` : `0 ${m.clientY - sy - (now.top - start.top)}px`;
+        const dx = m.clientX - sx - (now.left - start.left), dy = m.clientY - sy - (now.top - start.top);
+        el.style.translate = grid ? `${dx}px ${dy}px` : horiz ? `${dx}px 0` : `0 ${dy}px`;
       };
       const up = () => {
         removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
@@ -7073,7 +7084,7 @@
     }
     key(e) {
       const el = e.target; if (el.parentElement !== this) return;
-      const items = this.items, i = items.indexOf(el); const horiz = this.getAttribute('direction') === 'horizontal';
+      const items = this.items, i = items.indexOf(el); const dir = this.getAttribute('direction'), horiz = dir === 'horizontal' || dir === 'grid';
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
         if (this._grab) { el.removeAttribute('data-sav-grabbed'); const to = i; this.say(T(this, '{name} dropped at position {i} of {n}.', { name: this.name(el), i: to + 1, n: items.length })); if (to !== this._grabFrom) this.emit('sav-sort', { item: el, from: this._grabFrom, to, order: items.map((x) => x.dataset.id ?? this.name(x)) }); this._grab = null; }
@@ -7081,7 +7092,8 @@
         return;
       }
       if (!this._grab) return;
-      const d = { ArrowDown: 1, ArrowUp: -1, ArrowRight: horiz ? 1 : 0, ArrowLeft: horiz ? -1 : 0 }[e.key];
+      const row = dir === 'grid' ? this.cols() : 1, rtl = getComputedStyle(this).direction === 'rtl' ? -1 : 1;
+      const d = { ArrowDown: row, ArrowUp: -row, ArrowRight: horiz ? rtl : 0, ArrowLeft: horiz ? -rtl : 0 }[e.key];
       if (e.key === 'Escape') { e.preventDefault(); const back = items[this._grabFrom]; if (back !== el) this.insertBefore(el, this._grabFrom > i ? back.nextElementSibling : back); el.removeAttribute('data-sav-grabbed'); this._grab = null; el.focus(); this.say(T(this, 'Move cancelled.')); return; }
       if (!d) return;
       e.preventDefault();

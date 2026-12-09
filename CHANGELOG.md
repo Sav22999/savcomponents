@@ -2,6 +2,13 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.9 — 2026-12-09
+
+- Sortable: `direction="grid"` reorders items laid out in rows, like the icons of a launcher. The item follows the pointer in
+  both directions and goes where the pointer is in reading order (right to left too); with the keyboard the left and right
+  arrows move it by one, up and down by a row. `columns="4"` fixes the columns; without it there are as many as fit, at least
+  `--sav-sortable-min` wide (6rem). Vertical and horizontal lists work as before.
+
 ## 1.3.8 — 2026-12-09
 
 - Chip group: `required` keeps one chip selected, as the docs say. Pressing the selected chip of a single-choice group switched it

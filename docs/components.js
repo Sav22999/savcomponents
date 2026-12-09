@@ -832,8 +832,15 @@ window.SAVC_DOCS = [
 </sav-sortable>
 <script>
   document.getElementById('sort-demo').addEventListener('sav-sort', (e) => Sav.toast('New order: ' + e.detail.order.join(', '), { duration: 2500 }));
-</script>` } ],
-    attrs: [['direction', 'vertical · horizontal', ''], ['grip', 'boolean · end', 'Shows the drag handle (six dots) in each item: at the start, or at the end with grip=\"end\". It turns sideways with direction=\"horizontal\".'], ['handle', 'grip · selector', 'Drag only from this part of each item: grip for the handle above, or a CSS selector of your own (the rest of the item can then be clicked or selected).'], ['data-no-drag', 'item attribute', 'This child does not move.'], ['data-id', 'item attribute', 'Name used in detail.order.']],
+</script>` },
+      { title: 'A grid', html: `<sav-sortable direction="grid" columns="4" style="max-width: 24rem">
+  <div class="sort-tile">Mail</div><div class="sort-tile">Calendar</div><div class="sort-tile">Notes</div><div class="sort-tile">Tasks</div>
+  <div class="sort-tile">Drive</div><div class="sort-tile">Photos</div><div class="sort-tile">Docs</div><div class="sort-tile">Sheets</div>
+</sav-sortable>
+<style>
+  .sort-tile { display: grid; place-items: center; aspect-ratio: 1; border-radius: var(--sav-radius); background: var(--sav-color-surface-2); font-weight: 600; }
+</style>` } ],
+    attrs: [['direction', 'vertical · horizontal · grid', 'grid: the items in rows, moved in both directions; the up and down arrows move an item by a row.'], ['columns', 'number', 'With direction="grid": how many columns (without it, as many as fit, at least --sav-sortable-min wide, 6rem).'], ['grip', 'boolean · end', 'Shows the drag handle (six dots) in each item: at the start, or at the end with grip=\"end\". It turns sideways with direction=\"horizontal\".'], ['handle', 'grip · selector', 'Drag only from this part of each item: grip for the handle above, or a CSS selector of your own (the rest of the item can then be clicked or selected).'], ['data-no-drag', 'item attribute', 'This child does not move.'], ['data-id', 'item attribute', 'Name used in detail.order.']],
     events: [['sav-sort', 'After a move. detail.from, detail.to, detail.item, detail.order']],
   },
   {
