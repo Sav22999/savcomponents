@@ -2,6 +2,12 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.10 — 2026-12-11
+
+- Menu: `icon-collapsed` and `icon-expanded` on a `sav-menu-item` with a submenu choose the icon of its arrow while folded
+  and while open (e.g. `chevron-down` and `chevron-up`), drawn as they are instead of turned. With one of them only, the other
+  is `chevron-right` folded and `chevron-down` open. Without them nothing changes: the chevron turns as before.
+
 ## 1.3.9 — 2026-12-09
 
 - Sortable: `direction="grid"` reorders items laid out in rows, like the icons of a launcher. The item follows the pointer in

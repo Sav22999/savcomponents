@@ -1528,6 +1528,16 @@ document.getElementById('demo-ctx-files').addEventListener('sav-select', e => Sa
   <sav-menu-item value="pricing">Pricing</sav-menu-item>
   <sav-menu-item value="docs">Docs</sav-menu-item>
 </sav-menu>` },
+      { title: 'Arrow icons of your own: down to open, up to fold', html: `<sav-menu label="Places" appearance="card" selectable style="width: 16rem">
+  <sav-menu-item value="home" current><sav-icon slot="prefix" name="home"></sav-icon>Home</sav-menu-item>
+  <sav-menu-item value="starred"><sav-icon slot="prefix" name="star"></sav-icon>Starred</sav-menu-item>
+  <sav-menu-item icon-collapsed="chevron-down" icon-expanded="chevron-up"><sav-icon slot="prefix" name="more-horizontal"></sav-icon>More sections
+    <sav-menu slot="submenu">
+      <sav-menu-item value="shared">Shared</sav-menu-item>
+      <sav-menu-item value="trash">Trash</sav-menu-item>
+    </sav-menu>
+  </sav-menu-item>
+</sav-menu>` },
       { title: 'Rail of icons, collapsible', html: `<sav-menu collapsible collapsed appearance="card" label="App" selectable>
   <sav-menu-item value="home" current><sav-icon slot="prefix" name="home"></sav-icon>Home</sav-menu-item>
   <sav-menu-item value="inbox"><sav-icon slot="prefix" name="inbox"></sav-icon>Inbox</sav-menu-item>
@@ -1542,6 +1552,7 @@ document.getElementById('demo-ctx-files').addEventListener('sav-select', e => Sa
     attrs: [['label', 'string', 'Name for screen readers.'], ['appearance', 'plain · card', ''], ['orientation', 'vertical · horizontal', 'horizontal: a bar; its submenus drop down.'],
       ['collapsed', 'boolean', 'A rail: icons only, the labels become tooltips, submenus fly out to the side.'], ['collapsible', 'boolean', 'Adds the button that folds the list into a rail and back.'],
       ['selectable', 'boolean', 'Marks the clicked item as current (also inside submenus).'], ['current · open · value · variant · type · disabled', '', 'sav-menu-item; open shows its submenu.'], ['href · target', 'url · _blank', 'sav-menu-item: the item is a link.'],
+      ['icon-collapsed · icon-expanded', 'icon name', 'sav-menu-item with a submenu: the icon of its arrow while folded and while open (by default a chevron that turns: right, then down; in a bar down, then up). One alone: the other is chevron-right folded, chevron-down open.'],
       ['<sav-menu slot="submenu">', 'child', 'Inside a sav-menu-item: its submenu (it can hold more).'], ['auto-text', 'boolean', 'The current item is black or white, whichever is readable on its highlight (WCAG AA, at least 4.5:1), also with your own colours. Set it on the outer sav-menu: it reaches the submenus too.']],
     events: [['sav-select', 'detail.value, detail.item'], ['sav-toggle', 'detail.item, detail.open (a submenu) · detail.collapsed (the rail)']],
   },
