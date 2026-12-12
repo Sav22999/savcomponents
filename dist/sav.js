@@ -1,12 +1,12 @@
 /*!
- * SavComponents v1.3.10 — web components, no dependencies
+ * SavComponents v1.3.11 — web components, no dependencies
  * Load dist/sav.css first: every component reads its --sav-* custom properties.
  */
 (() => {
   'use strict';
   if (window.Sav && window.Sav.version) return;
 
-  const Sav = (window.Sav = { version: '1.3.10' });
+  const Sav = (window.Sav = { version: '1.3.11' });
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -264,8 +264,12 @@
   /** Adds an icon: Sav.registerIcon('name', '<path d="..."/>') — 24×24 grid, stroked with currentColor */
   Sav.registerIcon = (name, svg) => {
     ICONS[name] = svg;
-    document.querySelectorAll(`sav-icon[name="${CSS.escape(name)}"]`).forEach((el) => el.render());
+    // every sav-icon with that name, also those inside the shadow of a component (the picture of sav-empty-state, the mark
+    // of sav-alert…), which a search of the document does not reach: an icon registered after the page is drawn shows at once
+    for (const el of LIVE_ICONS) if (el.getAttribute('name') === name) el.render();
   };
+  /** The sav-icon elements on the page (sav-icon adds and removes itself), for Sav.registerIcon. */
+  const LIVE_ICONS = new Set();
   // an icon the library does not carry (any of the icon set: icon="layout-dashboard") becomes a sav-icon, which loads it
   const svgIcon = (name, cls = '') => (!name || ICONS[name] ? svgRaw(name, cls) : `<sav-icon class="${cls}" name="${esc(name)}" aria-hidden="true"></sav-icon>`);
   const svgRaw = (name, cls = '') =>
@@ -592,7 +596,8 @@
 
   class SavIcon extends SavElement {
     static styles = `:host { display: inline-flex; width: 1em; height: 1em; vertical-align: -0.14em; color: inherit; } svg { width: 100%; height: 100%; } svg * { stroke-width: var(--sav-icon-stroke, 2); }`;
-    connectedCallback() { this.render(); }
+    connectedCallback() { LIVE_ICONS.add(this); this.render(); }
+    disconnectedCallback() { LIVE_ICONS.delete(this); }
     changed() { this.render(); }
     render() {
       const name = this.getAttribute('name') || '';
@@ -2425,9 +2430,11 @@
       const chips = this._values.slice(0, max).map((v) => `<span class="chip">${this.valueInner(opt(v))}<span class="x" data-rm="${esc(v)}" role="button" aria-label="${esc(T(this, 'Remove {name}', { name: label(v) }))}">${svgIcon('x')}</span></span>`).join('');
       return chips + (this._values.length > max ? `<span class="more">+${this._values.length - max}</span>` : '');
     }
+    /** The list has a search field on top: with searchable. */
+    hasSearch() { return this.hasAttribute('searchable'); }
     renderBody() {
       const id = this._lid ||= nextId('lb');
-      let html = this.hasAttribute('searchable') ? `<div class="search">${svgIcon('search')}<input type="text" placeholder="${esc(this.getAttribute('search-placeholder') || T(this, 'Search'))}" aria-controls="${id}" aria-autocomplete="list" autocomplete="off" spellcheck="false"></div>` : '';
+      let html = this.hasSearch() ? `<div class="search">${svgIcon('search')}<input type="text" placeholder="${esc(this.getAttribute('search-placeholder') || T(this, 'Search'))}" aria-controls="${id}" aria-autocomplete="list" autocomplete="off" spellcheck="false"></div>` : '';
       if (this.multiple && this.hasAttribute('select-all')) html += `<button type="button" class="all" part="select-all"></button>`;
       html += `<div class="list" id="${id}" role="listbox" tabindex="-1" ${this.multiple ? 'aria-multiselectable="true"' : ''} aria-label="${esc(this.getAttribute('label') || T(this, 'Options'))}">`;
       let group = null;
@@ -2590,7 +2597,9 @@
   class SavRegionChoice extends SavSelect {
     static styles = [...SavSelect.styles, REGION_CSS];
     static get observedAttributes() { return [...SavSelect.observedAttributes, 'locale', 'include', 'exclude', 'native-names', 'code', 'no-flag', 'no-code']; }
-    connectedCallback() { if (!this.hasAttribute('searchable')) this.setAttribute('searchable', ''); super.connectedCallback(); }
+    // the search comes by itself when the list is long (more than 8: every country, every language); a short list chosen
+    // with include (Italiano, English) opens without it. searchable always shows it, no-search never
+    hasSearch() { return !this.hasAttribute('no-search') && (this.hasAttribute('searchable') || (this.opts?.length || 0) > 8); }
     changed(name, v) { if (['locale', 'include', 'exclude', 'native-names', 'code'].includes(name)) { this.readOptions(); this.refresh?.(); } super.changed?.(name, v); }
     filterList(list, key) {
       const inc = (this.getAttribute('include') || '').split(/[\s,]+/).filter(Boolean).map((x) => x.toLowerCase());
@@ -2608,8 +2617,15 @@
       const loc = elLocale(this), nat = this.hasAttribute('native-names');
       const codeKind = this.getAttribute('code') || 'iso3';
       const list = this.filterList(LANGS, (l) => l.tag);
+      // a language that is alone in the list is named without its region (English, Italiano: not British English,
+      // italiano (Italia)); two of the same language keep it, to tell them apart (English (US), English (UK))
+      const base = (t) => t.split('-')[0];
+      const count = list.reduce((m, l) => m.set(base(l.tag), (m.get(base(l.tag)) || 0) + 1), new Map());
+      // native names begin with a capital, as a choice in a menu does (Intl writes many in small letters: italiano, français)
+      const cap = (s, t) => (s ? s.charAt(0).toLocaleUpperCase(t) + s.slice(1) : s);
       this.opts = list.map((l) => {
-        const name = displayName(loc, 'language', l.tag), native = displayName(l.tag, 'language', l.tag);
+        const one = count.get(base(l.tag)) === 1, tag = one ? base(l.tag) : l.tag;
+        const name = displayName(loc, 'language', tag), native = cap(displayName(l.tag, 'language', tag), l.tag);
         const label = nat ? native : name;
         return { value: l.tag, label, disabled: false, group: '', desc: nat || native === name ? '' : '', flag: l.flag === 'un' ? '' : l.flag, code: codeKind === 'tag' ? l.tag : l.iso3.toUpperCase(), keywords: `${name} ${native} ${l.iso3} ${l.tag}` };
       }).sort((a, b) => a.label.localeCompare(b.label, loc || undefined));
@@ -7689,6 +7705,9 @@
       :host([data-last]) .i { color: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)));
            --_b: var(--sav-breadcrumb-current-bg, color-mix(in oklab, var(--sav-color-primary) 12%, transparent)); --_bi: var(--sav-sheen, none); --_s: var(--sav-breadcrumb-current-shadow, none); }
       ::slotted(sav-icon) { font-size: 1.05em; }
+      /* the words of the step in one box: the gap of .i is only between the icon and them, never inside them
+         (a name written in two parts, as <span>Sav</span>Office, stays joined) */
+      .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
       .sep { display: inline-flex; margin: 0 .15rem; color: var(--sav-color-text-muted); opacity: .7; font-weight: 600; }
       .sep svg { width: .95em; height: .95em; }
       :host([data-last]) .sep { display: none; }
@@ -7705,7 +7724,7 @@
       const last = this.hasAttribute('data-last');
       const sep = this.parentElement?.getAttribute('separator');
       const tag = this.href && !last ? 'a' : 'span';
-      this.shadowRoot.innerHTML = `<${tag} class="i" part="label" ${tag === 'a' ? `href="${esc(this.href)}"` : ''} ${last ? 'aria-current="page"' : ''}><slot name="prefix"></slot><slot></slot></${tag}><span class="sep" part="separator" aria-hidden="true">${sep ? esc(sep) : svgIcon('chevron-right')}</span>`;
+      this.shadowRoot.innerHTML = `<${tag} class="i" part="label" ${tag === 'a' ? `href="${esc(this.href)}"` : ''} ${last ? 'aria-current="page"' : ''}><slot name="prefix"></slot><span class="t"><slot></slot></span></${tag}><span class="sep" part="separator" aria-hidden="true">${sep ? esc(sep) : svgIcon('chevron-right')}</span>`;
       tiltWatch(this.$('.i'));
     }
   }
@@ -8523,7 +8542,7 @@
       .art::before { background: color-mix(in oklab, var(--sav-color-primary) 14%, var(--sav-color-surface)); transform: rotate(calc(var(--sav-knob-tilt, 0deg) - 6deg)); box-shadow: ${INK()}, ${INK_DROP('3px')}; }
       .art::after { inset: 14%; z-index: -1; background: color-mix(in oklab, var(--sav-color-primary) 30%, transparent); transform: rotate(calc(var(--sav-knob-tilt, 0deg) + 14deg)) translate(18%, -10%); opacity: .5; }
       /* the icon (or your own picture) sits on top of the two tiles */
-      .art svg, .art ::slotted(*) { position: relative; z-index: 1; width: 45%; height: 45%; }
+      .art svg, .art sav-icon, .art ::slotted(*) { position: relative; z-index: 1; width: 45%; height: 45%; }
       .art ::slotted(img) { width: 70%; height: 70%; object-fit: contain; }
       :host([size="sm"]) { --art: 3.2rem; } :host([size="sm"]) .e { padding: 1.3rem 1rem; gap: .4rem; }
       :host([size="lg"]) { --art: 6rem; } :host([size="lg"]) .e { padding: 3.2rem 1.5rem; }

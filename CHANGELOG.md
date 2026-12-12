@@ -2,6 +2,18 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.11 — 2026-12-12
+
+- Icons: `Sav.registerIcon()` now redraws every `sav-icon` with that name, also those inside the shadow of a component (the
+  picture of `sav-empty-state`, the mark of `sav-alert`…). Before, an icon registered after the page was drawn stayed empty there.
+- Empty state: an icon outside the built-in set is drawn as large as a built-in one (it was 1em).
+- Breadcrumb: the words of a step stay in one box, so a name written in parts (`<span>Sav</span>Office`) is no longer split by
+  the gap between the icon and the text.
+- Language choice, country choice: the search in the list comes by itself only when the list is longer than 8 (a short list
+  chosen with `include` opens without it); `searchable` always shows it, `no-search` never.
+- Language choice: native names begin with a capital (Italiano, Français), and a language alone in the list is named without
+  its region (English and Italiano, not British English and italiano (Italia)); two variants of one language keep it.
+
 ## 1.3.10 — 2026-12-11
 
 - Menu: `icon-collapsed` and `icon-expanded` on a `sav-menu-item` with a submenu choose the icon of its arrow while folded

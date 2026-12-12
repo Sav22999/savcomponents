@@ -1236,7 +1236,7 @@ Attributes:
 
 - `value` (tag · list): BCP 47 tags (it-IT, en-GB…); a comma-separated list with multiple.
 - `multiple` (boolean): 
-- `native-names` (boolean): Each language in itself (Italiano, Deutsch…).
+- `native-names` (boolean): Each language in itself, with a capital (Italiano, Deutsch…). A language alone in the list is named without its region (English, not British English); two of the same keep it.
 - `locale` (string): Language of the names (default: the page).
 - `code` (iso3 · tag): What the code on the right shows (default ISO 639-3).
 - `no-flag · no-code` (boolean): Hide the flag or the code.
@@ -1244,7 +1244,7 @@ Attributes:
 - `label · placeholder · required · name · sheet-on-mobile · native-on-mobile`: Like the select.
 - `help` (string): A line of help under it.
 - `disabled · readonly` (boolean): 
-- `clearable · searchable` (boolean): A × to empty it; a search in the list (on by default).
+- `clearable · searchable · no-search` (boolean): A × to empty it; a search in the list: by itself when the list is longer than 8, always with searchable, never with no-search.
 - `max-chips · select-all` (number · boolean): With multiple: chips shown before +N; a row that picks every language.
 - `placement` (bottom-start · bottom-end · top-start · top-end): Where the list opens.
 
@@ -1283,7 +1283,7 @@ Attributes:
 - `label · placeholder · required · name · sheet-on-mobile · native-on-mobile`: Like the select.
 - `help` (string): A line of help under it.
 - `disabled · readonly` (boolean): 
-- `clearable · searchable` (boolean): A × to empty it; a search in the list (on by default).
+- `clearable · searchable · no-search` (boolean): A × to empty it; a search in the list: by itself when the list is longer than 8, always with searchable, never with no-search.
 - `max-chips · select-all` (number · boolean): With multiple: chips shown before +N; a row that picks every country.
 - `native-names` (boolean): Each country in its own language.
 - `placement` (bottom-start · bottom-end · top-start · top-end): Where the list opens.
