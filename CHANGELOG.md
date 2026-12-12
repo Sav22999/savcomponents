@@ -2,6 +2,12 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.12 — 2026-12-12
+
+- Select, language choice, country choice: the search on top of the list no longer has a square band of its own. It stays
+  put while only the options scroll under it, so behind it is the panel itself, with the corners, the lean and the glass of
+  the style (round in Soft, leaning in Tilt, see-through in Glass). Opened above the field, the search stays at the bottom.
+
 ## 1.3.11 — 2026-12-12
 
 - Icons: `Sav.registerIcon()` now redraws every `sav-icon` with that name, also those inside the shadow of a component (the

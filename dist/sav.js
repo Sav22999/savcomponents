@@ -1,12 +1,12 @@
 /*!
- * SavComponents v1.3.11 — web components, no dependencies
+ * SavComponents v1.3.12 — web components, no dependencies
  * Load dist/sav.css first: every component reads its --sav-* custom properties.
  */
 (() => {
   'use strict';
   if (window.Sav && window.Sav.version) return;
 
-  const Sav = (window.Sav = { version: '1.3.11' });
+  const Sav = (window.Sav = { version: '1.3.12' });
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -2339,10 +2339,15 @@
       .chip .x:hover { color: var(--sav-color-text); }
       .chip svg { width: .9em; height: .9em; }
       .more { font-size: .85em; color: var(--sav-color-text-muted); }
-      /* sticky right against the edge of the panel (over its padding), so no option shows above or below it */
-      .search { position: sticky; top: calc(var(--_pp, .3rem) * -1); z-index: 1; display: flex; align-items: center; gap: .4rem; margin: -.3rem -.3rem .3rem; padding: .5rem .7rem; background: var(--sav-color-surface);
-               /* see-through surfaces (Glass): the options scrolling underneath are blurred, so the search stays readable */
-               -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); border-bottom: var(--sav-border-width) solid var(--sav-color-border); }
+      /* the search stays put and only the options scroll, under it: it has no background of its own, so what shows behind it is
+         the panel itself, with its corners, its lean and its glass, whatever the style (no square band over a round panel) */
+      .search { position: relative; z-index: 1; display: flex; align-items: center; gap: .4rem; margin: -.3rem -.3rem .3rem; padding: .5rem .7rem; background: none;
+               border-bottom: var(--sav-border-width) solid var(--sav-color-border); }
+      .body:has(> .search) { display: flex; flex-direction: column; overflow: hidden; }
+      .body:has(> .search) > * { flex: none; }
+      /* the options scroll right to the edges and the bottom of the panel (over the padding of the body) */
+      .body:has(> .search) > .list { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain;
+               margin: 0 calc(var(--_pp, .3rem) * -1) calc(var(--_pp, .3rem) * -1); padding: 0 var(--_pp, .3rem) var(--_pp, .3rem); }
       .search svg { width: 1rem; height: 1rem; color: var(--sav-color-text-muted); flex: none; }
       .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-size: 16px; }
       @media (min-width: 641px) { .search input { font-size: inherit; } }
@@ -2350,7 +2355,8 @@
       /* opened above the field: the search goes to the bottom, so it is always next to the field */
       .pop[data-side="top"] .body { display: flex; flex-direction: column; }
       .pop[data-side="top"] .body > * { flex: none; }
-      .pop[data-side="top"] .search { order: 1; top: auto; bottom: calc(var(--_pp, .3rem) * -1); margin: .3rem -.3rem -.3rem; border-bottom: 0; border-top: var(--sav-border-width) solid var(--sav-color-border); }
+      .pop[data-side="top"] .search { order: 1; margin: .3rem -.3rem -.3rem; border-bottom: 0; border-top: var(--sav-border-width) solid var(--sav-color-border); }
+      .pop[data-side="top"] .body:has(> .search) > .list { flex: 1 1 auto; min-height: 0; margin: calc(var(--_pp, .3rem) * -1) calc(var(--_pp, .3rem) * -1) 0; padding: var(--_pp, .3rem) var(--_pp, .3rem) 0; }
       .list { outline: none; }
       /* select-all (multiple): one row on top that picks every option, or clears them all */
       .all { display: flex; align-items: center; gap: .5rem; width: 100%; margin: 0 0 .25rem; padding: .5rem .6rem; border: 0; border-bottom: var(--sav-border-width) solid var(--sav-color-border);
