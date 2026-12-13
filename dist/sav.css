@@ -48,12 +48,12 @@
   --sav-code-gutter: #9aa1b5;
   --sav-code-tag: #c2185b;
   --sav-code-attr: #6a4fd8;
-  --sav-code-string: #0a7f5c;
+  --sav-code-string: #087453;
   --sav-code-keyword: #b5306f;
-  --sav-code-number: #b45309;
+  --sav-code-number: #9c4807;
   --sav-code-function: #2563c9;
-  --sav-code-comment: #8a90a6;
-  --sav-code-punct: #8a90a6;
+  --sav-code-comment: #5f6680;
+  --sav-code-punct: #636a80;
 
   /* Typography */
   --sav-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -124,7 +124,7 @@
   --sav-code-keyword: #ff8fc0;
   --sav-code-number: #ffc46b;
   --sav-code-function: #7cb8ff;
-  --sav-code-comment: #6b7390;
+  --sav-code-comment: #8a92ad;
   --sav-code-punct: #7c84a0;
   --sav-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --sav-shadow: 0 4px 14px rgb(0 0 0 / 0.45);
@@ -169,7 +169,7 @@
     --sav-code-keyword: #ff8fc0;
     --sav-code-number: #ffc46b;
     --sav-code-function: #7cb8ff;
-    --sav-code-comment: #6b7390;
+    --sav-code-comment: #8a92ad;
     --sav-code-punct: #7c84a0;
     --sav-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
     --sav-shadow: 0 4px 14px rgb(0 0 0 / 0.45);

@@ -39,16 +39,28 @@ function tools(page, base) {
     assert,
     eq: (actual, expected, msg) => assert.deepEqual(actual, expected, msg),
     wait: (ms = 50) => page.waitForTimeout(ms),
-    /** Puts the markup in a fresh copy of tests/page.html; options: lang, dir, reducedMotion */
+    /** Puts the markup in a fresh copy of tests/page.html; options: lang, dir, reducedMotion, theme ('light' | 'dark'), style ('tilt'…) */
     async mount(html, o = {}) {
       if (o.reducedMotion) await page.emulateMedia({ reducedMotion: o.reducedMotion });
       await page.goto(`${base}/tests/page.html`);
-      await page.evaluate(({ html, lang, dir }) => {
+      await page.evaluate(({ html, lang, dir, theme, style }) => {
         if (lang) document.documentElement.lang = lang;
+        if (theme) document.documentElement.classList.add(`sav-theme-${theme}`);
+        if (style) document.documentElement.classList.add(`sav-style-${style}`);
         if (dir) document.documentElement.dir = dir;
         document.body.innerHTML = html;
-      }, { html, lang: o.lang, dir: o.dir });
+        // scripts put in with innerHTML do not run: run them as the docs do (each in a block of its own)
+        document.querySelectorAll('body script').forEach((old) => { const s = document.createElement('script'); s.textContent = `{\n${old.textContent}\n}`; old.replaceWith(s); });
+      }, { html, lang: o.lang, dir: o.dir, theme: o.theme, style: o.style });
       await page.waitForTimeout(o.settle ?? 150);
+    },
+    /** Runs axe-core (MPL-2.0) on the page: the violations as short lines, [] when there are none */
+    async axe(options = {}) {
+      await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+      return page.evaluate(async (opt) => {
+        const r = await window.axe.run(document, { resultTypes: ['violations'], ...opt });
+        return r.violations.flatMap((v) => v.nodes.map((n) => `${v.id} (${v.impact}): ${n.target.flat().join(' >> ')}: ${n.failureSummary.split('\n').slice(1, 2).join('').trim()}`));
+      }, options);
     },
     /** Presses keys one after another */
     async keys(...ks) { for (const k of ks) await page.keyboard.press(k); await page.waitForTimeout(30); },

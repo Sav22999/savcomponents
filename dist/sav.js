@@ -333,6 +333,23 @@
   /** Animations. --sav-motion scales every duration: 1 = as designed, 0 = none, 2 = twice as long. On one component (and what is
       inside it): animation="off", animation="on", animation-duration="ms" (from 50 to 1000; 200 is the normal pace). */
   const MOTION = { base: 200, min: 50, max: 1000 };
+  /** Says a text to screen readers through one live region of the page (polite or assertive), in the light DOM.
+      For components whose own box has a role that allows only certain children (a list, a feed), where a live region
+      of their own would be a child that does not belong there. Styled through the CSSOM, so a strict CSP allows it. */
+  const announce = (text, assertive = false) => {
+    const kind = assertive ? 'assertive' : 'polite';
+    let el = document.querySelector(`body > [data-sav-live="${kind}"]`);
+    if (!el) {
+      el = document.createElement('div');
+      el.dataset.savLive = kind;
+      el.setAttribute('aria-live', kind);
+      el.style.cssText = 'position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;left:0;top:0';
+      document.body.append(el);
+    }
+    // the same words twice are read twice: empty first, then the text in the next frame
+    el.textContent = '';
+    requestAnimationFrame(() => { el.textContent = text; });
+  };
   const motion = (el) => { const v = el ? parseFloat(getComputedStyle(el).getPropertyValue('--sav-motion')) : NaN; return Number.isFinite(v) ? Math.max(0, v) : 1; };
   /* behind the current item (breadcrumb, menu, header, pagination, tree): a tint, or the solid tile of Tilt and Brutal (--sav-current-behind) */
   const CUR_EB = (pct) => `var(--sav-current-behind, color-mix(in oklab, var(--sav-color-primary) ${pct}%, var(--sav-color-bg)))`;
@@ -468,6 +485,13 @@
       const lt = this.$('.lbl-text'); if (lt) lt.textContent = this.hasSlot('label') ? '' : label ?? '';
       const ht = this.$('.help-text'); if (ht) ht.textContent = this.hasSlot('help') ? '' : help ?? '';
       wrap.classList.toggle('has-label', !!label || this.hasSlot('label'));
+      // an empty label must not be the label of the field (a hidden explicit label): its "for" waits for a label
+      const lab = this.$('label.lbl[for], label.lbl[data-for]');
+      if (lab) {
+        const has = !!label || this.hasSlot('label');
+        if (!has && lab.hasAttribute('for')) { lab.dataset.for = lab.htmlFor; lab.removeAttribute('for'); }
+        else if (has && lab.dataset.for) { lab.htmlFor = lab.dataset.for; delete lab.dataset.for; }
+      }
       wrap.classList.toggle('has-help', !!help || this.hasSlot('help'));
       tiltWatch(this.$('.box'));
     }
@@ -731,7 +755,8 @@
       /* loading: the library's own spinner in the colour of the text, so it follows the style (tiles in Tilt and Glass, a square in Sharp, a ring in Soft and Brutal) */
       .spin { display: none; position: absolute; font-size: 1.15em; }
       :host([loading]) .btn { pointer-events: none; }
-      :host([loading]) .btn > :not(.spin) { visibility: hidden; }
+      /* opacity, not visibility: the text stays the name of the button for screen readers while it loads */
+      :host([loading]) .btn > :not(.spin) { opacity: 0; }
       :host([loading]) .spin { display: inline-flex; }
       :host([data-group="middle"]) .btn { border-radius: 0; }
       :host([data-group="first"]) .btn { border-start-end-radius: 0; border-end-end-radius: 0; }
@@ -1299,6 +1324,8 @@
       /* auto-text: black or white, whichever is readable on what is behind the text */
       :host { --_eb: color-mix(in oklab, var(--_c) 22%, var(--sav-color-bg)); }
       :host([auto-text]) .a { color: ${AUTO_TEXT}; }
+      .in { display: contents; }
+      .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     `];
     connectedCallback() { this.render(); }
     changed() { this.render(); }
@@ -1312,9 +1339,9 @@
       const href = this.getAttribute('href');
       if (href !== null) {
         const target = this.getAttribute('target');
-        this.shadowRoot.innerHTML = `<a class="a" part="base" href="${esc(href)}"${target ? ` target="${esc(target)}"${target === '_blank' ? ' rel="noopener"' : ''}` : ''} aria-label="${name}"><span aria-hidden="true" style="display:contents">${inner}</span></a>`;
+        this.shadowRoot.innerHTML = `<a class="a" part="base" href="${esc(href)}"${target ? ` target="${esc(target)}"${target === '_blank' ? ' rel="noopener"' : ''}` : ''}><span class="sr">${name}</span><span class="in" aria-hidden="true">${inner}</span></a>`;
       } else if (this.hasAttribute('button')) {
-        this.shadowRoot.innerHTML = `<button type="button" class="a" part="base" aria-label="${name}"><span aria-hidden="true" style="display:contents">${inner}</span></button>`;
+        this.shadowRoot.innerHTML = `<button type="button" class="a" part="base"><span class="sr">${name}</span><span class="in" aria-hidden="true">${inner}</span></button>`;
       } else this.shadowRoot.innerHTML = `<span class="a" part="base" role="img" aria-label="${name}">${inner}</span>`;
       const img = this.$('img');
       if (img) img.onerror = () => { this.$('.ph').replaceWith(document.createRange().createContextualFragment(fallback)); };
@@ -2564,7 +2591,7 @@
       const opt = (v) => this.opts.find((o) => o.value === v) || { value: v, label: v };
       if (!this.multiple) return `<span class="val">${this.valueInner(opt(this._values[0]))}</span>`;
       const max = Number(this.getAttribute('max-chips')) || 3;
-      const chips = this._values.slice(0, max).map((v) => `<span class="chip">${this.valueInner(opt(v))}<span class="x" data-rm="${esc(v)}" role="button" aria-label="${esc(T(this, 'Remove {name}', { name: label(v) }))}">${svgIcon('x')}</span></span>`).join('');
+      const chips = this._values.slice(0, max).map((v) => `<span class="chip">${this.valueInner(opt(v))}<span class="x" data-rm="${esc(v)}" aria-hidden="true" title="${esc(T(this, 'Remove {name}', { name: label(v) }))}">${svgIcon('x')}</span></span>`).join('');
       return chips + (this._values.length > max ? `<span class="more">+${this._values.length - max}</span>` : '');
     }
     /** The list has a search field on top: with searchable. */
@@ -4628,10 +4655,19 @@
         const extra = `${A(t, 'level') === 'sub' ? '<span class="sd" aria-hidden="true"></span>' : ''}<span class="tip" aria-hidden="true">${esc(label)}</span>`; // collapsed: a dot for sub tabs, the name as tooltip
         return (place(t) === 'start' ? ini + ic + tx : ini + tx + ic) + extra;
       };
-      nav.innerHTML = tabs.map((t, i) => `<button class="tab${A(t, 'level') === 'sub' ? ' sub' : ''}${A(t, 'icon') ? ` icon-${place(t)}` : ''}" part="tab${A(t, 'level') === 'sub' ? ' sub-tab' : ''}" role="tab" type="button" id="${esc(t.id)}-t" aria-controls="${esc(t.id)}" data-i="${i}" ${t.hasAttribute('disabled') ? 'disabled' : ''}>${inner(t, i)}</button>`).join('') + '<span class="ink" part="indicator"></span>';
+      nav.innerHTML = tabs.map((t, i) => `<button class="tab${A(t, 'level') === 'sub' ? ' sub' : ''}${A(t, 'icon') ? ` icon-${place(t)}` : ''}" part="tab${A(t, 'level') === 'sub' ? ' sub-tab' : ''}" role="tab" type="button" id="${esc(t.id)}-t" data-i="${i}" ${t.hasAttribute('disabled') ? 'disabled' : ''}>${inner(t, i)}</button>`).join('') + '<span class="ink" part="indicator"></span>';
       nav.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => this.select(tabs[b.dataset.i])));
       nav.querySelectorAll('.tab').forEach((b) => tiltWatch(b));
-      tabs.forEach((t) => t.setAttribute('aria-labelledby', `${t.id}-t`));
+      /* An id cannot point across the shadow boundary: the tab reaches its panel through element reflection
+         (ariaControlsElements, where the browser has it), and the panel is named by the label of its tab. */
+      nav.querySelectorAll('.tab').forEach((b) => { if ('ariaControlsElements' in b) b.ariaControlsElements = [tabs[b.dataset.i]]; });
+      tabs.forEach((t, i) => {
+        if (t.getAttribute('aria-labelledby') === `${t.id}-t`) t.removeAttribute('aria-labelledby'); // set by versions before 1.3.16
+        if (!t.hasAttribute('aria-labelledby') && (!t.hasAttribute('aria-label') || t.dataset.savLabel !== undefined)) {
+          t.setAttribute('aria-label', A(t, 'label') || `Tab ${i + 1}`);
+          t.dataset.savLabel = '';
+        }
+      });
       this._building = false;
       this.syncFold();
       this.select(active, false);
@@ -7115,6 +7151,7 @@
     static styles = `
       :host { display: block; }
       .m { display: grid; gap: 2px; padding: var(--padding, .35rem); border-radius: var(--sav-radius); }
+      .mi { display: contents; }
       :host([appearance="card"]) .m, :host([data-flyout]) .m { border: var(--sav-border-width) solid var(--sav-color-border); background: var(--sav-color-surface); background-image: var(--sav-sheen, none); box-shadow: var(--sav-shadow-sm); }
       /* a submenu that drops down from a bar or flies out of a rail floats over the page: the panel of the popups (thicker in Glass) */
       :host([data-flyout]) .m { background-color: var(--sav-color-panel, var(--sav-color-surface)); box-shadow: var(--sav-panel-shadow, var(--sav-shadow-lg)); min-width: 12rem;
@@ -7139,9 +7176,10 @@
     static get observedAttributes() { return ['collapsed', 'orientation', 'label', 'auto-text']; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<div class="m" part="base" role="${this.slot === 'submenu' ? 'menu' : this.getAttribute('orientation') === 'horizontal' ? 'menubar' : 'menu'}"><slot></slot><button type="button" class="tog" part="collapse-button" aria-label="${esc(T(this, 'Fold the menu'))}">${svgIcon('chevrons-left')}<span>${esc(T(this, 'Fold'))}</span></button></div>`;
-      if (this.getAttribute('label')) this.$('.m').setAttribute('aria-label', this.getAttribute('label'));
-      this.$('.m').setAttribute('aria-orientation', this.horizontal ? 'horizontal' : 'vertical');
+      // the role is on an inner box (display: contents) so that the fold button, in the same frame, is not inside the menu
+      this.shadowRoot.innerHTML = `<div class="m" part="base"><div class="mi" role="${this.slot === 'submenu' ? 'menu' : this.getAttribute('orientation') === 'horizontal' ? 'menubar' : 'menu'}"><slot></slot></div><button type="button" class="tog" part="collapse-button" aria-label="${esc(T(this, 'Fold the menu'))}">${svgIcon('chevrons-left')}<span>${esc(T(this, 'Fold'))}</span></button></div>`;
+      if (this.getAttribute('label')) this.$('.mi').setAttribute('aria-label', this.getAttribute('label'));
+      this.$('.mi').setAttribute('aria-orientation', this.horizontal ? 'horizontal' : 'vertical');
       this.$('.tog').addEventListener('click', () => { this.toggleAttribute('collapsed'); this.emit('sav-toggle', { collapsed: this.hasAttribute('collapsed') }); });
       this.$('slot').addEventListener('slotchange', () => this.sync());
       this.addEventListener('keydown', (e) => this.key(e));
@@ -7161,7 +7199,7 @@
     }
     disconnectedCallback() { document.removeEventListener('click', this._out); }
     changed(name, v) {
-      if (name === 'label') this.$('.m')?.setAttribute('aria-label', v || '');
+      if (name === 'label') this.$('.mi')?.setAttribute('aria-label', v || '');
       if (name === 'collapsed') this.$('.tog')?.setAttribute('aria-label', v === null ? T(this, 'Fold the menu') : T(this, 'Unfold the menu'));
       this.sync();
     }
@@ -7481,11 +7519,10 @@
       ::slotted([data-sav-grabbed]) { outline: var(--sav-focus-width) dashed var(--sav-color-focus); outline-offset: 3px; }
       /* with handle="grip" only the handle drags: the item itself keeps its normal pointer */
       :host([handle="grip"]) ::slotted(*) { cursor: auto; }
-      .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     `;
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = '<slot></slot><div class="live" aria-live="assertive"></div>';
+      this.shadowRoot.innerHTML = '<slot></slot>';
       this.setAttribute('role', 'list');
       const prep = () => { this.items.forEach((el) => { el.setAttribute('role', 'listitem'); if (!el.hasAttribute('tabindex')) el.tabIndex = 0; el.setAttribute('aria-roledescription', T(this, 'sortable item')); el.setAttribute('aria-describedby', ''); }); this.grips(); };
       this.$('slot').addEventListener('slotchange', prep); prep(); this.columns();
@@ -7512,7 +7549,7 @@
       }
     }
     get items() { return [...this.children].filter((c) => !c.hasAttribute('data-no-drag')); }
-    say(t) { this.$('.live').textContent = t; }
+    say(t) { announce(t, true); }
     name(el) { return (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40); }
     down(e) {
       if (e.button) return;
@@ -7626,7 +7663,8 @@
       this.$('.t').textContent = this.getAttribute('label') || (k === 'data' ? T(this, 'Drop text or links here, or paste them') : k === 'any' ? T(this, 'Drop files, text or links here') : this.hasAttribute('multiple') ? T(this, 'Drop files here or click to choose') : T(this, 'Drop a file here or click to choose'));
       this.$('.z sav-icon').setAttribute('name', k === 'data' ? 'clipboard' : 'upload');
       this.$('.h').textContent = this.getAttribute('help') || '';
-      this.$('.z').setAttribute('aria-label', this.$('.t').textContent);
+      // no aria-label: the name is the visible text and the help after it (label in name, WCAG 2.5.3)
+      this.$('.z').removeAttribute('aria-label');
       this.update(false);
     }
     /** What can be dropped: files (default), data (text, links, HTML from other pages and apps) or any. */
@@ -7877,7 +7915,7 @@
     summary() { const ss = this.series(); return ss.map((s) => T(this, '{name}: {n} values, highest {max}', { name: s.name, n: s.values.length, max: nfmt(Math.max(...s.values)) })).join('; '); }
     tableHtml() {
       const labels = this.data.labels || [], ss = this.series();
-      return `<caption>${esc(this.getAttribute('label') || T(this, 'Chart data'))}</caption><tr><th></th>${ss.map((s) => `<th>${esc(s.name)}</th>`).join('')}</tr>` + labels.map((l, i) => `<tr><th>${esc(l)}</th>${ss.map((s) => `<td>${esc(s.values[i] ?? '')}</td>`).join('')}</tr>`).join('');
+      return `<caption>${esc(this.getAttribute('label') || T(this, 'Chart data'))}</caption><tr><td></td>${ss.map((s) => `<th>${esc(s.name)}</th>`).join('')}</tr>` + labels.map((l, i) => `<tr><th>${esc(l)}</th>${ss.map((s) => `<td>${esc(s.values[i] ?? '')}</td>`).join('')}</tr>`).join('');
     }
   }
 
@@ -8405,7 +8443,12 @@
       this.shadowRoot.innerHTML = `<button part="button" type="button" aria-label="${esc(this.getAttribute('copy-label') || T(this, 'Copy'))}"><span class="ic">${svgIcon('copy')}</span><span class="txt"><slot></slot></span><span class="sr" aria-live="polite"></span></button>`;
       this.$('button').addEventListener('click', () => this.copy());
       tiltWatch(this.$('button'));
-      const sync = () => this.$('button').classList.toggle('has-text', this.hasSlot());
+      const sync = () => {
+        const b = this.$('button'), text = this.hasSlot();
+        b.classList.toggle('has-text', text);
+        // with visible text the text is the name (label in name, WCAG 2.5.3); without it, "Copy"
+        if (text) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', this.getAttribute('copy-label') || T(this, 'Copy'));
+      };
       this.$('slot').addEventListener('slotchange', sync);
       sync();
     }
@@ -9040,14 +9083,17 @@
       const sv = this.getAttribute('stars'), stars = sv === null || locked ? -1 : Math.max(0, Math.min(3, Number(sv) || 0));
       const starHtml = stars < 0 ? '' : `<span class="st" part="stars" aria-hidden="true">${[1, 2, 3].map((i) => svgIcon('star', i <= stars ? 'on' : 'off')).join('')}</span>`;
       const state = T(this, { done: 'done', current: 'current level', locked: 'locked', open: '' }[st]);
-      const name = [label || T(this, 'Level {n}', { n }), of ? T(this, 'level {n} of {of}', { n, of }) : '', state, stars >= 0 ? T(this, '{n} of 3 stars', { n: stars }) : ''].filter(Boolean).join(', ');
+      const go = st === 'current' ? this.getAttribute('data-go') : null;
+      // visible words first, in the order they are seen: bubble, number in the node, label (label in name, WCAG 2.5.3)
+      const shown = !locked && !icon && st !== 'done' ? String(n) : '';
+      const name = [[go, label ? `${shown} ${label}`.trim() : T(this, 'Level {n}', { n })].filter(Boolean).join(' '), of ? T(this, 'level {n} of {of}', { n, of }) : '', state, stars >= 0 ? T(this, '{n} of 3 stars', { n: stars }) : ''].filter(Boolean).join(', ');
       const href = this.getAttribute('href'), target = this.getAttribute('target');
       const open = href !== null && !locked
         ? `<a class="c" part="base" href="${esc(href)}"${target ? ` target="${esc(target)}"${target === '_blank' ? ' rel="noopener"' : ''}` : ''}`
         : `<button type="button" class="c" part="base"${locked ? ' aria-disabled="true"' : ''}`;
       const tag = open.startsWith('<a') ? 'a' : 'button';
       this.shadowRoot.innerHTML = `${open} aria-label="${esc(name)}"${st === 'current' ? ' aria-current="step"' : ''}>`
-        + `<span class="n" part="node" aria-hidden="true">${st === 'current' && this.getAttribute('data-go') ? `<span class="go" part="bubble">${esc(this.getAttribute('data-go'))}</span>` : ''}${mark}</span>`
+        + `<span class="n" part="node" aria-hidden="true">${st === 'current' && this.getAttribute('data-go') ? `<span class="go" part="bubble">${esc(this.getAttribute('data-go'))}</span>` : ''}${mark}</span> `
         + `<span class="l" part="label" aria-hidden="true">${esc(label)}</span>${starHtml}</${tag}>`;
     }
   }
@@ -9079,7 +9125,7 @@
       .ch:empty { display: none; }
       .good { --_tc: color-mix(in oklab, var(--sav-color-success) var(--sav-tint, 62%), var(--sav-color-text)); }
       .bad { --_tc: color-mix(in oklab, var(--sav-color-danger) var(--sav-tint, 62%), var(--sav-color-text)); }
-      .flat { --_tc: var(--sav-color-text-muted); }
+      .flat { --_tc: color-mix(in oklab, var(--sav-color-text-muted) 80%, var(--sav-color-text)); } /* on its own tint: at least 4.5:1 */
       .cap { font-size: .8rem; color: var(--sav-color-text-muted); }
       .cap:empty { display: none; }
       .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
@@ -9747,7 +9793,7 @@
     static get observedAttributes() { return ['threshold', 'mode', 'end-label', 'more-label', 'loading-label', 'error-label', 'retry-label']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<div part="base"><slot></slot></div><div class="end" part="footer">
+        this.shadowRoot.innerHTML = `<div part="base" class="items"><slot></slot></div><div class="end" part="footer">
             <span class="ld" part="loading" hidden><sav-spinner aria-hidden="true"></sav-spinner><span class="ldt"></span></span>
             <sav-button class="more" part="more-button" appearance="outline" variant="neutral" hidden></sav-button>
             <span class="err" part="error" role="alert" hidden><span class="errt"></span><sav-button class="retry" size="sm" appearance="soft" variant="neutral"><sav-icon slot="prefix" name="refresh-cw"></sav-icon><span class="rt">${esc(T(this, 'Try again'))}</span></sav-button></span>
@@ -9755,9 +9801,10 @@
           </div><span class="sentinel" aria-hidden="true" style="display:block;height:1px"></span><span class="sr" aria-live="polite"></span>`;
         this.$('.more').addEventListener('click', () => this.load());
         this.$('.retry').addEventListener('click', () => this.load());
+        this.$('slot').addEventListener('slotchange', () => this.roles());
       }
       this.page ??= 0;
-      this.setAttribute('role', 'feed');
+      this.roles();
       this.sync();
       this.watch();
     }
@@ -9785,8 +9832,18 @@
       this.$('.more').hidden = !((button || typeof IntersectionObserver === 'undefined') && st === 'idle');
       this.$('.err').hidden = st !== 'error';
       this.$('.line').hidden = st !== 'end';
-      this.toggleAttribute('aria-busy', st === 'loading');
+      this.$('.items').toggleAttribute('aria-busy', st === 'loading');
       this.setAttribute('data-state', st);
+    }
+    /** A feed (WAI-ARIA) when the items are articles, or have no role of their own (they become articles);
+        items with a role of their own (a list, say) keep it, and the box is then a plain one */
+    roles() {
+      const box = this.$('.items'), items = this.$('slot').assignedElements();
+      const feed = items.length > 0 && items.every((e) => !e.hasAttribute('role') || e.getAttribute('role') === 'article');
+      if (feed) {
+        box.setAttribute('role', 'feed');
+        items.forEach((e) => { if (!e.hasAttribute('role')) { e.setAttribute('role', 'article'); e.dataset.savArticle = ''; } });
+      } else box.removeAttribute('role');
     }
     /** asks the page for the next items (sav-load, with the page number); nothing happens while loading or at the end */
     load() {

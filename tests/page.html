@@ -1,12 +1,19 @@
 <!DOCTYPE html>
-<!-- Empty page for the browser tests (tests/run.js): each test puts its markup in the body -->
+<!-- Empty page for the browser tests (tests/run.js): each test puts its markup in the body.
+     <base href="/">: the demos of the docs use addresses relative to the root of the site. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="robots" content="noindex">
+  <base href="/">
   <title>SavComponents tests</title>
-  <link rel="stylesheet" href="../dist/sav.css">
-  <script src="../dist/sav.js"></script>
+  <link rel="stylesheet" href="/dist/sav.css">
+  <script src="/dist/sav.js"></script>
+  <style>
+    /* what a page does with the library: its own background and text colours follow the theme */
+    body { margin: 0; padding: 16px; background: var(--sav-color-bg); color: var(--sav-color-text); font-family: var(--sav-font); }
+    .demo-view { padding: 12px 0; }
+  </style>
 </head>
 <body></body>
 </html>

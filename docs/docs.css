@@ -16,9 +16,9 @@
   --code-text: #2a2f45;
   --tk-tag: #c2185b;
   --tk-attr: #6a4fd8;
-  --tk-str: #0a7f5c;
-  --tk-punct: #8a90a6;
-  --tk-com: #8a90a6;
+  --tk-str: #087453;
+  --tk-punct: #636a80;
+  --tk-com: #5f6680;
 }
 .sav-style-tilt { --lean: 1; }
 .sav-style-soft:not(.sav-style-tilt), .sav-style-sharp, .sav-style-brutal, .sav-style-glass { --lean: 0; }
@@ -29,7 +29,7 @@
   --tk-attr: #b4a6ff;
   --tk-str: #6fe0b4;
   --tk-punct: #7c84a0;
-  --tk-com: #6b7390;
+  --tk-com: #8a92ad;
 }
 
 * { box-sizing: border-box; }

@@ -88,7 +88,7 @@ window.SAVC_DOCS = [
     demos: [
       { title: 'Value or element', html: `<sav-copy-button value="npm i savcomponents"></sav-copy-button>
 <sav-copy-button value="Hello!">Copy text</sav-copy-button>
-<sav-input id="copy-src" value="https://example.com/invite/42" readonly style="max-width: 18rem">
+<sav-input id="copy-src" label="Invite link" value="https://example.com/invite/42" readonly style="max-width: 18rem">
   <sav-copy-button slot="suffix" from="copy-src" appearance="ghost" size="sm"></sav-copy-button>
 </sav-input>` },
     ],
@@ -281,9 +281,9 @@ window.SAVC_DOCS = [
   <sav-icon slot="prefix" name="search"></sav-icon>
 </sav-input>
 <sav-input label="Password" type="password" password-toggle value="secret-value"></sav-input>` },
-      { title: 'Sizes, filled, pill', html: `<sav-input size="sm" placeholder="Small"></sav-input>
-<sav-input placeholder="Medium" appearance="filled"></sav-input>
-<sav-input size="lg" placeholder="Large pill" pill></sav-input>` },
+      { title: 'Sizes, filled, pill', html: `<sav-input size="sm" placeholder="Small" aria-label="Small field"></sav-input>
+<sav-input placeholder="Medium" appearance="filled" aria-label="Filled field"></sav-input>
+<sav-input size="lg" placeholder="Large pill" pill aria-label="Large field"></sav-input>` },
       { title: 'Validation', html: `<sav-input label="Email" type="email" required placeholder="you@example.com" help="Type an invalid email and leave the field."></sav-input>
 <sav-input label="Amount" type="number" min="1" max="10" value="4">
   <span slot="suffix">EUR</span>
