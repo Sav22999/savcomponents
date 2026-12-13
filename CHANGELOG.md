@@ -12,6 +12,26 @@ Every version is published at `https://savcomponents.com/v/<version>/` and never
   and the dates out of `min`/`max` are skipped); years by their digits ("2019"), months by their name as before. Enter
   chooses, as with the arrows.
 - Date picker: typing on the closed field opens the calendar and goes on there: "22" reaches the 22nd.
+- Date picker: T (or the first letter of “Today” in the language of the page, "o" for Oggi) goes to today; Escape in
+  the months or the years goes back one view instead of closing the calendar.
+- Reduced motion (WCAG 2.3.3): with "Reduce motion" on in the device settings, `--sav-motion` becomes 0, so the pulse of a
+  badge, the stripes of a progress bar and the opening of dialogs, drawers, action sheets and accordions stop. A spinner
+  and an indeterminate progress bar keep moving, slower: they are the only sign of loading. A page that sets
+  `--sav-motion` itself, or `animation="on"`, keeps its choice.
+- Target size (WCAG 2.5.8): the small buttons react on at least 24 × 24 px, while they look the same: the × of tags,
+  chips, alerts, multiple selects and chip inputs, the ? and × of an info tip, the steppers of a small number input.
+- Tooltip (WCAG 1.4.13): the pointer can move onto the tooltip (to read or select its text) and it stays open; it closes a
+  moment after the pointer leaves both. Escape closes it wherever the focus is.
+- Map chart: usable from the keyboard. One Tab stop; the arrows go to the nearest country (or continent) in that
+  direction, Home and End to the first and the last by name, letters typed quickly to a name; the tooltip and a live
+  region say its value, Enter or Space chooses it (`sav-country`, `sav-continent`).
+- Button group: new `toolbar` attribute. The group becomes a WAI-ARIA toolbar: one Tab stop, ← → (mirrored right to left),
+  Home and End move between the buttons and skip disabled ones. Without it nothing changes.
+- Bar, pie, line and radar charts: new `patterns` attribute (WCAG 1.4.1). Bars and slices get a texture, lines a dash and
+  points a shape, the legend the same marks: the series can be told apart without seeing colours.
+- Browser tests: `tests/` (run with `sh tools/test.sh`, Playwright and Chromium) check the keyboard, reduced motion, target
+  sizes, the tooltip, the chart patterns and that every component starts without errors. They run before every release
+  and on pull requests: a failing test stops the release.
 
 ## 1.3.15 — 2026-12-13
 

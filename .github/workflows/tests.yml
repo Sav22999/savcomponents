@@ -1,0 +1,25 @@
+# Browser tests (tests/run.js) on pull requests and on pushes to branches other than main
+# (on main they run in release.yml, before the release). Free on a public repository.
+name: Tests
+
+on:
+  pull_request:
+    paths: ['dist/**', 'tests/**', 'tools/test.sh', '.github/workflows/tests.yml']
+  push:
+    branches-ignore: [main]
+    paths: ['dist/**', 'tests/**', 'tools/test.sh', '.github/workflows/tests.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Browser tests
+        run: sh tools/test.sh

@@ -73,8 +73,14 @@ window.SAVC_DOCS = [
     <sav-menu-item>Save and close</sav-menu-item>
   </sav-dropdown>
 </sav-button-group>` },
+      { title: 'Toolbar (one Tab stop, arrows inside)', html: `<sav-button-group toolbar label="Text format">
+  <sav-button appearance="outline" variant="neutral" square label="Bold" aria-pressed="false"><sav-icon name="bold"></sav-icon></sav-button>
+  <sav-button appearance="outline" variant="neutral" square label="Italic" aria-pressed="false"><sav-icon name="italic"></sav-icon></sav-button>
+  <sav-button appearance="outline" variant="neutral" square label="Underline" aria-pressed="false"><sav-icon name="underline"></sav-icon></sav-button>
+  <sav-button appearance="outline" variant="neutral" square label="Strikethrough" disabled><sav-icon name="strikethrough"></sav-icon></sav-button>
+</sav-button-group>` },
     ],
-    attrs: [['label', 'string', 'Accessible name of the group.'], ['auto-text', 'boolean', 'Every button of the group gets black or white text, whichever is readable on its colour (WCAG AA, at least 4.5:1), also with your own colours.']],
+    attrs: [['label', 'string', 'Accessible name of the group.'], ['toolbar', 'boolean', 'A toolbar (WAI-ARIA): the whole group is one Tab stop, ← → (mirrored right to left), Home and End move between the buttons and skip disabled ones.'], ['auto-text', 'boolean', 'Every button of the group gets black or white text, whichever is readable on its colour (WCAG AA, at least 4.5:1), also with your own colours.']],
   },
   {
     id: 'copy-button', name: 'Copy button', play: { tag: 'sav-copy-button', attrs: { value: 'Hello!' }, text: '' }, tag: 'sav-copy-button', group: 'Actions', icon: 'copy',
@@ -1824,10 +1830,11 @@ document.getElementById('demo-ctx-files').addEventListener('sav-select', e => Sa
     desc: 'Bars, vertical or horizontal, one series or several side by side, or stacked; spacing, values on the bars, a hover tooltip and a hidden table for screen readers. Colours come from --sav-chart-1…8.',
     demos: [
       { title: 'Grouped, vertical', html: `<sav-chart-bar label="Sales per quarter" show-values style="width: 100%" data='{"labels":["Q1","Q2","Q3","Q4"],"series":[{"name":"2025","values":[12,19,15,24]},{"name":"2026","values":[16,22,21,30]}]}'></sav-chart-bar>` },
+      { title: 'Patterns (not only colour)', html: `<sav-chart-bar label="Energy per month" patterns style="width: 100%" data='{"labels":["Jan","Feb","Mar","Apr"],"series":[{"name":"Solar","values":[8,11,16,21]},{"name":"Wind","values":[14,12,13,9]},{"name":"Hydro","values":[6,7,9,10]}]}'></sav-chart-bar>` },
       { title: 'Stacked, horizontal', html: `<sav-chart-bar label="Time per task" orientation="horizontal" stacked gap="0.45" show-values style="width: 100%" data='{"labels":["Design","Build","Test"],"series":[{"name":"Ada","values":[6,10,3]},{"name":"Alan","values":[2,12,5]},{"name":"Grace","values":[4,6,8]}]}'></sav-chart-bar>` },
     ],
     attrs: [['data', 'JSON', '{ labels: [...], series: [{ name, values: [...], color? }] } — or set the .data property.'], ['orientation', 'vertical · horizontal', ''], ['stacked', 'boolean', 'Series on top of each other.'],
-      ['gap', '0 – 0.9', 'Space between groups (default 0.3).'], ['show-values', 'boolean', 'Numbers on the bars.'], ['max', 'number', 'Top of the scale (default: rounded up from the data).'], ['label', 'string', 'What the chart shows (screen readers).'], ['height', 'px', ''], ['no-legend', 'boolean', '']],
+      ['gap', '0 – 0.9', 'Space between groups (default 0.3).'], ['show-values', 'boolean', 'Numbers on the bars.'], ['max', 'number', 'Top of the scale (default: rounded up from the data).'], ['label', 'string', 'What the chart shows (screen readers).'], ['height', 'px', ''], ['no-legend', 'boolean', ''], ['patterns', 'boolean', 'A texture on every series after the first (lines, dots, cross-hatching…) (WCAG 1.4.1): the series can be told apart without seeing colours. The legend shows the same marks.']],
   },
   {
     id: 'chart-pie', name: 'Pie chart', tag: 'sav-chart-pie', group: 'Charts', icon: 'chart-pie',
@@ -1836,7 +1843,7 @@ document.getElementById('demo-ctx-files').addEventListener('sav-select', e => Sa
       { title: 'Pie and donut', html: `<sav-chart-pie label="Traffic sources" show-values style="width: 16rem" data='{"labels":["Search","Social","Direct","Email"],"values":[48,22,18,12]}'></sav-chart-pie>
 <sav-chart-pie label="Storage" type="donut" center="72%" gap="2" style="width: 16rem" data='{"labels":["Photos","Videos","Free"],"values":[40,32,28]}'></sav-chart-pie>` },
     ],
-    attrs: [['data', 'JSON', '{ labels: [...], values: [...] }'], ['type', 'pie · donut', ''], ['thickness', 'px', 'Width of the donut ring.'], ['gap', 'degrees', 'Space between slices, as the angle it takes at the edge (default 1.2; 0 for none). The space is equally wide all the way to the centre.'], ['show-values', 'boolean', 'Percentages on the slices.'], ['center', 'string', 'Text in the middle of the donut.'], ['height', 'px', 'Size (default 260).'], ['label', 'string', 'The name of the chart (screen readers, and the table under it).']],
+    attrs: [['data', 'JSON', '{ labels: [...], values: [...] }'], ['type', 'pie · donut', ''], ['patterns', 'boolean', 'A texture on every slice after the first (WCAG 1.4.1): the slices can be told apart without seeing colours. The legend shows the same marks.'], ['thickness', 'px', 'Width of the donut ring.'], ['gap', 'degrees', 'Space between slices, as the angle it takes at the edge (default 1.2; 0 for none). The space is equally wide all the way to the centre.'], ['show-values', 'boolean', 'Percentages on the slices.'], ['center', 'string', 'Text in the middle of the donut.'], ['height', 'px', 'Size (default 260).'], ['label', 'string', 'The name of the chart (screen readers, and the table under it).']],
   },
   {
     id: 'chart-radar', name: 'Radar chart', tag: 'sav-chart-radar', group: 'Charts', icon: 'radar',
@@ -1844,16 +1851,16 @@ document.getElementById('demo-ctx-files').addEventListener('sav-select', e => Sa
     demos: [
       { title: 'Two profiles', html: `<sav-chart-radar label="Skills" max="10" style="width: 22rem" data='{"labels":["Speed","Design","Code","Tests","Docs","Support"],"series":[{"name":"Team A","values":[8,6,9,5,7,6]},{"name":"Team B","values":[5,9,6,8,6,9]}]}'></sav-chart-radar>` },
     ],
-    attrs: [['data', 'JSON', '{ labels: [axes], series: [{ name, values }] }'], ['max', 'number', ''], ['levels', 'number', 'Rings of the web (default 4).'], ['no-fill', 'boolean', 'Lines only.'], ['height', 'px', 'Size (default 320).'], ['label', 'string', 'The name of the chart (screen readers, and the table under it).']],
+    attrs: [['data', 'JSON', '{ labels: [axes], series: [{ name, values }] }'], ['max', 'number', ''], ['levels', 'number', 'Rings of the web (default 4).'], ['no-fill', 'boolean', 'Lines only.'], ['patterns', 'boolean', 'Every series after the first gets a dashed outline and its own point shape (square, triangle, diamond…) (WCAG 1.4.1): the series can be told apart without seeing colours. The legend shows the same marks.'], ['height', 'px', 'Size (default 320).'], ['label', 'string', 'The name of the chart (screen readers, and the table under it).']],
   },
   {
     id: 'chart-line', name: 'Area and line chart', tag: 'sav-chart-line', group: 'Charts', icon: 'chart-area',
     desc: 'Values over time as a filled area or a line only: smooth curves, points, stacked areas.',
     demos: [
       { title: 'Area, smooth', html: `<sav-chart-line label="Visitors" smooth style="width: 100%" data='{"labels":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"series":[{"name":"This week","values":[120,180,150,210,260,190,240]},{"name":"Last week","values":[100,140,160,150,200,170,180]}]}'></sav-chart-line>` },
-      { title: 'Lines with points', html: `<sav-chart-line label="Temperature" type="line" points style="width: 100%" data='{"labels":["Jan","Feb","Mar","Apr","May","Jun"],"series":[{"name":"Rome","values":[8,9,12,15,19,24]},{"name":"Oslo","values":[-4,-3,1,5,11,15]}]}'></sav-chart-line>` },
+      { title: 'Lines with points', html: `<sav-chart-line label="Temperature" type="line" points patterns style="width: 100%" data='{"labels":["Jan","Feb","Mar","Apr","May","Jun"],"series":[{"name":"Rome","values":[8,9,12,15,19,24]},{"name":"Oslo","values":[-4,-3,1,5,11,15]}]}'></sav-chart-line>` },
     ],
-    attrs: [['data', 'JSON', '{ labels: [...], series: [{ name, values }] }'], ['type', 'area · line', 'Default area.'], ['smooth', 'boolean', 'Curves instead of straight segments.'], ['points', 'boolean', 'A dot on every value.'], ['stacked', 'boolean', 'Areas on top of each other.'], ['max · height', '', ''], ['label', 'string', 'The name of the chart (screen readers, and the table under it).'], ['min', 'number', 'The lowest value of the axis (default 0).']],
+    attrs: [['data', 'JSON', '{ labels: [...], series: [{ name, values }] }'], ['type', 'area · line', 'Default area.'], ['smooth', 'boolean', 'Curves instead of straight segments.'], ['points', 'boolean', 'A dot on every value.'], ['stacked', 'boolean', 'Areas on top of each other.'], ['patterns', 'boolean', 'Every series after the first gets a dashed line, and every series its own point shape (circle, square, triangle…) (WCAG 1.4.1): the series can be told apart without seeing colours. The legend shows the same marks.'], ['max · height', '', ''], ['label', 'string', 'The name of the chart (screen readers, and the table under it).'], ['min', 'number', 'The lowest value of the axis (default 0).']],
   },
   {
     id: 'chart-activity', name: 'Activity chart', tag: 'sav-chart-activity', group: 'Charts', icon: 'calendar-days',

@@ -33,6 +33,13 @@
   - Only major versions (1.x → 2.x) get a card in `MAJORS` in `docs/docs.js`, with what to migrate.
   - The version menu next to the logo lists `window.SAVC_RELEASES` in `index.html` (`tools/release.sh` adds each release); `?v=x.y.z` runs the site on that release.
 
+## Tests
+
+- Browser tests live in `tests/` (`*.test.js`, run by `tests/run.js`); run them with `sh tools/test.sh` (Playwright and
+  Chromium, installed outside the repository when missing). They run in `.github/workflows/release.yml` before every
+  release (a failing test stops it) and in `.github/workflows/tests.yml` on pull requests and other branches.
+- A new keyboard behaviour, accessibility fix or component option gets a test there.
+
 ## Accounts API
 
 - The accounts API lives in another repository: saveriomorelli.com, `projects/savcomponents`.

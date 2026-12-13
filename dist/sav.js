@@ -67,7 +67,7 @@
     '{name}, position {i} of {n}.': '{name}, posizione {i} di {n}.', 'Drop text or links here, or paste them': 'Trascina qui testo o link, oppure incollali',
     'Drop files, text or links here': 'Trascina qui file, testo o link', 'Drop files here or click to choose': 'Trascina qui i file o fai clic per sceglierli',
     'Drop a file here or click to choose': 'Trascina qui un file o fai clic per sceglierlo', 'link': 'link', 'text': 'testo', 'Choose a file.': 'Scegli un file.', 'Series {i}': 'Serie {i}',
-    'Chart': 'Grafico', 'Chart data': 'Dati del grafico', 'Activity': 'Attività', 'Map data': 'Dati della mappa', 'Breadcrumb': 'Percorso',
+    'Chart': 'Grafico', 'Chart data': 'Dati del grafico', 'Activity': 'Attività', 'Map data': 'Dati della mappa', 'Map': 'Mappa', 'Arrow keys move between the areas, Enter chooses.': 'Le frecce passano da un’area all’altra, Invio sceglie.', 'Breadcrumb': 'Percorso',
     'Show the whole path': 'Mostra tutto il percorso', 'Copy': 'Copia', 'Copied': 'Copiato', 'Copy failed': 'Copia non riuscita', 'Pages': 'Pagine', 'Previous page': 'Pagina precedente',
     'Next page': 'Pagina successiva', 'Page {n}': 'Pagina {n}', 'Steps': 'Passaggi', 'Levels': 'Livelli', 'Level {n}': 'Livello {n}', 'level {n} of {of}': 'livello {n} di {of}',
     '{n} of 3 stars': '{n} stelle su 3', 'current level': 'livello attuale', 'locked': 'bloccato', 'Details': 'Dettagli', 'Timeline': 'Cronologia', 'Tree': 'Albero', 'Commands': 'Comandi',
@@ -547,6 +547,12 @@
       background: color-mix(in oklab, var(--sav-color-primary) 16%, transparent); transform: rotate(calc(${PANEL_TILT} * -2.2)); }
   `;
 
+  /* ------------------------------------------------------------------ target size */
+
+  /** A small button keeps its look but takes the pointer over at least 24 × 24 px (WCAG 2.2, 2.5.8 Target size): an
+      invisible layer, centred on it, larger than the button when the button is smaller. Its ::after must be free. */
+  const HIT = (sel) => `${sel} { position: relative; } ${sel}::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 24px); height: max(100%, 24px); transform: translate(-50%, -50%); }`;
+
   /* ------------------------------------------------------------------ type-ahead */
 
   /* Type-ahead, as in the select of the browser: letters typed quickly one after the other make one word, and the first item
@@ -801,6 +807,8 @@
       this.loading ? b.setAttribute('aria-busy', 'true') : b.removeAttribute('aria-busy');
       // the state of a menu or toggle button, set on sav-button, is read on the real button inside
       for (const a of BUTTON_ARIA) { const v = this.getAttribute(a); v === null ? b.removeAttribute(a) : b.setAttribute(a, v); }
+      // roving tab stop set by a sav-button-group with "toolbar" (undefined: never touched)
+      if (this._tab !== undefined) this._tab === null ? b.removeAttribute('tabindex') : (b.tabIndex = this._tab);
     }
     focus(o) { this.$('.btn')?.focus(o); }
     blur() { this.$('.btn')?.blur(); }
@@ -820,13 +828,64 @@
       this.$('slot').addEventListener('slotchange', () => this.sync());
       const label = this.getAttribute('label');
       if (label) this.$('.g').setAttribute('aria-label', label);
+      if (!this._keys) {
+        this._keys = true;
+        this.addEventListener('keydown', (e) => this.key(e));
+        // a click or a Tab into the group moves the tab stop there
+        this.addEventListener('focusin', (e) => { const t = this.targetOf(e.target); if (t && this.toolbar) { this._stop = t; this.rove(); } });
+      }
       this.sync();
     }
-    static get observedAttributes() { return ['auto-text']; }
+    static get observedAttributes() { return ['auto-text', 'toolbar']; }
     changed() { this.sync(); }
+    get toolbar() { return this.hasAttribute('toolbar'); }
+    /** The focusable part of each item: the button, or the trigger of a dropdown */
+    targets() {
+      if (!this.$('slot')) return [];
+      return this.$('slot').assignedElements()
+        .map((b) => (b.localName === 'sav-dropdown' ? b.querySelector('[slot="trigger"]') : b.localName === 'sav-button' ? b : null))
+        .filter(Boolean);
+    }
+    targetOf(node) { return this.targets().find((t) => t === node || t.contains(node)) || null; }
+    usable(t) { return !t.disabled && !t.hasAttribute('disabled'); }
+    /** Toolbar (WAI-ARIA): one Tab stop for the whole group, the arrows move inside it */
+    rove() {
+      const ts = this.targets();
+      const on = this.toolbar;
+      if (on && (!this._stop || !ts.includes(this._stop) || !this.usable(this._stop))) this._stop = ts.find((t) => this.usable(t)) || null;
+      ts.forEach((t) => {
+        const v = on ? (t === this._stop ? 0 : -1) : t._tab === undefined ? undefined : null;
+        if (v === undefined) return;
+        t._tab = v;
+        if (t.localName === 'sav-button') t.sync?.(); else v === null ? t.removeAttribute('tabindex') : (t.tabIndex = v);
+      });
+    }
+    key(e) {
+      if (!this.toolbar || e.altKey || e.ctrlKey || e.metaKey) return;
+      const cur = this.targetOf(e.target);
+      if (!cur) return;
+      const ts = this.targets().filter((t) => this.usable(t) || t === cur);
+      const rtl = getComputedStyle(this).direction === 'rtl';
+      let i = ts.indexOf(cur);
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const step = (e.key === 'ArrowRight') !== rtl ? 1 : -1;
+        // wraps around, as in most toolbars
+        do i = (i + step + ts.length) % ts.length; while (ts[i] !== cur && !this.usable(ts[i]));
+      } else if (e.key === 'Home') i = ts.findIndex((t) => this.usable(t));
+      else if (e.key === 'End') i = ts.length - 1 - [...ts].reverse().findIndex((t) => this.usable(t));
+      else return;
+      e.preventDefault();
+      const to = ts[i];
+      if (!to || to === cur) return;
+      this._stop = to;
+      this.rove();
+      to.focus();
+    }
     sync() {
       if (!this.$('slot')) return;
       passAutoText(this, this.querySelectorAll('sav-button'));
+      const g = this.$('.g');
+      g.setAttribute('role', this.toolbar ? 'toolbar' : 'group');
       const btns = this.$('slot').assignedElements().filter((e) => e.localName === 'sav-button' || e.localName === 'sav-dropdown');
       btns.forEach((b, i) => {
         const target = b.localName === 'sav-dropdown' ? b.querySelector('[slot="trigger"]') : b;
@@ -835,6 +894,7 @@
         if (btns.length === 1) delete target.dataset.group;
         if (b !== target) b.style.marginInlineStart = i ? 'calc(var(--sav-border-width) * -1)' : '';
       });
+      this.rove();
     }
   }
   define('sav-button-group', SavButtonGroup);
@@ -954,6 +1014,7 @@
       .x { display: inline-flex; padding: 1px; margin: 0 -.3em 0 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; opacity: .7; }
       .x:hover { opacity: 1; background: var(--_c-soft); }
       .x svg { width: 1em; height: 1em; }
+      ${HIT('.x')}
       /* auto-text: black or white, whichever is readable on what is behind the text */
       :host { --_eb: ${SOFT_EB}; }
       :host([appearance="solid"]) { --_eb: ${SOLID_EB}; }
@@ -1001,6 +1062,7 @@
       .x { display: inline-flex; margin: -.2rem -.35rem 0 0; padding: .25rem; border: 0; border-radius: var(--sav-radius-sm); background: none; color: inherit; cursor: pointer; opacity: .6; }
       .x:hover { opacity: 1; background: var(--_c-soft); }
       .x svg { width: 1.1em; height: 1.1em; }
+      ${HIT('.x')}
       :host([toast]) { --_ab: var(--sav-color-surface); --_abd: var(--sav-color-border); }
       :host([toast]) .a { box-shadow: var(--sav-panel-shadow, var(--sav-shadow-lg)); overflow: hidden; }
       :host([toast]) .a::before { transform: none; }
@@ -1285,7 +1347,8 @@
       :host([variant="current"]) .in, :host([variant="current"]) .tiles rect { stroke: currentColor; fill: currentColor; }
       :host([variant="current"]) .in { fill: none; }
       :host([variant="current"]) .tiles .t2 { fill: color-mix(in oklab, currentColor 60%, transparent); }
-      @media (prefers-reduced-motion: reduce) { .ring { animation-duration: calc(2.4s * var(--sav-motion, 1)); } .tiles rect { animation-duration: calc(3s * var(--sav-motion, 1)); } }
+      /* reduce motion: --sav-motion is 0 there, but a spinner still turns, slowly (it is the only sign of the wait) */
+      @media (prefers-reduced-motion: reduce) { .ring { animation-duration: 2.4s; } .tiles rect { animation-duration: 3s; } }
     `];
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
@@ -1315,6 +1378,9 @@
       .head { display: none; justify-content: space-between; margin-bottom: .35rem; font-size: var(--sav-font-size-sm); color: var(--sav-color-text); }
       .has-head .head { display: flex; } .head .v { color: var(--sav-color-text-muted); font-variant-numeric: tabular-nums; }
       @keyframes sav-indet { from { left: -40%; } to { left: 100%; } }
+      /* reduce motion: the stripes stand still (--sav-motion is 0), the indeterminate bar still runs, slowly: stopped, it
+         would stand outside the track and nothing would show that something is happening */
+      @media (prefers-reduced-motion: reduce) { :host([indeterminate]) .i { animation-duration: 2.8s; } }
       @keyframes sav-stripes { to { background-position: 1rem 0; } }
     `];
     connectedCallback() {
@@ -1537,6 +1603,7 @@
       .step:disabled { color: var(--sav-color-text-muted); cursor: not-allowed; }
       .step:disabled::before { background: var(--sav-color-surface-2); opacity: .6; }
       .step svg { width: 1em; height: 1em; }
+      ${HIT('.step')}
       .unit { flex: none; color: var(--sav-color-text-muted); font-size: .9em; }
       .unit:empty { display: none; }
       .limits { display: block; }
@@ -2401,6 +2468,7 @@
       .chip .x { display: inline-flex; border: 0; padding: 1px; background: none; color: var(--sav-color-text-muted); cursor: pointer; border-radius: 50%; }
       .chip .x:hover { color: var(--sav-color-text); }
       .chip svg { width: .9em; height: .9em; }
+      ${HIT('.chip .x')}
       .more { font-size: .85em; color: var(--sav-color-text-muted); }
       /* the search stays put and only the options scroll, under it: it has no background of its own, so what shows behind it is
          the panel itself, with its corners, its lean and its glass, whatever the style (no square band over a round panel) */
@@ -2784,7 +2852,7 @@
     init() {
       this.parse(this.getAttribute('value') || '');
       this.$('.body').addEventListener('click', (e) => this.bodyClick(e));
-      this.$('.body').addEventListener('keydown', (e) => { this.timeKey(e); this.gridKey(e); });
+      this.$('.body').addEventListener('keydown', (e) => { if (this.backKey(e)) return; this.timeKey(e); this.gridKey(e); });
       this.$('.body').addEventListener('input', (e) => this.timeInput(e));
       this.$('.body').addEventListener('focusout', (e) => { const i = e.target.closest?.('.tm input'); if (i && /^\d$/.test(i.value.trim())) i.value = pad(+i.value); });
     }
@@ -2878,7 +2946,9 @@
         <button type="button" class="cal-title" ${this.view === 'years' ? 'disabled' : ''} aria-live="polite">${esc(title)}</button>
         <button type="button" class="nav" data-nav="1" aria-label="${esc(T(this, 'Next'))}">${svgIcon('chevron-right')}</button></div>${grid}${time}
         <div class="foot"><button type="button" class="lnk" data-act="today">${esc(todayLabel)}</button>${this.hasAttribute('clearable') || !this.required ? `<button type="button" class="lnk" data-act="clear">${esc(T(this, 'Clear'))}</button>` : ''}${dt ? `<button type="button" class="lnk done" data-act="done">${esc(T(this, 'Done'))}</button>` : ''}</div>`;
-      const focus = this.$('.cell.sel:not(:disabled)') || this.$(`.cell[data-k="${this.key(this.cur.y, this.cur.m, this.cur.d)}"]`) || this.$('.cell:not(.out):not(:disabled)');
+      // the chosen one, else the day, month or year the calendar is on (not the first of the page)
+      const focus = this.$('.cell.sel:not(:disabled)') || this.$(`.cell[data-k="${this.key(this.cur.y, this.cur.m, this.cur.d)}"]:not(:disabled)`)
+        || this.$(`.cell[data-month="${this.cur.m}"]:not(:disabled)`) || this.$(`.cell[data-year="${this.cur.y}"]:not(:disabled)`) || this.$('.cell:not(.out):not(:disabled)');
       if (focus) focus.tabIndex = 0;
     }
     focusInitial() { (this.$('.cell[tabindex="0"]') || this.$('.cal-title')).focus({ preventScroll: true }); }
@@ -2958,6 +3028,12 @@
     gridKey(e) {
       const cell = e.target.closest?.('.cell');
       if (!cell || e.ctrlKey || e.metaKey || e.altKey) return;
+      // T, or the first letter of "Today" in the language of the field (O for Oggi), goes to today
+      if (this.view === 'days' && TypeAhead.isChar(e) && ['t', foldText(T(this, 'Today'))[0]].includes(foldText(e.key))) {
+        e.preventDefault(); this.ta.reset();
+        const t = new Date(); this.moveTo(new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())));
+        return;
+      }
       if (!TypeAhead.isChar(e)) this.ta.reset();
       else if (e.key !== ' ') { e.preventDefault(); this.typeIn(cell, e.key); return; }
       if (this.view === 'days') {
@@ -2990,6 +3066,18 @@
       this.moveToCell(target);
     }
     get ta() { return (this._ta ||= new TypeAhead()); }
+    /** Escape in the months or the years (opened from the title) goes back to the view below instead of closing the panel:
+        years → months → days. In the view the field starts from, Escape closes it as usual. */
+    backKey(e) {
+      if (e.key !== 'Escape') return false;
+      const base = { month: 'months', year: 'years' }[this.mode] || 'days', order = ['days', 'months', 'years'];
+      if (order.indexOf(this.view) <= order.indexOf(base)) return false;
+      e.preventDefault(); e.stopPropagation();
+      this.view = order[order.indexOf(this.view) - 1];
+      this.renderBody();
+      this.focusInitial();
+      return true; // the key is used: the cell it was pressed on is gone
+    }
     /**
      * Type-ahead in the calendar: a day of the month shown by its number ("1" then "5" → the 15th), a month by its name
      * ("ott" → ottobre), a year by its digits. Days of the months around and dates out of min/max are not reached.
@@ -3884,7 +3972,14 @@
       :host { display: inline-block; }
       :host([block]) { display: block; }
       .tip { max-width: var(--max-width, 260px); padding: .4rem .65rem; border: 0; border-radius: var(--sav-radius-sm); background: var(--sav-color-tooltip-bg); color: var(--sav-color-tooltip-text); -webkit-backdrop-filter: var(--sav-backdrop, none); backdrop-filter: var(--sav-backdrop, none);
-             font-family: var(--sav-font); font-size: var(--sav-font-size-sm); line-height: 1.4; box-shadow: var(--sav-tooltip-shadow, var(--sav-shadow)); pointer-events: none; overflow: visible; z-index: 2147483001; }
+             font-family: var(--sav-font); font-size: var(--sav-font-size-sm); line-height: 1.4; box-shadow: var(--sav-tooltip-shadow, var(--sav-shadow)); overflow: visible; z-index: 2147483001; }
+      /* the pointer can go from the element onto the tooltip and stay there to read it (WCAG 1.4.13): an invisible bridge
+         covers the gap between them, so the tooltip does not close on the way */
+      .tip::before { content: ""; position: absolute; }
+      .tip[data-side="top"]::before { left: 0; right: 0; top: 100%; height: 10px; }
+      .tip[data-side="bottom"]::before { left: 0; right: 0; bottom: 100%; height: 10px; }
+      .tip[data-side="left"]::before { top: 0; bottom: 0; left: 100%; width: 10px; }
+      .tip[data-side="right"]::before { top: 0; bottom: 0; right: 100%; width: 10px; }
       /* the arrow is a triangle just outside the body: nothing overlaps, so see-through colours (Glass) stay even */
       .tip::after { content: ""; position: absolute; background: inherit; }
       .tip[data-side="top"]::after { bottom: -6px; left: calc(var(--_ax) - 6px); width: 12px; height: 6px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
@@ -3902,12 +3997,16 @@
       const id = nextId('tip');
       this.shadowRoot.innerHTML = `<slot class="anchor"></slot><div class="tip float" part="body" role="tooltip" id="${id}" ${supportsPopover ? 'popover="manual"' : ''}><slot name="content"></slot><span class="txt"></span></div>`;
       this.sync();
-      const show = () => { clearTimeout(this._h); this._s = setTimeout(() => this.show(), this.delay ?? 150); };
-      const hide = () => { clearTimeout(this._s); this._h = setTimeout(() => this.hide(), 80); };
+      // already open (the pointer came back from the tooltip to the element, or the other way): it only stays open
+      const show = () => { clearTimeout(this._h); if (this.open) return; clearTimeout(this._s); this._s = setTimeout(() => this.show(), this.delay ?? 150); };
+      const hide = (ms) => { clearTimeout(this._s); this._h = setTimeout(() => this.hide(), ms); };
       const trig = (this.getAttribute('trigger') || 'hover focus').split(/\s+/);
-      if (trig.includes('hover')) { this.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && show()); this.addEventListener('pointerleave', hide); }
-      if (trig.includes('focus')) { this.addEventListener('focusin', show); this.addEventListener('focusout', hide); }
-      if (trig.includes('click')) this.addEventListener('click', () => (this.open ? this.hide() : this.show()));
+      // the tooltip is in the shadow of the element: going onto it does not leave the element, and a short wait after leaving
+      // both lets the pointer cross a corner without closing it
+      if (trig.includes('hover')) { this.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && show()); this.addEventListener('pointerleave', () => hide(200)); }
+      if (trig.includes('focus')) { this.addEventListener('focusin', show); this.addEventListener('focusout', () => hide(80)); }
+      // a click on the tooltip itself (to select its words) does not close it
+      if (trig.includes('click')) this.addEventListener('click', (e) => { if (e.composedPath().includes(this.$('.tip'))) return; this.open ? this.hide() : this.show(); });
       this.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.open) { e.stopPropagation(); this.hide(); } });
     }
     disconnectedCallback() { this.hide(); }
@@ -3931,6 +4030,9 @@
       this._reflow ||= () => { if (!this.open) return; if (anchorGone(this._anchor)) { this.hide(); return; } place(tip, this._anchor, this.placement || 'top', 8); };
       addEventListener('scroll', this._reflow, true);
       addEventListener('resize', this._reflow);
+      // opened by the pointer, the focus may be anywhere: Escape closes it all the same (WCAG 1.4.13, dismissible)
+      this._esc ||= (e) => { if (e.key === 'Escape' && this.open) this.hide(); };
+      document.addEventListener('keydown', this._esc);
     }
     hide() {
       const tip = this.$('.tip'); if (!tip) return;
@@ -3938,6 +4040,7 @@
       this.removeAttribute('open');
       removeEventListener('scroll', this._reflow, true);
       removeEventListener('resize', this._reflow);
+      if (this._esc) document.removeEventListener('keydown', this._esc);
     }
   }
   props(SavTooltip, { content: String, placement: String, disabled: Boolean, delay: Number });
@@ -5249,6 +5352,7 @@
       .h:empty { display: none; }
       .x { display: inline-flex; margin: -.3rem -.4rem 0 auto; padding: .25rem; border: 0; border-radius: var(--sav-radius-sm); background: none; color: var(--sav-color-text-muted); cursor: pointer; }
       .x svg { width: .95rem; height: .95rem; }
+      ${HIT('.tr')} ${HIT('.x')}
       @keyframes sav-tip { from { opacity: 0; transform: scale(.97); } }
       /* sheet-on-mobile: on a phone the text opens in a sav-action-sheet (MobileSheet) */
       .m-sheet::part(body) { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
@@ -5386,6 +5490,7 @@
       .x { display: inline-flex; margin-right: -.35em; padding: .15em; border-radius: 50%; color: inherit; opacity: .7; }
       .x:hover { opacity: 1; background: var(--_c-soft); }
       .x svg, .ck svg { width: 1em; height: 1em; }
+      ${HIT('.x')}
       :host(:not([removable])) .x { display: none; }
       /* auto-text: black or white, whichever is readable on what is behind the text */
       :host { --_eb: var(--sav-color-surface); }
@@ -5977,6 +6082,7 @@
       .rm:hover { color: var(--sav-color-text); background: color-mix(in oklab, var(--sav-color-text) 10%, transparent); }
       .rm:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 1px; }
       .rm svg { width: .9em; height: .9em; }
+      ${HIT('.rm')}
       .term.dup { animation: sav-dup calc(.5s * var(--sav-motion, 1)) var(--sav-easing); }
       @keyframes sav-dup { 30%, 70% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
       .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -7653,6 +7759,8 @@
     .legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .6rem; font-size: .8rem; color: var(--sav-color-text-muted); }
     .legend span { display: inline-flex; align-items: center; gap: .4rem; }
     .legend i { width: .7rem; height: .7rem; border-radius: var(--sav-knob-radius, 3px); transform: rotate(var(--sav-knob-tilt, 0deg)); }
+    .legend .sw { flex: none; overflow: visible; display: block; width: .8rem; height: .8rem; }
+    .legend .sw.ln { width: 1.5rem; height: .75rem; }
     :host([no-legend]) .legend, .legend:empty { display: none; }
     .tip { position: absolute; pointer-events: none; padding: .3rem .55rem; border-radius: var(--sav-radius-sm); background: var(--sav-color-tooltip-bg); color: var(--sav-color-tooltip-text);
       font-size: .78rem; white-space: nowrap; transform: translate(-50%, calc(-100% - 8px)); opacity: 0; transition: opacity calc(.12s * var(--sav-motion, 1)); z-index: 2; }
@@ -7677,6 +7785,34 @@
   /** The colour of a series as given in the data: used only if it is a real CSS colour, and escaped (it goes into style="…") */
   const seriesColor = (c) => (typeof c === 'string' && c.length <= 120 && window.CSS?.supports?.('color', c) ? esc(c) : undefined);
 
+  /* "patterns" (WCAG 1.4.1, use of colour): the series can be told apart without seeing colours.
+     Bars and slices get a texture, lines a dash, points a shape; the legend shows the same marks.
+     The first series stays plain, the next ones change texture, dash and shape (8 textures, 6 shapes). */
+  const PAT_MARKS = [
+    '',
+    '<path d="M-2 2l4-4M0 8l8-8M6 10l4-4" style="stroke:M;stroke-width:2"/>',
+    '<circle cx="4" cy="4" r="1.6" style="fill:M"/>',
+    '<path d="M0 4h8" style="stroke:M;stroke-width:2"/>',
+    '<path d="M0 0l8 8M8 0l-8 8" style="stroke:M;stroke-width:1.2"/>',
+    '<path d="M4 0v8" style="stroke:M;stroke-width:2"/>',
+    '<path d="M-2 6l4 4M0 0l8 8M6-2l4 4" style="stroke:M;stroke-width:2"/>',
+    '<path d="M0 0h4v4h-4zM4 4h4v4h-4z" style="fill:M"/>',
+  ];
+  const PAT_DASH = ['', '7 4', '2 3', '10 3 2 3', '4 4', '1 4', '12 4', '6 2 2 2'];
+  /** The colour of the marks on a texture: light on dark colours, dark on light ones (white where relative colours are not supported) */
+  const patInk = (c) => `oklch(from ${c} round(1.15 - l, 1) calc(c * .3) h / .7)`;
+  /** One point of a series, drawn with the shape of the series: circle, square, triangle, diamond, triangle down, plus */
+  const markShape = (j, x, y, r, style, extra = '') => {
+    const k = j % 6;
+    const poly = (pts) => `<polygon ${extra} points="${pts.map(([dx, dy]) => `${(x + dx * r).toFixed(2)},${(y + dy * r).toFixed(2)}`).join(' ')}" style="${style}"/>`;
+    if (k === 0) return `<circle ${extra} cx="${x}" cy="${y}" r="${r}" style="${style}"/>`;
+    if (k === 1) return `<rect ${extra} x="${x - r * 0.85}" y="${y - r * 0.85}" width="${r * 1.7}" height="${r * 1.7}" style="${style}"/>`;
+    if (k === 2) return poly([[0, -1.15], [1.05, 0.75], [-1.05, 0.75]]);
+    if (k === 3) return poly([[0, -1.25], [1.25, 0], [0, 1.25], [-1.25, 0]]);
+    if (k === 4) return poly([[0, 1.15], [1.05, -0.75], [-1.05, -0.75]]);
+    return poly([[-0.4, -1.1], [0.4, -1.1], [0.4, -0.4], [1.1, -0.4], [1.1, 0.4], [0.4, 0.4], [0.4, 1.1], [-0.4, 1.1], [-0.4, 0.4], [-1.1, 0.4], [-1.1, -0.4], [-0.4, -0.4]]);
+  };
+
   class SavChart extends SavElement {
     static styles = CHART_CSS;
     static get observedAttributes() { return ['data', 'label', 'height']; }
@@ -7699,9 +7835,31 @@
     get H() { return Number(this.getAttribute('height')) || Math.round(Math.min(360, Math.max(200, this.W * 0.55))); }
     /** Series as [{ name, values }]: also accepts { values } (one series) or plain numbers. */
     series() { const d = this.data; if (Array.isArray(d.series)) return d.series.map((s, i) => ({ name: s.name ?? T(this, 'Series {i}', { i: i + 1 }), values: s.values || [], color: seriesColor(s.color) })); if (Array.isArray(d.values)) return [{ name: d.name || this.getAttribute('label') || T(this, 'Values'), values: d.values }]; return []; }
+    get patterned() { return this.hasAttribute('patterns'); }
+    /** Lines and points (line, radar) show their series with dashes and shapes; bars and slices with textures */
+    get lineLike() { return false; }
+    patId(j) { this._pid ||= nextId('sav-pat'); return `${this._pid}-${j}`; }
+    /** The colours the textures are made from, in series order */
+    patColors() { return this.series().map((s, i) => s.color || col(i)); }
+    /** The fill of series j: its colour, or its texture with "patterns" */
+    fillOf(j, c) { return this.patterned && j % 8 ? `url(#${this.patId(j)})` : c; }
+    dashOf(j) { return this.patterned ? PAT_DASH[j % 8] : ''; }
+    patDefs() {
+      return '<defs>' + this.patColors().map((c, j) => (j % 8 ? `<pattern id="${this.patId(j)}" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" style="fill:${c}"/>${PAT_MARKS[j % 8].replace(/(stroke|fill):M/g, (m, k) => `${k}:rgb(255 255 255 / .6);${k}:${patInk(c)}`)}</pattern>` : '')).join('') + '</defs>';
+    }
+    swatch(i, c) {
+      if (!this.patterned) return `<i style="background:${c}"></i>`;
+      if (this.lineLike) {
+        const dash = this.dashOf(i);
+        return `<svg class="sw ln" width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><line x1="1" y1="6" x2="23" y2="6" style="stroke:${c};stroke-width:2;${dash ? `stroke-dasharray:${dash}` : ''}"/>${markShape(i, 12, 6, 3.5, `fill:${c};stroke:var(--sav-color-surface);stroke-width:1`)}</svg>`;
+      }
+      return `<svg class="sw" width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><rect width="13" height="13" rx="3" style="fill:${this.fillOf(i, c)}"/></svg>`;
+    }
     draw() {
       if (!this.$('.svg')) return;
-      const svg = this.render(), box = this.$('.svg');
+      let svg = this.render();
+      const box = this.$('.svg');
+      if (this.patterned && !this.lineLike) svg = svg.replace(/^<svg([^>]*)>/, (m) => m + this.patDefs());
       box.innerHTML = svg;
       // the first drawing and new data animate in; a redraw for a new width does not
       if (this._enter !== false) {
@@ -7711,7 +7869,7 @@
         this._et = setTimeout(() => box.classList.remove('enter'), 900 * motion(this) + 50);
       }
       const s = this.$('svg'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', (this.getAttribute('label') || T(this, 'Chart')) + '. ' + this.summary());
-      this.$('.legend').innerHTML = this.legendItems().map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
+      this.$('.legend').innerHTML = this.legendItems().map(([n, c], i) => `<span>${this.swatch(i, c)}${esc(n)}</span>`).join('');
       this.$('.legend').setAttribute('aria-hidden', 'true');
       this.$('table').innerHTML = this.tableHtml();
     }
@@ -7725,7 +7883,7 @@
 
   /** Bars: vertical or horizontal, grouped or stacked, with spacing, values and the corners of the style. */
   class SavChartBar extends SavChart {
-    static get observedAttributes() { return ['data', 'label', 'height', 'orientation', 'stacked', 'gap', 'show-values', 'max']; }
+    static get observedAttributes() { return ['data', 'label', 'height', 'orientation', 'stacked', 'gap', 'show-values', 'max', 'patterns']; }
     render() {
       const labels = this.data.labels || [], ss = this.series(); const n = labels.length; if (!n || !ss.length) return '<svg></svg>';
       const horiz = this.getAttribute('orientation') === 'horizontal', stacked = this.hasAttribute('stacked');
@@ -7752,7 +7910,7 @@
         ss.forEach((s, j) => {
           const v = Math.max(0, s.values[i] || 0), len = ((horiz ? iw : ih) * v) / max;
           const start = (horiz ? pad.t : pad.l) + band * i + (band - inner) / 2 + (stacked ? 0 : barW * j);
-          const t = `${l} · ${s.name}: ${nfmt(v)}`, c = s.color || col(j);
+          const t = `${l} · ${s.name}: ${nfmt(v)}`, c = this.fillOf(j, s.color || col(j));
           if (horiz) { const x = pad.l + ((stacked ? acc : 0) * iw) / max; g += `<rect data-t="${esc(t)}" x="${x}" y="${start}" width="${Math.max(0, len)}" height="${barW - (stacked ? 0 : 2)}" style="fill:${c};rx:${rad};stroke:var(--sav-ink-border, none);stroke-width:1.5;vector-effect:non-scaling-stroke"/>`; if (showV && !stacked) g += `<text class="val" x="${x + len + 5}" y="${start + barW / 2 + 4}">${nfmt(v)}</text>`; }
           else { const y = pad.t + ih - ((stacked ? acc + v : v) * ih) / max; g += `<rect data-t="${esc(t)}" x="${start}" y="${y}" width="${barW - (stacked ? 0 : 2)}" height="${Math.max(0, len)}" style="fill:${c};rx:${rad};stroke:var(--sav-ink-border, none);stroke-width:1.5;vector-effect:non-scaling-stroke"/>`; if (showV && !stacked) g += `<text class="val" x="${start + barW / 2}" y="${y - 5}" text-anchor="middle">${nfmt(v)}</text>`; }
           acc += v;
@@ -7766,8 +7924,9 @@
 
   /** Pie or donut: slices with gaps, percentages, a centre text. Data: { labels, values }. */
   class SavChartPie extends SavChart {
-    static get observedAttributes() { return ['data', 'label', 'height', 'type', 'thickness', 'gap', 'show-values', 'center']; }
+    static get observedAttributes() { return ['data', 'label', 'height', 'type', 'thickness', 'gap', 'show-values', 'center', 'patterns']; }
     defaultData() { return { labels: [], values: [] }; }
+    patColors() { return (this.data.labels || []).map((_, i) => col(i)); }
     legendItems() { const d = this.data; return (d.labels || []).map((l, i) => [`${l} (${nfmt(d.values[i] || 0)})`, col(i)]); }
     summary() { const d = this.data, tot = (d.values || []).reduce((a, b) => a + b, 0); return (d.labels || []).map((l, i) => `${l} ${Math.round(((d.values[i] || 0) / tot) * 100)}%`).join(', '); }
     tableHtml() { const d = this.data; return `<caption>${esc(this.getAttribute('label') || T(this, 'Chart data'))}</caption>` + (d.labels || []).map((l, i) => `<tr><th>${esc(l)}</th><td>${esc(d.values[i] ?? '')}</td></tr>`).join(''); }
@@ -7802,7 +7961,7 @@
           path = `M${x1} ${y1}A${R} ${R} 0 ${big} 1 ${x2} ${y2}L${gx} ${gy}A${h} ${h} 0 0 0 ${fx} ${fy}Z`;
         } else path = `M${apex[0]} ${apex[1]}L${x1} ${y1}A${R} ${R} 0 ${big} 1 ${x2} ${y2}Z`;
         const pct = Math.round((v / tot) * 100);
-        g += `<path data-t="${esc(d.labels?.[i] ?? '')}: ${nfmt(v)} (${pct}%)" d="${path}" style="fill:${col(i)};stroke:var(--sav-ink-border, none);stroke-width:1.5;vector-effect:non-scaling-stroke" fill-rule="evenodd"/>`;
+        g += `<path data-t="${esc(d.labels?.[i] ?? '')}: ${nfmt(v)} (${pct}%)" d="${path}" style="fill:${this.fillOf(i, col(i))};stroke:var(--sav-ink-border, none);stroke-width:1.5;vector-effect:non-scaling-stroke" fill-rule="evenodd"/>`;
         if (this.hasAttribute('show-values') && pct >= 5) { const [tx, ty] = pt(r0 + th / 2 || R * 0.62, a0 + sweep / 2); g += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" style="fill:#fff;font-weight:700;paint-order:stroke;stroke:rgb(0 0 0 / .25);stroke-width:2px">${pct}%</text>`; }
         a0 += sweep;
       });
@@ -7815,7 +7974,8 @@
 
   /** Radar (spider web): one axis per label, one shape per series, filled or not. */
   class SavChartRadar extends SavChart {
-    static get observedAttributes() { return ['data', 'label', 'height', 'max', 'levels', 'no-fill']; }
+    static get observedAttributes() { return ['data', 'label', 'height', 'max', 'levels', 'no-fill', 'patterns']; }
+    get lineLike() { return true; }
     render() {
       const labels = this.data.labels || [], ss = this.series(), n = labels.length; if (n < 3 || !ss.length) return '<svg></svg>';
       const S = Math.min(this.W, Number(this.getAttribute('height')) || 320), cx = S / 2, cy = S / 2, R = S / 2 - 38;
@@ -7829,8 +7989,13 @@
       g += '</g>';
       ss.forEach((s, j) => {
         const c = s.color || col(j), pts = labels.map((_, i) => pt(i, (R * Math.max(0, s.values[i] || 0)) / max));
-        g += `<polygon points="${pts.map((p) => p.join(',')).join(' ')}" style="fill:${this.hasAttribute('no-fill') ? 'none' : `color-mix(in oklab, ${c} 22%, transparent)`};stroke:${c};stroke-width:2;stroke-linejoin:round"/>`;
-        pts.forEach((p, i) => (g += `<circle data-t="${esc(labels[i])} · ${esc(s.name)}: ${nfmt(s.values[i] || 0)}" cx="${p[0]}" cy="${p[1]}" r="4" style="fill:${c};stroke:var(--sav-ink-border, var(--sav-color-surface));stroke-width:2"/>`));
+        const dash = this.dashOf(j);
+        g += `<polygon points="${pts.map((p) => p.join(',')).join(' ')}" style="fill:${this.hasAttribute('no-fill') ? 'none' : `color-mix(in oklab, ${c} 22%, transparent)`};stroke:${c};stroke-width:2;stroke-linejoin:round${dash ? `;stroke-dasharray:${dash}` : ''}"/>`;
+        const dot = `fill:${c};stroke:var(--sav-ink-border, var(--sav-color-surface));stroke-width:2`;
+        pts.forEach((p, i) => {
+          const t = `data-t="${esc(labels[i])} · ${esc(s.name)}: ${nfmt(s.values[i] || 0)}"`;
+          g += this.patterned ? markShape(j, p[0], p[1], 4.5, dot, t) : `<circle ${t} cx="${p[0]}" cy="${p[1]}" r="4" style="${dot}"/>`;
+        });
       });
       return `<svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" style="max-width:${S}px;margin:0 auto">${g}</svg>`;
     }
@@ -7839,7 +8004,8 @@
 
   /** Line or area: filled area, line only, smooth curves, points, stacked areas. */
   class SavChartLine extends SavChart {
-    static get observedAttributes() { return ['data', 'label', 'height', 'type', 'smooth', 'points', 'stacked', 'max', 'min']; }
+    static get observedAttributes() { return ['data', 'label', 'height', 'type', 'smooth', 'points', 'stacked', 'max', 'min', 'patterns']; }
+    get lineLike() { return true; }
     render() {
       const labels = this.data.labels || [], ss = this.series(), n = labels.length; if (n < 2 || !ss.length) return '<svg></svg>';
       const area = this.getAttribute('type') !== 'line', stacked = this.hasAttribute('stacked') && area, smooth = this.hasAttribute('smooth');
@@ -7860,8 +8026,15 @@
         const s = ss[j], c = s.color || col(j), pts = stack[j].map((v, i) => [X(i), Y(v)]);
         const base = stacked && j > 0 ? stack[j - 1].map((v, i) => [X(i), Y(v)]).reverse() : [[X(n - 1), Y(0)], [X(0), Y(0)]];
         if (area) g += `<path d="${line(pts)}${stacked && j > 0 ? 'L' + base.map((p) => p.join(' ')).join('L') : `L${X(n - 1)} ${Y(0)}L${X(0)} ${Y(0)}`}Z" style="fill:color-mix(in oklab, ${c} ${stacked ? 55 : 20}%, transparent)"/>`;
-        g += `<path class="draw" pathLength="1" d="${line(pts)}" style="fill:none;stroke:${c};stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>`;
-        pts.forEach((p, i) => (g += `<circle data-t="${esc(labels[i])} · ${esc(s.name)}: ${nfmt(s.values[i] || 0)}" cx="${p[0]}" cy="${p[1]}" r="${this.hasAttribute('points') ? 3.5 : 9}" style="fill:${this.hasAttribute('points') ? c : 'transparent'};stroke:${this.hasAttribute('points') ? 'var(--sav-color-surface)' : 'none'};stroke-width:2"/>`));
+        // a dashed line cannot use the drawing entrance (it uses the dashes itself)
+        const dash = this.dashOf(j);
+        g += `<path ${dash ? '' : 'class="draw" pathLength="1"'} d="${line(pts)}" style="fill:none;stroke:${c};stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round${dash ? `;stroke-dasharray:${dash}` : ''}"/>`;
+        const pat = this.patterned, dots = this.hasAttribute('points') && !pat;
+        pts.forEach((p, i) => {
+          // with "patterns" every point shows the shape of its series; a larger invisible circle on top still shows the tooltip
+          if (pat) g += markShape(j, p[0], p[1], 4, `fill:${c};stroke:var(--sav-color-surface);stroke-width:1.5;pointer-events:none`);
+          g += `<circle data-t="${esc(labels[i])} · ${esc(s.name)}: ${nfmt(s.values[i] || 0)}" cx="${p[0]}" cy="${p[1]}" r="${dots ? 3.5 : 9}" style="fill:${dots ? c : 'transparent'};stroke:${dots ? 'var(--sav-color-surface)' : 'none'};stroke-width:2"/>`;
+        });
       });
       return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}</svg>`;
     }
@@ -7949,6 +8122,11 @@
   let worldP;
   const loadWorld = () => (worldP ||= fetch(Sav.mapBase + 'world.json').then((r) => r.json()).catch(() => ({ countries: [], viewBox: '0 0 1000 520' })));
   class SavChartMap extends SavChart {
+    /* the keyboard: the area that has the focus is drawn with the focus ring (over its neighbours) */
+    static styles = [CHART_CSS, `
+      .svg:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 2px; border-radius: var(--sav-radius-sm); }
+      .svg [data-c].kf, .svg [data-c].kf path { stroke: var(--sav-color-focus) !important; stroke-width: 2.5 !important; }
+    `];
     static get observedAttributes() { return ['data', 'label', 'height', 'focus', 'highlight', 'antarctica', 'levels', 'locale', 'max', 'region', 'by']; }
     /** by="continent": data and highlight name continents ({ "europe": 40 }) and each continent is one area */
     get byContinent() { return this.getAttribute('by') === 'continent'; }
@@ -7964,9 +8142,95 @@
       return (CONTINENT_NAMES[lang] || CONTINENT_NAMES.en)[k];
     }
     defaultData() { return {}; }
+    /**
+     * The keyboard (WCAG 2.1.1): the map is one Tab stop. The arrows go to the nearest area in that direction (as on the map),
+     * Home and End to the first and the last by name, letters to an area by its name (type-ahead), Enter or Space chooses it
+     * (sav-country / sav-continent, as a click). The area shows the focus ring and its tooltip, and a screen reader hears it.
+     * With values or highlight, only those areas are reached; without, every area of the map (of the region, with region).
+     */
+    initKeys() {
+      this._keys = true;
+      const box = this.$('.svg');
+      box.tabIndex = 0;
+      box.setAttribute('role', 'group');
+      this.$('.w').insertAdjacentHTML('beforeend', '<span class="sr live" aria-live="polite"></span>');
+      box.addEventListener('keydown', (e) => this.mapKey(e));
+      // only from the keyboard: a click on the map does not light an area by itself
+      box.addEventListener('focus', () => { if (box.matches(':focus-visible')) this.goArea(this._ka?.isConnected ? this._ka : this.byName()[0]); });
+      box.addEventListener('blur', () => { this._ka?.classList.remove('kf'); this.$('.tip').classList.remove('on'); });
+    }
+    /** The areas the keys reach (see initKeys). */
+    areas() { const on = this.$$('.svg [data-k="1"]'); return on.length ? on : this.$$('.svg [data-k]'); }
+    areaLabel(a) { return (a.dataset.t || '').split(': ')[0]; }
+    byName() { const loc = elLocale(this); return this.areas().sort((a, b) => this.areaLabel(a).localeCompare(this.areaLabel(b), loc || undefined)); }
+    get ta() { return (this._ta ||= new TypeAhead()); }
+    mapKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const list = this.byName(); if (!list.length) return;
+      const cur = this._ka?.isConnected ? this._ka : null;
+      const dir = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
+      let to = null;
+      if (dir) to = cur ? this.nearest(list, cur, dir) : list[0];
+      else if (e.key === 'Home') to = list[0];
+      else if (e.key === 'End') to = list[list.length - 1];
+      else if ((e.key === 'Enter' || e.key === ' ') && cur) {
+        e.preventDefault();
+        this.emit(this.byContinent ? 'sav-continent' : 'sav-country', { code: cur.dataset.c, value: this.values()[cur.dataset.c] ?? null });
+        return;
+      } else if (e.key === 'Escape' && cur) { cur.classList.remove('kf'); this.$('.tip').classList.remove('on'); return; }
+      else if (TypeAhead.isChar(e) && (e.key !== ' ' || this.ta.typing)) { e.preventDefault(); to = list[this.ta.find(e.key, list.map((a) => this.areaLabel(a)), list.indexOf(cur))]; if (to) this.goArea(to); return; }
+      else return;
+      e.preventDefault();
+      this.ta.reset();
+      if (to) this.goArea(to);
+    }
+    /** The area nearest to "from" in a direction ([1, 0] right, [0, 1] down…): far along it counts less than far across it. */
+    /** The middle of an area in the coordinates of the map: of its main land (France without French Guiana), or of the
+        whole continent. */
+    mid(a) {
+      const m = a.localName === 'path' ? mainBox(a.getAttribute('d')) : null;
+      if (m) return [(m[0] + m[2]) / 2, (m[1] + m[3]) / 2];
+      const b = a.getBBox(); return [b.x + b.width / 2, b.y + b.height / 2];
+    }
+    nearest(list, from, [dx, dy]) {
+      const mid = (a) => this.mid(a);
+      const [fx, fy] = mid(from);
+      let best = null, score = Infinity;
+      for (const a of list) {
+        if (a === from) continue;
+        const [x, y] = mid(a), vx = x - fx, vy = y - fy, along = vx * dx + vy * dy;
+        if (along <= 0) continue;
+        const sc = along + 2.5 * Math.abs(vx * dy + vy * dx);
+        if (sc < score) { score = sc; best = a; }
+      }
+      return best || from;
+    }
+    goArea(a) {
+      if (!a) return;
+      this._ka?.classList.remove('kf');
+      this._ka = a;
+      a.classList.add('kf');
+      a.parentNode.append(a); // drawn last: its ring is not hidden under its neighbours
+      // the tooltip over the middle of its main land, as the pointer would show it
+      const r = this.$('.w').getBoundingClientRect(), tip = this.$('.tip'), [mx, my] = this.mid(a);
+      const pt = new DOMPoint(mx, my).matrixTransform(this.$('svg').getScreenCTM());
+      tip.textContent = a.dataset.t;
+      tip.style.left = `${pt.x - r.left}px`;
+      tip.style.top = `${pt.y - r.top}px`;
+      tip.classList.add('on');
+      this.$('.live').textContent = a.dataset.t;
+    }
+    draw() {
+      super.draw();
+      const box = this.$('.svg'); if (!box || !this._keys) return;
+      box.setAttribute('aria-label', `${this.getAttribute('label') || T(this, 'Map')}. ${T(this, 'Arrow keys move between the areas, Enter chooses.')}`);
+      // drawn again (new data, a new size) while an area has the focus: the same area keeps it
+      const code = this._ka?.dataset.c;
+      if (code && this.shadowRoot.activeElement === box) { this._ka = null; this.goArea(this.$(`.svg [data-c="${code}"]`)); }
+    }
     /** region="europe" (africa, asia, north-america, south-america, oceania, antarctica): the map frames that continent and dims the rest */
     get region() { const r = (this.getAttribute('region') || '').toLowerCase(); return CONTINENTS[r] ? r : ''; }
-    connectedCallback() { super.connectedCallback(); loadWorld().then((w) => { this._world = w; this.draw(); }); if (!this._clk) { this._clk = true; this.$('.svg').addEventListener('click', (e) => { const p = e.target.closest('[data-c]'); if (p) this.emit(this.byContinent ? 'sav-continent' : 'sav-country', { code: p.dataset.c, value: this.values()[p.dataset.c] ?? null }); }); } }
+    connectedCallback() { super.connectedCallback(); loadWorld().then((w) => { this._world = w; this.draw(); }); if (!this._keys) this.initKeys(); if (!this._clk) { this._clk = true; this.$('.svg').addEventListener('click', (e) => { const p = e.target.closest('[data-c]'); if (p) this.emit(this.byContinent ? 'sav-continent' : 'sav-country', { code: p.dataset.c, value: this.values()[p.dataset.c] ?? null }); }); } }
     /** Values keyed by alpha-2 (alpha-3 keys are converted). */
     values() { const out = {}; for (const [k, v] of Object.entries(this.data || {})) { if (this.byContinent) { const c = contKey(k); if (c) out[c] = Number(v); continue; } const K = k.toUpperCase(); const c = K.length === 3 ? ISO_COUNTRIES.find((x) => x.a3 === K)?.a2 : K; if (c) out[c] = Number(v); } return out; }
     legendItems() { return []; }
@@ -7989,14 +8253,14 @@
         const fill = v !== undefined ? shade(v) : on ? 'var(--sav-chart-1)' : 'var(--sav-color-surface-2)';
         const name = c.id ? displayName(loc, 'region', c.id) : c.name;
         if (by) { const k = continentOf(c); (groups[k] ||= []).push(c.d); continue; }
-        g += `<path d="${c.d}" ${c.id ? `data-c="${c.id}"` : ''} data-t="${esc(name)}${v !== undefined ? ': ' + nfmt(v) : ''}" style="fill:${fill};stroke:var(--sav-color-surface);stroke-width:.5;vector-effect:non-scaling-stroke${out ? ';opacity:.35' : ''}"/>`;
+        g += `<path d="${c.d}" ${c.id ? `data-c="${c.id}"` : ''}${c.id && !out ? ` data-k="${v !== undefined || on ? 1 : 0}"` : ''} data-t="${esc(name)}${v !== undefined ? ': ' + nfmt(v) : ''}" style="fill:${fill};stroke:var(--sav-color-surface);stroke-width:.5;vector-effect:non-scaling-stroke${out ? ';opacity:.35' : ''}"/>`;
       }
       // by continent: each continent is one shape, filled by its value (or highlighted); its countries are drawn without borders between them
       for (const [k, ds] of Object.entries(groups)) {
         if (!k) continue;
         const v = vals[k], on = hi.has(k), dim = region && k !== region;
         const fill = v !== undefined ? shade(v) : on ? 'var(--sav-chart-1)' : 'var(--sav-color-surface-2)';
-        g += `<g data-c="${k}" data-t="${esc(this.areaName(k))}${v !== undefined ? ': ' + nfmt(v) : ''}" style="fill:${fill};stroke:${fill};stroke-width:.6;vector-effect:non-scaling-stroke${dim ? ';opacity:.35' : ''}">${ds.map((d) => `<path d="${d}" style="vector-effect:non-scaling-stroke"/>`).join('')}</g>`;
+        g += `<g data-c="${k}"${dim ? '' : ` data-k="${v !== undefined || on ? 1 : 0}"`} data-t="${esc(this.areaName(k))}${v !== undefined ? ': ' + nfmt(v) : ''}" style="fill:${fill};stroke:${fill};stroke-width:.6;vector-effect:non-scaling-stroke${dim ? ';opacity:.35' : ''}">${ds.map((d) => `<path d="${d}" style="vector-effect:non-scaling-stroke"/>`).join('')}</g>`;
       }
       const vb = w.viewBox.split(' ').map(Number);
       let box = this.hasAttribute('antarctica') ? vb : [vb[0], vb[1], vb[2], vb[3] * 0.86];
