@@ -2,6 +2,28 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.15 — 2026-12-13
+
+- Date picker: more keys in the calendar. Days: Home and End go to the first and the last day of the week, Shift+PageUp and
+  Shift+PageDown to the same day a year before or after; a month later on the 31st is the last day of that month (31 January
+  → 28 February, not 3 March). Months and years: the arrows go on into the year (or the 12 years) before or after instead of
+  stopping at the edge, PageUp and PageDown move by a year (or 12 years), Home and End go to the first and the last, and
+  typing reaches a month by its name or a year by its digits.
+- Date picker: the keys never reach a date out of `min`/`max`: the focus stops at the nearest one in range. Before, it was
+  lost on a disabled day.
+- Date picker, time picker: Tab (or Shift+Tab) out of the panel closes it and the focus goes on, as in the select and the
+  dropdown. Before, the panel stayed open behind.
+- Accordion: ↑ ↓ go to the header before or after (round the list, skipping the disabled ones), Home and End to the first
+  and the last.
+- Chip group: one Tab stop for the whole group (the selected chip, else the first); ← → (and ↑ ↓) go to the chip before or
+  after, Home and End to the first and the last. A removable chip is taken away with Delete or Backspace (its × was not
+  reachable from the keyboard), and the focus goes to the chip beside it.
+- Chip input, search with `multiple`: ← at the start of the field goes to the last chip; ← → move among the chips and back
+  to the field, Home and End go to the first chip and to the field, Delete or Backspace takes the chip away.
+- Tabs: Tab from the tabs reaches the panel also when nothing inside it takes the focus (the panel shows the focus ring);
+  in a page written right to left, ← goes to the next tab.
+- Every arrow left/right above follows the direction of the page: mirrored when it is written right to left.
+
 ## 1.3.14 — 2026-12-13
 
 - Time picker: the columns (hours, minutes, AM/PM) work with the keyboard like lists. ↑ ↓ choose the time before or after

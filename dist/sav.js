@@ -1,12 +1,12 @@
 /*!
- * SavComponents v1.3.14 — web components, no dependencies
+ * SavComponents v1.3.15 — web components, no dependencies
  * Load dist/sav.css first: every component reads its --sav-* custom properties.
  */
 (() => {
   'use strict';
   if (window.Sav && window.Sav.version) return;
 
-  const Sav = (window.Sav = { version: '1.3.14' });
+  const Sav = (window.Sav = { version: '1.3.15' });
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -2285,6 +2285,12 @@
       this.$('.clear').addEventListener('click', (e) => { e.stopPropagation(); this.setValue(this.emptyValue(), true); this.trigger.focus(); });
       this.$('.done').addEventListener('click', () => this.hide());
       this.pop.addEventListener('toggle', (e) => { if (e.newState === 'closed') this.afterHide(); });
+      // Tab (or Shift+Tab) out of the panel, to something that is not part of the field: the panel closes and the focus goes on
+      // (as in the select and the dropdown). Back to the field itself, or into a list inside the panel, it stays open.
+      this.pop.addEventListener('focusout', (e) => {
+        const to = e.relatedTarget;
+        if (this.open && to && !this.shadowRoot.contains(to) && !this.contains(to)) this.hide();
+      });
       // browsers without popovers: a press outside closes it (removed again when the element leaves the page)
       if (!supportsPopover) { this._outside = (e) => { if (this.open && !e.composedPath().includes(this)) this.hide(); }; document.addEventListener('pointerdown', this._outside); }
       this.native?.addEventListener('change', () => this.fromNative());
@@ -2930,31 +2936,78 @@
         this.timeInput(e);
       } else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (this.readTime()) this.hide(); }
     }
+    /**
+     * The keys in the calendar (one Tab stop; Enter or Space chooses).
+     * Days: ← → a day, ↑ ↓ a week, Home and End the first and the last day of the week, PageUp and PageDown a month,
+     * with Shift a year. Months and years: ← → ↑ ↓ move in the grid and go on into the year (or the 12 years) before or after,
+     * Home and End the first and the last, PageUp and PageDown the year (or the 12 years) before or after, and type-ahead
+     * reaches a month by its name ("ott" → ottobre) or a year by its digits. Dates out of min/max are never reached: the focus
+     * stops at the nearest one in range.
+     */
     gridKey(e) {
       const cell = e.target.closest?.('.cell');
-      if (!cell) return;
-      const cells = this.$$('.cell'), i = cells.indexOf(cell), cols = this.view === 'days' ? 7 : 3;
-      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
-      if (step && this.view === 'days') {
-        e.preventDefault();
-        const dt = new Date(Date.UTC(...cell.dataset.k.split('-').map((n, j) => (j === 1 ? n - 1 : +n))));
-        dt.setUTCDate(dt.getUTCDate() + step);
-        this.moveTo(dt);
-      } else if (step) {
-        e.preventDefault();
-        const n = cells[Math.max(0, Math.min(cells.length - 1, i + step))];
-        cells.forEach((c) => (c.tabIndex = -1)); n.tabIndex = 0; n.focus();
-      } else if ((e.key === 'PageUp' || e.key === 'PageDown') && this.view === 'days') {
-        e.preventDefault();
+      if (!cell || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (this.view === 'days') {
         const [yy, mm, dd] = cell.dataset.k.split('-').map(Number);
-        this.moveTo(new Date(Date.UTC(yy, mm - 1 + (e.key === 'PageDown' ? 1 : -1), dd)));
+        const wd = (new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay() - this.firstDay() + 7) % 7; // place in the week shown
+        const page = e.shiftKey ? 12 : 1;
+        const to = {
+          ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [0, 7], ArrowUp: [0, -7], Home: [0, -wd], End: [0, 6 - wd],
+          PageDown: [page, 0], PageUp: [-page, 0],
+        }[e.key];
+        if (!to) return;
+        e.preventDefault();
+        // a month later on the 31st: the last day of that month (31 January → 28 February, not 3 March)
+        const last = new Date(Date.UTC(yy, mm - 1 + to[0] + 1, 0)).getUTCDate();
+        this.moveTo(new Date(Date.UTC(yy, mm - 1 + to[0], Math.min(dd, last) + to[1])));
+        return;
       }
+      // months and years: a flat list of 12 cells per page, 3 per row
+      const years = this.view === 'years', cells = this.$$('.cell'), i = cells.indexOf(cell);
+      const val = (c) => (years ? Number(c.dataset.year) : Number(c.dataset.month));
+      // as one number: a month counted from year 0 (y * 12 + m - 1), or a year
+      const n = years ? val(cell) : this.cur.y * 12 + val(cell) - 1, per = 12;
+      const move = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3, PageDown: per, PageUp: -per }[e.key];
+      let target = null;
+      if (move) target = n + move;
+      else if (e.key === 'Home') target = n - i;
+      else if (e.key === 'End') target = n - i + cells.length - 1;
+      else if (TypeAhead.isChar(e) && e.key !== ' ') {
+        e.preventDefault();
+        const ok = cells.filter((c) => !c.disabled), k = this.ta.find(e.key, ok.map((c) => c.textContent), ok.indexOf(cell));
+        if (k >= 0) { cells.forEach((c) => (c.tabIndex = -1)); ok[k].tabIndex = 0; ok[k].focus(); }
+        return;
+      } else return;
+      e.preventDefault();
+      if (!TypeAhead.isChar(e)) this.ta.reset();
+      this.moveToCell(target);
     }
-    moveTo(dt) {
-      this.cur = { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+    get ta() { return (this._ta ||= new TypeAhead()); }
+    /** Months and years: the focus goes to month (y * 12 + m - 1) or year n, on another page if needed; out of min/max it
+        stops at the nearest one in range. */
+    moveToCell(n) {
+      const years = this.view === 'years';
+      const num = (v) => { if (!v) return null; const [y, m] = v.split('-').map(Number); return years ? y : y * 12 + (m || 1) - 1; };
+      const min = num(this.getAttribute('min')), max = num(this.getAttribute('max'));
+      if (min !== null && n < min) n = min;
+      if (max !== null && n > max) n = max;
+      if (years) this.cur.y = n; else { this.cur.y = Math.floor(n / 12); this.cur.m = (n % 12) + 1; }
       this.renderBody();
       this.$$('.cell').forEach((c) => (c.tabIndex = -1));
-      const c = this.$(`.cell[data-k="${this.key(this.cur.y, this.cur.m, this.cur.d)}"]`);
+      const c = this.$(years ? `.cell[data-year="${n}"]` : `.cell[data-month="${(n % 12) + 1}"]`);
+      if (c) { c.tabIndex = 0; c.focus(); }
+    }
+    /** Days: the focus goes to the day dt (another month is drawn if needed); a day out of min/max becomes the nearest one in range. */
+    moveTo(dt) {
+      const min = this.getAttribute('min')?.slice(0, 10), max = this.getAttribute('max')?.slice(0, 10);
+      let k = this.key(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+      if (min && k < min) k = min;
+      if (max && k > max) k = max;
+      const [y, m, d] = k.split('-').map(Number);
+      this.cur = { y, m, d };
+      this.renderBody();
+      this.$$('.cell').forEach((c) => (c.tabIndex = -1));
+      const c = this.$(`.cell[data-k="${k}"]`);
       if (c) { c.tabIndex = 0; c.focus(); }
     }
     nativeHtml() {
@@ -4205,11 +4258,14 @@
   /* ================================================================== sav-tabs / sav-tab */
 
   class SavTab extends SavElement {
-    static styles = `:host { display: block; } :host(:not([active])) { display: none; } .p { padding: var(--sav-tab-padding, 1rem 0); }`;
+    static styles = `:host { display: block; } :host(:not([active])) { display: none; } .p { padding: var(--sav-tab-padding, 1rem 0); }
+      :host(:focus-visible) { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 2px; border-radius: var(--sav-radius-sm); }`;
     connectedCallback() {
       if (!this.shadowRoot.firstChild) this.shadowRoot.innerHTML = '<div class="p" part="base"><slot></slot></div>';
       this.setAttribute('role', 'tabpanel');
       if (!this.id) this.id = nextId('tabpanel');
+      // Tab from the tabs reaches the panel, also when nothing inside it takes the focus (WAI-ARIA tabs pattern)
+      if (!this.hasAttribute('tabindex')) this.tabIndex = 0;
     }
     changed() { this.closest('sav-tabs')?.build(); }
   }
@@ -4447,8 +4503,9 @@
     onKey(e) {
       const btns = this.$$('.tab:not(:disabled)');
       const cur = btns.indexOf(this.shadowRoot.activeElement);
-      const vertical = this.vertical;
-      const map = vertical ? { ArrowDown: 1, ArrowUp: -1 } : { ArrowRight: 1, ArrowLeft: -1 };
+      const vertical = this.vertical, rtl = getComputedStyle(this).direction === 'rtl';
+      // in a row the arrows follow the direction of the page: written right to left, ← goes to the next tab
+      const map = vertical ? { ArrowDown: 1, ArrowUp: -1 } : rtl ? { ArrowLeft: 1, ArrowRight: -1 } : { ArrowRight: 1, ArrowLeft: -1 };
       let next = null;
       if (e.key in map) next = btns[(cur + map[e.key] + btns.length) % btns.length];
       else if (e.key === 'Home') next = btns[0];
@@ -4524,6 +4581,20 @@
       this.shadowRoot.innerHTML = '<slot></slot>';
       const app = this.getAttribute('appearance');
       if (app) this.querySelectorAll(':scope > sav-details').forEach((d) => d.hasAttribute('appearance') || d.setAttribute('appearance', app));
+      this.addEventListener('keydown', (e) => this.key(e));
+    }
+    /** The headers of its sections (not the disabled ones). */
+    get headers() { return [...this.querySelectorAll(':scope > sav-details')].map((d) => d.shadowRoot?.querySelector('.sum')).filter((b) => b && !b.disabled); }
+    /** ↑ ↓ go to the header before or after (round the list), Home and End to the first and the last; Tab still goes through
+        the headers and into an open section. Only from a header: the keys inside a section are its content's. */
+    key(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      const hs = this.headers, i = hs.indexOf(e.composedPath()[0]);
+      if (i < 0) return;
+      const n = hs.length, to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      hs[(to + n) % n].focus();
     }
     onOpen(item) {
       if (!this.hasAttribute('exclusive')) return;
@@ -5268,7 +5339,18 @@
         const group = this.closest('sav-chip-group');
         if (group) group.pick(this); else this.toggle();
       });
+      // removable: Delete or Backspace takes it away, as the × does with the pointer (the × is not a Tab stop of its own)
+      b.addEventListener('keydown', (e) => { if ((e.key === 'Delete' || e.key === 'Backspace') && this.removable && !this.disabled) { e.preventDefault(); this.dropByKey(); } });
       this.sync();
+    }
+    /** Taken away from the keyboard: the focus goes to the chip beside it in its group (after, else before), not to the page. */
+    dropByKey() {
+      const group = this.closest('sav-chip-group');
+      const ok = group ? group.chips.filter((c) => c === this || !c.hasAttribute('disabled')) : [], i = ok.indexOf(this);
+      const next = ok[i + 1] || ok[i - 1];
+      if (!this.emit('sav-remove', {}, true)) return;
+      this.remove();
+      if (next) { group.rove(next); next.shadowRoot?.querySelector('button')?.focus(); }
     }
     changed() { this.sync(); }
     sync() { const b = this.$('button'); if (!b) return; b.setAttribute('aria-pressed', String(this.selected)); b.disabled = this.disabled; }
@@ -5284,10 +5366,37 @@
       const id = nextId('chips');
       this.shadowRoot.innerHTML = `<span class="lbl" id="${id}"></span><div class="g" part="base" role="group" aria-labelledby="${id}"><slot></slot></div>`;
       this.$('.lbl').textContent = this.getAttribute('label') || '';
-      this.$('slot').addEventListener('slotchange', () => passAutoText(this, this.chips));
+      this.$('slot').addEventListener('slotchange', () => { passAutoText(this, this.chips); this.rove(); });
       passAutoText(this, this.chips);
       const v = this.getAttribute('value');
       if (v !== null) this.value = v;
+      this.addEventListener('keydown', (e) => this.key(e));
+      this.addEventListener('focusin', (e) => { const c = e.target.closest?.('sav-chip'); if (c && this.chips.includes(c)) this.rove(c); });
+      requestAnimationFrame(() => this.rove()); // the chips draw their buttons when they are set up
+    }
+    /** The chips you can reach (not the disabled ones). */
+    get reachable() { return this.chips.filter((c) => !c.hasAttribute('disabled')); }
+    /** One Tab stop for the whole group: the chip given (it had the focus), else the last one that had it, else the first
+        selected, else the first. */
+    rove(cur) {
+      if (cur) this._stop = cur;
+      const ok = this.reachable, btn = (c) => c.shadowRoot?.querySelector('button');
+      const keep = ok.includes(this._stop) ? this._stop : ok.find((c) => c.hasAttribute('selected')) || ok[0];
+      this.chips.forEach((c) => { const b = btn(c); if (b) b.tabIndex = c === keep ? 0 : -1; });
+    }
+    /** ← → (and ↑ ↓) go to the chip before or after, round the group, Home and End to the first and the last; Space or
+        Enter chooses it. Mirrored when the page is written right to left. */
+    key(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      const c = e.target.closest?.('sav-chip'), ok = this.reachable, i = ok.indexOf(c);
+      if (i < 0 || e.composedPath()[0] !== c.shadowRoot?.querySelector('button')) return;
+      const back = getComputedStyle(this).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft', fwd = back === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft';
+      const n = ok.length, to = { [fwd]: i + 1, ArrowDown: i + 1, [back]: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const t = ok[(to + n) % n];
+      this.rove(t);
+      t.shadowRoot?.querySelector('button')?.focus();
     }
     changed(name) { if (name === 'auto-text') passAutoText(this, this.chips); }
     get chips() { return [...this.querySelectorAll('sav-chip')]; }
@@ -5883,6 +5992,7 @@
         if (this.searches && (this.live || had || typed)) this.search();
       });
       this.$('.terms').addEventListener('click', (e) => { const b = e.target.closest('.rm'); if (b) this.removeTerm(Number(b.dataset.i), true); });
+      this.$('.terms').addEventListener('keydown', (e) => this.termKey(e));
       this.$('.box').addEventListener('mousedown', (e) => { if (e.target === this.$('.box') || e.target === this.$('.flow')) { e.preventDefault(); i.focus(); } });
       this.$('.list').addEventListener('mousedown', (e) => e.preventDefault());
       this.$('.list').addEventListener('click', (e) => { const o = e.target.closest('.opt'); if (o) this.choose(Number(o.dataset.i)); });
@@ -5933,6 +6043,28 @@
       list.push(t);
       if (!quiet) { this.renderTerms(); this.sync(); this.say(T(this, '{name} added', { name: t })); this.emit('change', { value: this.value }); this.liveSearch(); }
       return true;
+    }
+    /**
+     * The keys on a chip (its × button): ← → go to the chip before or after, and from the last one back to the field;
+     * Home and End to the first chip and to the field; Delete or Backspace takes the chip away, and the focus goes to the chip
+     * that takes its place (Backspace: the one before), or to the field. Mirrored when the page is written right to left.
+     */
+    termKey(e) {
+      const b = e.target.closest?.('.rm'); if (!b || e.ctrlKey || e.metaKey || e.altKey) return;
+      const xs = this.$$('.rm'), i = xs.indexOf(b), n = xs.length;
+      const rtl = getComputedStyle(this).direction === 'rtl', back = rtl ? 'ArrowRight' : 'ArrowLeft', fwd = rtl ? 'ArrowLeft' : 'ArrowRight';
+      const go = (k) => { e.preventDefault(); if (k >= n) this.native.focus(); else xs[Math.max(0, k)].focus(); };
+      if (e.key === back) go(i - 1);
+      else if (e.key === fwd) go(i + 1);
+      else if (e.key === 'Home') go(0);
+      else if (e.key === 'End') go(n);
+      else if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        const next = e.key === 'Backspace' ? Math.max(0, i - 1) : i; // after it goes, the chip that takes its place
+        this.removeTerm(i);
+        const left = this.$$('.rm');
+        if (left.length && !(e.key === 'Delete' && next >= left.length)) left[Math.min(next, left.length - 1)].focus(); else this.native.focus();
+      }
     }
     removeTerm(n, focusInput) {
       const list = this._terms || []; const t = list[n]; if (t === undefined || this.isDisabled) return;
@@ -6042,6 +6174,11 @@
       if (e.key === 'Enter' && this.isOpen && this._active >= 0) { e.preventDefault(); this.choose(this._active); return; }
       const sep = this.multiple && this.separators.includes(e.key), go = this.searchKeys.includes(e.key);
       if (this.multiple && e.key === 'Backspace' && !this.native.value && this.terms.length) { e.preventDefault(); this.removeTerm(this.terms.length - 1); return; }
+      // ← at the start of the field: the focus goes to the last chip (its × button), then termKey moves among them
+      const back = getComputedStyle(this).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+      if (this.multiple && e.key === back && !e.shiftKey && this.native.selectionStart === 0 && this.native.selectionEnd === 0 && this.terms.length) {
+        const xs = this.$$('.rm'); if (xs.length && !xs[0].disabled) { e.preventDefault(); this.close(); xs[xs.length - 1].focus(); return; }
+      }
       if (sep) {
         const t = this.native.value.trim();
         if (t) {
