@@ -2,6 +2,18 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.14 — 2026-12-13
+
+- Time picker: the columns (hours, minutes, AM/PM) work with the keyboard like lists. ↑ ↓ choose the time before or after
+  (round the column), PageUp and PageDown move by 6 hours or about 10 minutes, Home and End go to the first and the last,
+  ← → go to the column beside it, and typing reaches a time ("1" then "4" → 14, "a" or "p" → AM or PM). Enter keeps the time
+  and closes. Each column is one Tab stop (before, every hour and every minute was one), then Now and Done.
+- Time picker: with `min` or `max`, the hours with no time in range and the minutes out of range for the chosen hour are
+  disabled, and the arrows skip them. Choosing an hour whose minutes would fall out of range takes the nearest time in range
+  (with `min="09:30"`, 10:15 → 9 gives 09:30); before, nothing happened.
+- Time picker: the times are options of their column (`role="option"`, `aria-selected`), and after a click or a key the focus
+  stays on the time chosen.
+
 ## 1.3.13 — 2026-12-13
 
 - Type-ahead, as in the select of the browser: letters typed quickly one after the other make one word, and the first item

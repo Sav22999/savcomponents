@@ -1,12 +1,12 @@
 /*!
- * SavComponents v1.3.13 — web components, no dependencies
+ * SavComponents v1.3.14 — web components, no dependencies
  * Load dist/sav.css first: every component reads its --sav-* custom properties.
  */
 (() => {
   'use strict';
   if (window.Sav && window.Sav.version) return;
 
-  const Sav = (window.Sav = { version: '1.3.13' });
+  const Sav = (window.Sav = { version: '1.3.14' });
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -2996,6 +2996,7 @@
     init() {
       this.parse(this.getAttribute('value') || '');
       this.$('.body').addEventListener('click', (e) => this.bodyClick(e));
+      this.$('.body').addEventListener('keydown', (e) => this.colKey(e));
       this.$('.body').addEventListener('change', (e) => { if (e.target.classList?.contains('tzs')) this.setZone(e.target.value, true); });
     }
     /**
@@ -3039,31 +3040,82 @@
       try { return esc(new Intl.DateTimeFormat(userLocale(this), { hour: 'numeric', minute: '2-digit', hourCycle: this.h12 ? 'h12' : 'h23', timeZone: 'UTC' }).format(Date.UTC(2000, 0, 1, h, m))) + zone; } catch { return this._v + zone; }
     }
     inRange(t) { const min = this.getAttribute('min'), max = this.getAttribute('max'); return !(min && t < min) && !(max && t > max); }
+    /** True when some time of the hour H is in range (min and max may both fall inside it, e.g. 09:10–09:40). */
+    hourMeetsRange(H) { const min = this.getAttribute('min'), max = this.getAttribute('max'), a = `${pad(H)}:00`, z = `${pad(H)}:59`; return !(min && z < min) && !(max && a > max); }
     renderBody() {
       const [h, m] = (this._v || '').split(':').map(Number);
-      const step = Math.max(1, Number(this.getAttribute('step')) || 5);
+      const step = this.step;
       const hours = this.h12 ? [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : Array.from({ length: 24 }, (_, i) => i);
       // with no time yet, the period of the current time is already chosen: the hour picked next goes with it
       const pm = this._v ? h >= 12 : this.pendingPm();
       const hourOf = (x) => (this.h12 ? (x % 12) + (pm ? 12 : 0) : x);
       const col = (name, items) => `<div class="col" role="listbox" aria-label="${esc(name)}">${items}</div>`;
       const head = (title) => `<span class="col-h">${esc(title)}</span>`;
-      const hh = hours.map((x) => `<button type="button" class="t${this._v && hourOf(x) === h ? ' sel' : ''}" data-h="${hourOf(x)}">${this.h12 ? x : pad(x)}</button>`).join('');
-      const mm = Array.from({ length: Math.ceil(60 / step) }, (_, i) => i * step).map((x) => `<button type="button" class="t${this._v && x === m ? ' sel' : ''}" data-m="${x}">${pad(x)}</button>`).join('');
-      const ap = this.h12 ? col(T(this, 'Morning or afternoon'), ['AM', 'PM'].map((x, i) => `<button type="button" class="t${(i === 1) === pm ? ' sel' : ''}" data-ap="${i}">${x}</button>`).join('')) : '';
+      // each time is an option of its column: the chosen one is aria-selected, and only one per column takes the Tab key (colKey)
+      // with min or max, what is out of range is disabled (the arrows skip it): an hour when none of its minutes is in range,
+      // minutes when the chosen hour with them is out of range
+      const opt = (sel, data, text, off) => `<button type="button" class="t${sel ? ' sel' : ''}" role="option" aria-selected="${sel}" tabindex="-1" ${data}${off ? ' disabled' : ''}>${text}</button>`;
+      const hh = hours.map((x) => opt(!!this._v && hourOf(x) === h, `data-h="${hourOf(x)}"`, this.h12 ? x : pad(x), !this.hourMeetsRange(hourOf(x)))).join('');
+      const mm = Array.from({ length: Math.ceil(60 / step) }, (_, i) => i * step).map((x) => opt(!!this._v && x === m, `data-m="${x}"`, pad(x), !!this._v && !this.inRange(`${pad(h)}:${pad(x)}`))).join('');
+      const ap = this.h12 ? col(T(this, 'Morning or afternoon'), ['AM', 'PM'].map((x, i) => opt((i === 1) === pm, `data-ap="${i}"`, x)).join('')) : '';
       this.$('.body').innerHTML = `<div class="cols-h" aria-hidden="true">${head(T(this, 'Hour'))}${head(T(this, 'Min'))}${this.h12 ? head(T(this, 'AM/PM')) : ''}</div>
         <div class="cols">${col(T(this, 'Hours'), hh)}${col(T(this, 'Minutes'), mm)}${ap}</div>
         ${this.hasAttribute('time-zone-select') ? `<div class="tzrow"><sav-select class="tzs" size="sm" searchable label="${esc(T(this, 'Time zone'))}" value="${esc(this.timeZone)}">${this.zoneOptions()}</sav-select></div>` : ''}
         <div class="foot"><button type="button" class="lnk" data-act="now">${esc(T(this, 'Now'))}</button><button type="button" class="lnk" data-act="done">${esc(T(this, 'Done'))}</button></div>`;
+      // one Tab stop per column: its chosen time, else its first
+      this.$$('.col').forEach((c) => { const t = c.querySelector('.t.sel:not(:disabled)') || c.querySelector('.t:not(:disabled)'); if (t) t.tabIndex = 0; });
       requestAnimationFrame(() => this.$$('.col .t.sel').forEach((b) => b.scrollIntoView({ block: 'center' })));
+    }
+    get step() { return Math.max(1, Number(this.getAttribute('step')) || 5); }
+    get ta() { return (this._ta ||= new TypeAhead()); }
+    /**
+     * The keys in a column (a listbox): ↑ ↓ choose the time before or after (round the column), PageUp and PageDown move by
+     * 6 hours or by about 10 minutes, Home and End go to the first and the last; ← → go to the column beside it; digits (and
+     * A or P) reach a time by type-ahead ("1" then "4" → 14); Enter keeps the time and closes. The chosen time follows the focus,
+     * like the arrows of a time field.
+     */
+    colKey(e) {
+      const b = e.target.closest?.('.col .t'); if (!b || e.ctrlKey || e.metaKey || e.altKey) return;
+      const col = b.parentElement, cols = this.$$('.cols .col'), list = [...col.querySelectorAll('.t:not(:disabled)')], i = list.indexOf(b), n = list.length;
+      const page = b.dataset.m !== undefined ? Math.max(1, Math.round(10 / this.step)) : 6;
+      // type-ahead makes words within one column: another key, or another column, starts a new one
+      if (!TypeAhead.isChar(e) || this._taCol !== col.getAttribute('aria-label')) this.ta.reset();
+      this._taCol = col.getAttribute('aria-label');
+      const move = { ArrowDown: 1, ArrowUp: -1, PageDown: page, PageUp: -page }[e.key];
+      let to = null;
+      if (move && n) to = list[(((i + move) % n) + n) % n];
+      else if (e.key === 'Home') to = list[0];
+      else if (e.key === 'End') to = list[n - 1];
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const c = cols[cols.indexOf(col) + (e.key === 'ArrowRight' ? 1 : -1)];
+        (c?.querySelector('.t[tabindex="0"]') || c?.querySelector('.t'))?.focus();
+        return;
+      } else if (e.key === 'Enter') { e.preventDefault(); if (!b.classList.contains('sel')) this.press(b); this.hide(); return; }
+      else if (TypeAhead.isChar(e) && e.key !== ' ') { e.preventDefault(); to = list[this.ta.find(e.key, list.map((x) => x.textContent), i)]; }
+      else return;
+      e.preventDefault();
+      if (!to) return;
+      col.querySelectorAll('.t').forEach((x) => (x.tabIndex = -1));
+      to.tabIndex = 0;
+      to.focus();
+      this.press(to);
     }
     /** 12 hours with no time yet: the period chosen so far (AM or PM), at first the one of the current time */
     pendingPm() { return this._pm ?? new Date().getHours() >= 12; }
     focusInitial() { (this.$('.t.sel[data-h]') || this.$('.t[data-h]')).focus({ preventScroll: true }); }
-    bodyClick(e) {
-      const b = e.target.closest('button'); if (!b) return;
+    bodyClick(e) { const b = e.target.closest('button'); if (b) this.press(b); }
+    /** After the columns are drawn again, the focus goes back to the same time (it was on the button that was replaced). */
+    refocus(b, had) {
+      if (!had || !this.open) return;
+      const k = ['h', 'm', 'ap'].find((x) => b.dataset[x] !== undefined);
+      if (k) this.$(`.col .t[data-${k}="${b.dataset[k]}"]`)?.focus({ preventScroll: true });
+    }
+    /** A time (an hour, minutes, AM or PM) or a link of the foot (Now, Done) is chosen: by a click or by the keys. */
+    press(b) {
+      const had = this.shadowRoot.activeElement === b;
       // no time yet: AM or PM only chooses the period, the time comes with the hour or the minutes
-      if (!this._v && b.dataset.ap !== undefined) { this._pm = b.dataset.ap === '1'; this.renderBody(); this.$(`.t[data-ap="${b.dataset.ap}"]`)?.focus({ preventScroll: true }); return; }
+      if (!this._v && b.dataset.ap !== undefined) { this._pm = b.dataset.ap === '1'; this.renderBody(); this.refocus(b, true); return; }
       let [h, m] = (this._v || (this.h12 && this.pendingPm() ? '12:00' : '00:00')).split(':').map(Number);
       if (b.dataset.h !== undefined) h = Number(b.dataset.h);
       if (b.dataset.m !== undefined) m = Number(b.dataset.m);
@@ -3073,15 +3125,20 @@
         try { const p = new Intl.DateTimeFormat('en-GB', { timeZone: this.timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(n); h = +p.find((x) => x.type === 'hour').value % 24; m = +p.find((x) => x.type === 'minute').value; } catch { /* the device's */ }
       }
       if (b.dataset.act === 'done') { this.hide(); return; }
-      const t = `${pad(h)}:${pad(m)}`;
+      let t = `${pad(h)}:${pad(m)}`;
+      // an hour in range with minutes that are not (min 09:30, 10:15 → 09): the nearest time of that hour in range
+      if (!this.inRange(t) && b.dataset.h !== undefined && this.hourMeetsRange(h)) {
+        const min = this.getAttribute('min'), max = this.getAttribute('max');
+        t = min && t < min ? min.slice(0, 5) : max && t > max ? max.slice(0, 5) : t;
+      }
       if (!this.inRange(t)) return;
       const before = this._v;
       this.parse(t); this.refresh();
       if (before !== this._v) this.emit('input');
       this._changed = true;
-      const keep = this.$('.cols')?.scrollTop;
       this.renderBody();
       if (b.dataset.act === 'now') this.hide();
+      else this.refocus(b, had);
     }
     onClose() { if (this._changed) { this._changed = false; this.emit('change'); this.markTouched(); } }
     nativeHtml() { return '<input class="native" type="time" tabindex="-1" aria-hidden="true">'; }
