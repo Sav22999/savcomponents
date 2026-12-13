@@ -7,8 +7,14 @@
   <meta name="robots" content="noindex">
   <base href="/">
   <title>SavComponents tests</title>
-  <link rel="stylesheet" href="/dist/sav.css">
-  <script src="/dist/sav.js"></script>
+  <script>
+    // the library under test: dist/, or ?lib=v/x.y.z, a released version (the visual test compares the two)
+    (() => {
+      const q = new URLSearchParams(location.search).get('lib') || '';
+      const lib = /^v\/\d+\.\d+\.\d+$/.test(q) ? q : 'dist';
+      document.write(`<link rel="stylesheet" href="/${lib}/sav.css"><script src="/${lib}/sav.js"><\/script>`);
+    })();
+  </script>
   <style>
     /* what a page does with the library: its own background and text colours follow the theme */
     body { margin: 0; padding: 16px; background: var(--sav-color-bg); color: var(--sav-color-text); font-family: var(--sav-font); }

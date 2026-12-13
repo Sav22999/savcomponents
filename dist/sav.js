@@ -548,6 +548,29 @@
     const ax = a.left + a.width / 2 - x, ay = a.top + a.height / 2 - y;
     el.style.setProperty('--_ax', `${Math.round(Math.max(10, Math.min(ax, r.width - 10)))}px`);
     el.style.setProperty('--_ay', `${Math.round(Math.max(10, Math.min(ay, r.height - 10)))}px`);
+    follow(el, anchor, placement, gap, a, r);
+  }
+  /* A popup stays attached to the field that opened it. Scrolling and resizing already place it again; this also catches
+     the field moving for any other reason while the popup is open: a dialog that grows and centres itself again, a message
+     that appears above the field, an animation, a font that loads. place() remembers each open popup with its anchor, and
+     while any is open one loop checks, once per frame, whether the anchor (or the popup) moved or changed size. */
+  const FOLLOW = new Map();
+  let followRaf = 0;
+  const rectKey = (a, r) => `${Math.round(a.left)},${Math.round(a.top)},${Math.round(a.width)},${Math.round(a.height)},${Math.round(r.width)},${Math.round(r.height)}`;
+  function follow(el, anchor, placement, gap, a, r) {
+    FOLLOW.set(el, { anchor, placement, gap, key: rectKey(a, r), closed: 0 });
+    followRaf ||= requestAnimationFrame(followLoop);
+  }
+  function followLoop() {
+    followRaf = 0;
+    for (const [el, f] of FOLLOW) {
+      const open = el.isConnected && (supportsPopover ? el.matches(':popover-open') : el.classList.contains('open'));
+      // not open (yet, or any more): forgotten after about half a second, so a popup placed just before it opens still counts
+      if (!open || !f.anchor.isConnected) { if (++f.closed > 30) FOLLOW.delete(el); continue; }
+      f.closed = 0;
+      if (rectKey(f.anchor.getBoundingClientRect(), el.getBoundingClientRect()) !== f.key) place(el, f.anchor, f.placement, f.gap);
+    }
+    if (FOLLOW.size) followRaf = requestAnimationFrame(followLoop);
   }
   const supportsPopover = typeof HTMLElement.prototype.showPopover === 'function';
   const showPop = (el) => { if (supportsPopover) { if (!el.matches(':popover-open')) el.showPopover(); } else el.classList.add('open'); };

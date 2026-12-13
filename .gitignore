@@ -6,3 +6,6 @@
 # Copies of saved themes made by theme.php
 cache/
 .agent/
+
+# Pictures and reports of the browser tests
+tests/output/

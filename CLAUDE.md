@@ -39,6 +39,10 @@
   Chromium, installed outside the repository when missing). They run in `.github/workflows/release.yml` before every
   release (a failing test stops it) and in `.github/workflows/tests.yml` on pull requests and other branches.
 - A new keyboard behaviour, accessibility fix or component option gets a test there.
+- `tests/axe.test.js` runs axe-core on every demo of `docs/components.js`: a new demo must pass it (labels, names, contrast).
+- `tests/visual.test.js` draws every demo with the newest released `v/<version>/` and with `dist/` and compares them:
+  when a component is meant to look different in the new version, add its id under that version in
+  `tests/visual-changes.json` (the pictures of what changed are in `tests/output/visual/`, git-ignored).
 
 ## Accounts API
 
