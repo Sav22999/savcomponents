@@ -2,6 +2,17 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.16 — 2026-12-13
+
+- Time picker: type-ahead reads hours and minutes as numbers. "9" reaches 09 (the zero in front does not count), "1" is 01
+  and not 10, "5" then "5" is 55 and "1" then "1" is 11 (before, a repeated digit went round the times starting with it).
+  ":" or "." goes on to the next column, so "14:30" can be typed in one go; AM and PM still go by their letter.
+- Time picker: typing on the closed field opens the panel and goes on in the hours: "14:30" on the field sets the time.
+- Date picker: type-ahead in the days too: "1" then "5" reaches the 15th of the month shown (the days of the months around
+  and the dates out of `min`/`max` are skipped); years by their digits ("2019"), months by their name as before. Enter
+  chooses, as with the arrows.
+- Date picker: typing on the closed field opens the calendar and goes on there: "22" reaches the 22nd.
+
 ## 1.3.15 — 2026-12-13
 
 - Date picker: more keys in the calendar. Days: Home and End go to the first and the last day of the week, Shift+PageUp and

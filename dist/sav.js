@@ -1,12 +1,12 @@
 /*!
- * SavComponents v1.3.15 — web components, no dependencies
+ * SavComponents v1.3.16 — web components, no dependencies
  * Load dist/sav.css first: every component reads its --sav-* custom properties.
  */
 (() => {
   'use strict';
   if (window.Sav && window.Sav.version) return;
 
-  const Sav = (window.Sav = { version: '1.3.15' });
+  const Sav = (window.Sav = { version: '1.3.16' });
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -574,8 +574,11 @@
      * @param {string} key the character typed
      * @param {string[]} names the names of the items that can be reached, in order
      * @param {number} cur the index of the item that is current now (-1: none)
+     * @param {{numbers?: boolean}} [opts] numbers: the names are numbers (days, hours, minutes, years). Then the digits
+     *   typed make the number and nothing goes round ("5" then "5" is 55, not the next one starting with 5), a number typed
+     *   whole wins over one that only starts with it ("1" is 1 or 01, not 10), and the zeros in front do not count ("9" is 09).
      */
-    find(key, names, cur = -1) {
+    find(key, names, cur = -1, opts = {}) {
       if (!this.typing) this.word = '';
       this.at = Date.now();
       if (!this.word && key === ' ') return -1; // a Space alone is not a word
@@ -583,6 +586,14 @@
       const n = names.length;
       if (!n) return -1;
       const list = names.map(foldText), w = this.word;
+      if (opts.numbers) {
+        const bare = (x) => x.replace(/^0+(?=\d)/, ''), bw = bare(w);
+        const exact = list.findIndex((x) => x === w || bare(x) === bw);
+        if (exact >= 0) return exact;
+        const from = w.length === 1 ? cur + 1 : Math.max(cur, 0);
+        for (let k = 0; k < n; k++) { const i = (from + k) % n; if (list[i].startsWith(w) || bare(list[i]).startsWith(bw)) return i; }
+        return -1;
+      }
       // the same letter again and again: the next item that starts with it, round the list
       const same = [...w].every((c) => c === w[0]);
       const want = same ? w[0] : w;
@@ -2947,6 +2958,8 @@
     gridKey(e) {
       const cell = e.target.closest?.('.cell');
       if (!cell || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!TypeAhead.isChar(e)) this.ta.reset();
+      else if (e.key !== ' ') { e.preventDefault(); this.typeIn(cell, e.key); return; }
       if (this.view === 'days') {
         const [yy, mm, dd] = cell.dataset.k.split('-').map(Number);
         const wd = (new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay() - this.firstDay() + 7) % 7; // place in the week shown
@@ -2972,17 +2985,36 @@
       if (move) target = n + move;
       else if (e.key === 'Home') target = n - i;
       else if (e.key === 'End') target = n - i + cells.length - 1;
-      else if (TypeAhead.isChar(e) && e.key !== ' ') {
-        e.preventDefault();
-        const ok = cells.filter((c) => !c.disabled), k = this.ta.find(e.key, ok.map((c) => c.textContent), ok.indexOf(cell));
-        if (k >= 0) { cells.forEach((c) => (c.tabIndex = -1)); ok[k].tabIndex = 0; ok[k].focus(); }
-        return;
-      } else return;
+      else return;
       e.preventDefault();
-      if (!TypeAhead.isChar(e)) this.ta.reset();
       this.moveToCell(target);
     }
     get ta() { return (this._ta ||= new TypeAhead()); }
+    /**
+     * Type-ahead in the calendar: a day of the month shown by its number ("1" then "5" → the 15th), a month by its name
+     * ("ott" → ottobre), a year by its digits. Days of the months around and dates out of min/max are not reached.
+     */
+    typeIn(cell, key) {
+      const cells = this.$$('.cell'), ok = cells.filter((c) => !c.disabled && !c.classList.contains('out'));
+      const k = this.ta.find(key, ok.map((c) => c.textContent), ok.indexOf(cell), { numbers: this.view !== 'months' });
+      if (k < 0) return;
+      const to = ok[k];
+      if (to.dataset.k) { const [y, m, d] = to.dataset.k.split('-').map(Number); this.cur = { y, m, d }; } // the day stays the current one when the month is drawn again
+      cells.forEach((c) => (c.tabIndex = -1));
+      to.tabIndex = 0;
+      to.focus();
+    }
+    /** Typing on the closed field opens the calendar and goes on there: "15" reaches the 15th of the month shown. */
+    triggerKey(e) {
+      if (this.open || this.isDisabled || this.readonly || !TypeAhead.isChar(e) || e.key === ' ') return false;
+      e.preventDefault();
+      this.show();
+      if (!this.open) return true; // the phone's own picker (native), or sav-show was cancelled
+      this.ta.reset();
+      const cell = this.shadowRoot.activeElement?.closest?.('.cell');
+      if (cell) this.typeIn(cell, e.key);
+      return true;
+    }
     /** Months and years: the focus goes to month (y * 12 + m - 1) or year n, on another page if needed; out of min/max it
         stops at the nearest one in range. */
     moveToCell(n) {
@@ -3131,9 +3163,8 @@
       const b = e.target.closest?.('.col .t'); if (!b || e.ctrlKey || e.metaKey || e.altKey) return;
       const col = b.parentElement, cols = this.$$('.cols .col'), list = [...col.querySelectorAll('.t:not(:disabled)')], i = list.indexOf(b), n = list.length;
       const page = b.dataset.m !== undefined ? Math.max(1, Math.round(10 / this.step)) : 6;
-      // type-ahead makes words within one column: another key, or another column, starts a new one
-      if (!TypeAhead.isChar(e) || this._taCol !== col.getAttribute('aria-label')) this.ta.reset();
-      this._taCol = col.getAttribute('aria-label');
+      // type-ahead makes words within one column: another key starts a new one (and another column, in typeIn)
+      if (!TypeAhead.isChar(e)) this.ta.reset();
       const move = { ArrowDown: 1, ArrowUp: -1, PageDown: page, PageUp: -page }[e.key];
       let to = null;
       if (move && n) to = list[(((i + move) % n) + n) % n];
@@ -3145,14 +3176,47 @@
         (c?.querySelector('.t[tabindex="0"]') || c?.querySelector('.t'))?.focus();
         return;
       } else if (e.key === 'Enter') { e.preventDefault(); if (!b.classList.contains('sel')) this.press(b); this.hide(); return; }
-      else if (TypeAhead.isChar(e) && e.key !== ' ') { e.preventDefault(); to = list[this.ta.find(e.key, list.map((x) => x.textContent), i)]; }
+      else if (TypeAhead.isChar(e) && e.key !== ' ') { e.preventDefault(); this.typeIn(b, e.key); return; }
       else return;
       e.preventDefault();
       if (!to) return;
-      col.querySelectorAll('.t').forEach((x) => (x.tabIndex = -1));
+      this.goTo(to);
+    }
+    /** The focus goes to a time of a column, and it is chosen (the chosen time follows the focus). */
+    goTo(to) {
+      to.parentElement.querySelectorAll('.t').forEach((x) => (x.tabIndex = -1));
       to.tabIndex = 0;
       to.focus();
       this.press(to);
+    }
+    /**
+     * Type-ahead in a column: hours and minutes by their digits ("9" → 09, "1" then "4" → 14, "5" then "5" → 55), AM and PM
+     * by their letter. ":" or "." goes on to the next column, so "14:30" can be typed in one go.
+     */
+    typeIn(b, key) {
+      const col = b.parentElement, cols = this.$$('.cols .col');
+      if (key === ':' || key === '.') {
+        const c = cols[cols.indexOf(col) + 1];
+        (c?.querySelector('.t[tabindex="0"]') || c?.querySelector('.t'))?.focus();
+        this.ta.reset();
+        return;
+      }
+      if (this._taCol !== col.getAttribute('aria-label')) this.ta.reset();
+      this._taCol = col.getAttribute('aria-label');
+      const list = [...col.querySelectorAll('.t:not(:disabled)')];
+      const to = list[this.ta.find(key, list.map((x) => x.textContent), list.indexOf(b), { numbers: b.dataset.ap === undefined })];
+      if (to) this.goTo(to);
+    }
+    /** Typing on the closed field opens the panel and goes on in the hours: "14:30" sets the time. */
+    triggerKey(e) {
+      if (this.open || this.isDisabled || this.readonly || !TypeAhead.isChar(e) || e.key === ' ') return false;
+      e.preventDefault();
+      this.show();
+      if (!this.open) return true; // the phone's own picker (native), or sav-show was cancelled
+      this.ta.reset();
+      const b = this.shadowRoot.activeElement?.closest?.('.col .t');
+      if (b) this.typeIn(b, e.key);
+      return true;
     }
     /** 12 hours with no time yet: the period chosen so far (AM or PM), at first the one of the current time */
     pendingPm() { return this._pm ?? new Date().getHours() >= 12; }
