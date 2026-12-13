@@ -1,12 +1,12 @@
 /*!
- * SavComponents v1.3.12 — web components, no dependencies
+ * SavComponents v1.3.13 — web components, no dependencies
  * Load dist/sav.css first: every component reads its --sav-* custom properties.
  */
 (() => {
   'use strict';
   if (window.Sav && window.Sav.version) return;
 
-  const Sav = (window.Sav = { version: '1.3.12' });
+  const Sav = (window.Sav = { version: '1.3.13' });
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -546,6 +546,52 @@
     ${sel}::after { content: ""; display: var(--sav-panel-back, none); position: absolute; inset: 0; z-index: -2; pointer-events: none; border-radius: inherit;
       background: color-mix(in oklab, var(--sav-color-primary) 16%, transparent); transform: rotate(calc(${PANEL_TILT} * -2.2)); }
   `;
+
+  /* ------------------------------------------------------------------ type-ahead */
+
+  /* Type-ahead, as in the select of the browser: letters typed quickly one after the other make one word, and the first item
+     whose name starts with it is reached ("a" then "b" within a moment → "Abruzzo", not the next item starting with "b").
+     The same letter typed again and again goes through the items that start with it. Case and accents do not count
+     ("e" finds "Élodie"); a pause (TYPE_AHEAD_MS) starts a new word. Used by the select, the menus, the action sheet and the tree. */
+  const TYPE_AHEAD_MS = 700;
+  /** lower case, without accents: what type-ahead compares */
+  const foldText = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  /** The text of a menu item: its own words, not the shortcut (suffix), the icon (prefix) or the items of its submenu. */
+  const itemText = (it) => {
+    let s = '';
+    for (const n of it.childNodes) if (n.nodeType === 3 || (n.nodeType === 1 && !n.slot)) s += n.textContent;
+    return s.trim() || it.getAttribute('label') || '';
+  };
+  class TypeAhead {
+    constructor() { this.word = ''; this.at = 0; }
+    /** True for a key that types a character (not with Ctrl, ⌘ or Alt, not while an input method composes). */
+    static isChar(e) { return e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing; }
+    /** True while a word is being typed: then Space is one of its letters, not "choose". */
+    get typing() { return !!this.word && Date.now() - this.at < TYPE_AHEAD_MS; }
+    reset() { this.word = ''; }
+    /**
+     * Adds a typed character to the word and returns the index of the item it reaches, or -1 (nothing matches: stay).
+     * @param {string} key the character typed
+     * @param {string[]} names the names of the items that can be reached, in order
+     * @param {number} cur the index of the item that is current now (-1: none)
+     */
+    find(key, names, cur = -1) {
+      if (!this.typing) this.word = '';
+      this.at = Date.now();
+      if (!this.word && key === ' ') return -1; // a Space alone is not a word
+      this.word += foldText(key);
+      const n = names.length;
+      if (!n) return -1;
+      const list = names.map(foldText), w = this.word;
+      // the same letter again and again: the next item that starts with it, round the list
+      const same = [...w].every((c) => c === w[0]);
+      const want = same ? w[0] : w;
+      // a new word starts after the current item; a longer word may stay on it ("A" on "Abruzzo", then "Ab" keeps it)
+      const from = same || w.length === 1 ? cur + 1 : Math.max(cur, 0);
+      for (let k = 0; k < n; k++) { const i = (from + k) % n; if (list[i].startsWith(want)) return i; }
+      return -1;
+    }
+  }
 
   /* ================================================================== sav-icon */
 
@@ -2233,8 +2279,8 @@
         this.open ? this.hide() : this.show();
       });
       this.trigger.addEventListener('keydown', (e) => {
+        if (this.triggerKey?.(e)) return; // the component used the key (type-ahead, arrows)
         if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key) && !this.open) { e.preventDefault(); this.show(); }
-        else this.triggerKey?.(e);
       });
       this.$('.clear').addEventListener('click', (e) => { e.stopPropagation(); this.setValue(this.emptyValue(), true); this.trigger.focus(); });
       this.$('.done').addEventListener('click', () => this.hide());
@@ -2491,13 +2537,16 @@
       else if (e.key === 'ArrowUp') n = opts[Math.max(cur - 1, 0)];
       else if (e.key === 'Home' && !this.$('.search input')) n = opts[0];
       else if (e.key === 'End' && !this.$('.search input')) n = opts[opts.length - 1];
+      else if (TypeAhead.isChar(e) && !this.$('.search input') && (e.key !== ' ' || this.ta.typing)) { e.preventDefault(); this.typeAhead(e.key); return; }
       else if (e.key === 'Enter' || (e.key === ' ' && !this.$('.search input'))) { e.preventDefault(); if (cur >= 0) this.pick(Number(opts[cur].dataset.i)); return; }
       else if (e.key === 'Tab') { this.hide(); return; }
-      else if (e.key.length === 1 && !this.$('.search input')) { // type-ahead
-        const k = e.key.toLowerCase();
-        n = opts.slice(cur + 1).concat(opts.slice(0, cur + 1)).find((el) => this.opts[el.dataset.i].label.toLowerCase().startsWith(k));
-      }
       if (n) { e.preventDefault(); this.setActive(n); }
+    }
+    get ta() { return (this._ta ||= new TypeAhead()); }
+    /** Type-ahead in the open list: the first option whose name starts with what was typed becomes the active one. */
+    typeAhead(key) {
+      const opts = this.visibleOpts(), i = this.ta.find(key, opts.map((el) => this.opts[el.dataset.i].label), opts.indexOf(this.$('.opt.active')));
+      if (i >= 0) this.setActive(opts[i]);
     }
     /** select-all: every option that can be chosen, or none when they all are already (also Ctrl/⌘+A in the list) */
     toggleAll() {
@@ -2526,11 +2575,32 @@
         this.hide();
       }
     }
-    triggerKey(e) { // arrows on the closed field change a single value directly
-      if (this.multiple || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    triggerKey(e) {
+      if (this.open || this.isDisabled) return false;
+      // typing on the closed field, as in the select of the browser
+      if (TypeAhead.isChar(e) && (e.key !== ' ' || this.ta.typing)) {
+        if (this.readonly) return false;
+        e.preventDefault();
+        if (this.hasSearch()) { // the list opens and what was typed goes into its search
+          if (e.key === ' ') return true;
+          this.show();
+          const inp = this.$('.search input');
+          if (inp) { inp.value = e.key; this.filter(inp.value); }
+          return true;
+        }
+        if (this.multiple) { this.show(); if (this.open) this.typeAhead(e.key); return true; } // the list opens on the first match
+        // a single value changes at once to the first option whose name starts with what was typed
+        const ok = this.opts.filter((o) => !o.disabled), i = this.ta.find(e.key, ok.map((o) => o.label), ok.findIndex((o) => o.value === this._values[0]));
+        if (i >= 0) this.setValue([ok[i].value], true);
+        return true;
+      }
+      this.ta.reset();
+      // arrows on the closed field change a single value directly
+      if (this.multiple || this.readonly || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return false;
       const ok = this.opts.filter((o) => !o.disabled), i = ok.findIndex((o) => o.value === this._values[0]);
       const n = ok[Math.max(0, Math.min(ok.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)))];
       if (n) { e.preventDefault(); this.setValue([n.value], true); }
+      return !!n;
     }
     nativeHtml() { return `<select class="native" tabindex="-1" aria-hidden="true" ${this.hasAttribute('multiple') ? 'multiple' : ''}></select>`; }
     syncNative() {
@@ -3993,13 +4063,11 @@
       else if (e.key === 'ArrowUp') n = items[(cur - 1 + items.length) % items.length];
       else if (e.key === 'Home') n = items[0];
       else if (e.key === 'End') n = items[items.length - 1];
+      else if (TypeAhead.isChar(e) && (e.key !== ' ' || this.ta.typing)) { e.preventDefault(); n = items[this.ta.find(e.key, items.map(itemText), cur)]; } // type-ahead
       else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.choose(items[cur]); return; }
-      else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { // type-ahead
-        const k = e.key.toLowerCase();
-        n = items.slice(cur + 1).concat(items.slice(0, cur + 1)).find((i) => i.textContent.trim().toLowerCase().startsWith(k));
-      }
       if (n) { e.preventDefault(); this.rove(n); n.focus(); }
     }
+    get ta() { return (this._ta ||= new TypeAhead()); }
     /* drag the handle or the title: down closes (or folds an expanded sheet), up unfolds it with expandable; a tap on the handle toggles it */
     startDrag(e) {
       if (e.button > 0) return;
@@ -4626,15 +4694,13 @@
       else if (e.key === 'ArrowUp') n = items[(cur - 1 + items.length) % items.length];
       else if (e.key === 'Home') n = items[0];
       else if (e.key === 'End') n = items[items.length - 1];
+      else if (TypeAhead.isChar(e) && (e.key !== ' ' || this.ta.typing)) { e.preventDefault(); n = items[this.ta.find(e.key, items.map(itemText), cur)]; } // type-ahead
       else if ((e.key === 'Enter' || e.key === ' ') && cur >= 0) { e.preventDefault(); this.choose(items[cur]); return; }
       else if (e.key === 'Tab') { if (!this.sheet) this.hide(); return; } // in the sheet Tab reaches its close and Cancel buttons
       else if (e.key === 'Escape' && !supportsPopover) { this.hide(); this.trigger?.focus(); return; }
-      else if (e.key.length === 1) { // type-ahead
-        const k = e.key.toLowerCase();
-        n = items.slice(cur + 1).concat(items.slice(0, cur + 1)).find((i) => i.textContent.trim().toLowerCase().startsWith(k));
-      }
       if (n) { e.preventDefault(); n.focus(); }
     }
+    get ta() { return (this._ta ||= new TypeAhead()); }
     disconnectedCallback() { if (this._outside) document.removeEventListener('pointerdown', this._outside); if (this.open) this.hide?.(); }
   }
   props(SavDropdown, { placement: String, disabled: Boolean, label: String });
@@ -4875,8 +4941,8 @@
       else if (e.key === 'End') to = items[n - 1];
       else if (e.key === 'Escape') { done(); this.hide(); return; }
       else if (e.key === 'Tab') { this.hide(); return; }
+      else if (TypeAhead.isChar(e) && (e.key !== ' ' || this.ta.typing)) { done(); to = items[this.ta.find(e.key, items.map(itemText), cur)]; }
       else if (e.key === 'Enter' || e.key === ' ') { done(); const h = this._hovered; if (h?.isConnected && !h.hasAttribute('disabled') && this.contains(h)) h.click(); return; }
-      else if (e.key.length === 1) { done(); const k = e.key.toLowerCase(); to = items.find((i) => i.textContent.trim().toLowerCase().startsWith(k)); }
       else return;
       if (!to) return;
       done();
@@ -6770,11 +6836,14 @@
       const next = bar ? 'ArrowRight' : 'ArrowDown', prev = bar ? 'ArrowLeft' : 'ArrowUp', into = bar ? 'ArrowDown' : 'ArrowRight';
       const moves = { [next]: cur + 1, [prev]: cur - 1, Home: 0, End: items.length - 1 };
       if (e.key in moves && items.length) { e.preventDefault(); items[(moves[e.key] + items.length) % items.length].focus(); return; }
+      // type-ahead: the first item of this level whose name starts with what was typed
+      if (TypeAhead.isChar(e) && e.target === it && (e.key !== ' ' || this.ta.typing)) { e.preventDefault(); items[this.ta.find(e.key, items.map(itemText), cur)]?.focus(); return; }
       if ((e.key === 'Enter' || e.key === ' ') && e.target === it) { e.preventDefault(); it.click(); if (it.hasSubmenu && it.open) it.firstSubItem()?.focus(); return; }
       if (e.key === into && it.hasSubmenu) { e.preventDefault(); this.openItem(it, true); requestAnimationFrame(() => it.firstSubItem()?.focus()); return; }
       if (parent && (e.key === 'Escape' || (!bar && e.key === 'ArrowLeft'))) { e.preventDefault(); parent.open = false; parent.focus(); }
       else if (e.key === 'Escape' && it.open) { e.preventDefault(); it.open = false; }
     }
+    get ta() { return (this._ta ||= new TypeAhead()); }
   }
   define('sav-menu', SavMenu);
 
@@ -8778,6 +8847,13 @@
       const it = e.target.closest?.('sav-tree-item'); if (!it || it.closest('sav-tree') !== this) return;
       const vis = this.visible, i = vis.indexOf(it), parent = it.parentElement?.closest('sav-tree-item');
       const go = (n) => { e.preventDefault(); this.focusItem(n); };
+      // type-ahead: the first item you can see whose label starts with what was typed (disabled ones are skipped)
+      if (TypeAhead.isChar(e) && (e.key !== ' ' || this.ta.typing)) {
+        e.preventDefault();
+        const ok = vis.filter((x) => x === it || !x.hasAttribute('disabled')), n = ok[this.ta.find(e.key, ok.map((x) => x.getAttribute('label') || ''), ok.indexOf(it))];
+        if (n) this.focusItem(n);
+        return;
+      }
       switch (e.key) {
         case 'ArrowDown': go(vis[Math.min(vis.length - 1, i + 1)]); break;
         case 'ArrowUp': go(vis[Math.max(0, i - 1)]); break;
@@ -8788,6 +8864,7 @@
         case 'Enter': case ' ': e.preventDefault(); this.choose(it); break;
       }
     }
+    get ta() { return (this._ta ||= new TypeAhead()); }
   }
   define('sav-tree', SavTree);
 

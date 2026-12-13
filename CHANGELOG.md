@@ -2,6 +2,20 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.13 — 2026-12-13
+
+- Type-ahead, as in the select of the browser: letters typed quickly one after the other make one word, and the first item
+  whose name starts with it is reached ("ab" goes to "Abruzzo", not to the next item starting with "b"). The same letter typed
+  again and again goes through the items that start with it; case and accents do not count ("e" finds "Élodie"); after a short
+  pause a new word starts, and a Space in the middle of a word is a letter of it ("new z" → "New Zealand").
+  Before, only the first letter counted. It works in the select, the language choice, the country choice, the dropdown, the
+  context menu, the action sheet and, new, in the menu and the tree.
+- Select, language choice, country choice: typing works also on the closed field. A single select changes its value at once
+  to the first option that matches, without opening; a multiple select opens on it; with a search box (`searchable`, or a long
+  language or country list) the list opens and the letters go into the search.
+- Menus: type-ahead reads only the words of an item, not its shortcut (`slot="suffix"`) or the items of its submenu.
+- Select: the arrow keys no longer change the value of a `readonly` select.
+
 ## 1.3.12 — 2026-12-12
 
 - Select, language choice, country choice: the search on top of the list no longer has a square band of its own. It stays
