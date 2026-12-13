@@ -133,9 +133,18 @@ window.SAVC_DOCS = [
       { title: 'Appearances', html: `<sav-alert appearance="accent" variant="neutral">An accent line on the start side.</sav-alert>
 <sav-alert appearance="outline" variant="success">Outline on the surface colour.</sav-alert>
 <sav-alert appearance="solid" variant="primary" closable>Solid colour for strong messages.</sav-alert>` },
+      { title: 'With buttons', html: `<sav-alert variant="warning" heading="Your trial ends in 3 days">
+  Choose a plan to keep your projects and your team.
+  <sav-button slot="actions" size="sm" variant="warning">Choose a plan</sav-button>
+  <sav-button slot="actions" size="sm" appearance="ghost" variant="neutral" data-close>Later</sav-button>
+</sav-alert>
+<sav-alert variant="neutral" actions-placement="end" closable>
+  A new version is ready.
+  <sav-button slot="actions" size="sm" appearance="outline" variant="neutral" onclick="location.reload()">Reload</sav-button>
+</sav-alert>` },
     ],
-    attrs: [['variant', 'primary · neutral · success · warning · danger · protected', 'Colour and icon; protected shows a shield.'], ['appearance', 'soft · accent · outline · solid', 'Default soft.'], ['heading', 'string', 'Bold first line.'], ['closable', 'boolean', 'Shows a close button.'], ['noicon', 'boolean', 'Hides the icon.'], ['duration', 'ms', 'Closes itself after this time.'], ['auto-text', 'boolean', 'Black or white text, whichever is readable on the colour behind it (WCAG AA, at least 4.5:1), also with your own colours: useful with appearance="solid". A --text-color you set still wins.']],
-    slots: [['(default)', 'Message'], ['heading', 'Rich heading'], ['icon', 'Custom icon']],
+    attrs: [['variant', 'primary · neutral · success · warning · danger · protected', 'Colour and icon; protected shows a shield.'], ['appearance', 'soft · accent · outline · solid', 'Default soft.'], ['heading', 'string', 'Bold first line.'], ['actions-placement', 'bottom · end', 'Where the buttons of the actions slot go: under the message (default) or beside it, going under it when there is no room.'], ['closable', 'boolean', 'Shows a close button.'], ['noicon', 'boolean', 'Hides the icon.'], ['duration', 'ms', 'Closes itself after this time.'], ['auto-text', 'boolean', 'Black or white text, whichever is readable on the colour behind it (WCAG AA, at least 4.5:1), also with your own colours: useful with appearance="solid". A --text-color you set still wins.']],
+    slots: [['(default)', 'Message'], ['heading', 'Rich heading'], ['icon', 'Custom icon'], ['actions', 'Buttons or links under the message (beside it with actions-placement="end"). A button with data-close also closes the alert after its click.']],
     events: [['sav-close', 'Cancelable, before hiding.']],
     methods: [['close()', 'Hides the alert.']],
   },
@@ -147,8 +156,9 @@ window.SAVC_DOCS = [
 <sav-button appearance="soft" onclick="Sav.toast('Message sent to 3 people', {heading: 'Sent', icon: 'mail'})">With heading</sav-button>
 <sav-button appearance="soft" variant="danger" onclick="Sav.toast('Upload failed', {variant: 'danger', duration: 0})">Sticky</sav-button>
 <sav-button appearance="outline" variant="neutral" onclick="Sav.toast('Top center', {placement: 'top-center', variant: 'neutral'})">Top center</sav-button>` },
+      { title: 'With a button', html: `<sav-button appearance="soft" variant="neutral" onclick="Sav.toast('Message deleted', {variant: 'neutral', actions: [{label: 'Undo', onClick: () => Sav.toast('Message restored', {variant: 'success'})}]})">Delete a message</sav-button>` },
     ],
-    attrs: [['variant', 'primary · neutral · success · warning · danger', 'Option'], ['heading', 'string', 'Option'], ['icon', 'icon name', 'Option: replaces the default icon.'], ['duration', 'ms', 'Option, default 4500. 0 keeps it open.'], ['closable', 'boolean', 'Option, default true.'], ['placement', 'bottom-end · bottom-start · bottom-center · top-end · top-start · top-center', 'Option.']],
+    attrs: [['variant', 'primary · neutral · success · warning · danger', 'Option'], ['heading', 'string', 'Option'], ['icon', 'icon name', 'Option: replaces the default icon.'], ['duration', 'ms', 'Option, default 4500 (0 with actions). 0 keeps it open.'], ['closable', 'boolean', 'Option, default true.'], ['actions', '[{ label, onClick, variant, appearance, close }]', 'Option: buttons in the toast. Each closes it after its onClick(toast), unless close is false. A toast with buttons stays until it is answered (unless duration is given), and waits while the keyboard is on them.'], ['placement', 'bottom-end · bottom-start · bottom-center · top-end · top-start · top-center', 'Option.']],
     methods: [['Sav.toast(message, options)', 'Shows a toast and returns its sav-alert.']],
   },
   {

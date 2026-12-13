@@ -1083,6 +1083,12 @@
       :host([noicon]) .ic { display: none; }
       .body { flex: 1; min-width: 0; }
       .h { display: none; font-weight: var(--sav-font-weight-bold); margin-bottom: .15rem; }
+      /* buttons (slot="actions"): under the text; with actions-placement="end" beside it, going under it when there is no room */
+      .act { display: none; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .7rem; }
+      .has-actions .act { display: flex; }
+      :host([actions-placement="end"]) .has-actions .body { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+      :host([actions-placement="end"]) .msg { flex: 1 1 14rem; min-width: 0; }
+      :host([actions-placement="end"]) .act { margin-top: 0; }
       .has-heading .h { display: block; }
       .x { display: inline-flex; margin: -.2rem -.35rem 0 0; padding: .25rem; border: 0; border-radius: var(--sav-radius-sm); background: none; color: inherit; cursor: pointer; opacity: .6; }
       .x:hover { opacity: 1; background: var(--_c-soft); }
@@ -1117,14 +1123,25 @@
       const role = variant === 'danger' || variant === 'warning' ? 'alert' : 'status';
       this.shadowRoot.innerHTML = `<div class="a" part="base" role="${role}">
         <span class="ic" part="icon"><slot name="icon">${svgIcon(VARIANT_ICON[variant] || 'info')}</slot></span>
-        <div class="body" part="message"><div class="h" part="heading"><slot name="heading"></slot><span class="ht"></span></div><slot></slot></div>
+        <div class="body" part="message"><div class="msg"><div class="h" part="heading"><slot name="heading"></slot><span class="ht"></span></div><slot></slot></div><div class="act" part="actions"><slot name="actions"></slot></div></div>
         ${this.closable ? `<button class="x" part="close-button" aria-label="${esc(this.getAttribute('close-label') || T(this, 'Close'))}">${svgIcon('x')}</button>` : ''}
       </div>`;
       const heading = this.getAttribute('heading');
       this.$('.ht').textContent = heading || '';
       this.$('.a').classList.toggle('has-heading', !!heading || this.hasSlot('heading'));
       this.$('.x')?.addEventListener('click', () => this.close());
+      const acts = () => this.$('.a').classList.toggle('has-actions', this.hasSlot('actions'));
+      this.$('slot[name="actions"]').addEventListener('slotchange', acts);
+      acts();
       tiltWatch(this.$('.a'));
+      if (!this._actOn) {
+        this._actOn = true;
+        // a button with data-close, among the actions, also closes the alert once it has done its work
+        this.addEventListener('click', (e) => { const b = e.target.closest?.('[data-close]'); if (b && b.closest('[slot="actions"]') && this.contains(b)) this.close(); });
+        // a toast does not go away while the keyboard is on one of its buttons (WCAG 2.2.1)
+        this.addEventListener('focusin', () => this.pause());
+        this.addEventListener('focusout', (e) => { if (!this.contains(e.relatedTarget)) this.resume(); });
+      }
     }
     armTimer() {
       clearTimeout(this._t);
@@ -1137,7 +1154,7 @@
       this._left = d;
       // the mouse only: on a touch screen a tap would leave it paused (no pointer leaves after a tap); a finger pauses it in swipe()
       this.onpointerenter = (e) => { if (e.pointerType === 'mouse') this.pause(); };
-      this.onpointerleave = (e) => { if (e.pointerType === 'mouse') this.resume(); };
+      this.onpointerleave = (e) => { if (e.pointerType === 'mouse' && !this.matches(':focus-within')) this.resume(); };
       this.resume();
     }
     /** Stops the countdown (it goes on from there with resume()). */
@@ -1191,7 +1208,7 @@
       return true;
     }
   }
-  props(SavAlert, { variant: String, appearance: String, heading: String, closable: Boolean, noicon: Boolean, duration: Number });
+  props(SavAlert, { variant: String, appearance: String, heading: String, closable: Boolean, noicon: Boolean, duration: Number, actionsPlacement: String });
   define('sav-alert', SavAlert);
 
   /* ================================================================== toasts */
@@ -1223,6 +1240,8 @@
 
   /**
    * Sav.toast('Saved', {variant: 'success', heading, duration: 4000, closable: true, placement: 'bottom-end'})
+   * Buttons: Sav.toast('Message deleted', {actions: [{label: 'Undo', onClick: (toast) => restore()}]}) — a button closes
+   * the toast after its onClick (close: false keeps it); with actions the toast stays until it is closed, unless duration is given.
    * Returns the sav-alert element.
    */
   Sav.toast = (message, opts = {}) => {
@@ -1238,9 +1257,21 @@
     t.variant = opts.variant || 'primary';
     if (opts.heading) t.heading = opts.heading;
     if (opts.closable !== false) t.closable = true;
-    t.duration = opts.duration === undefined ? 4500 : opts.duration;
+    const actions = Array.isArray(opts.actions) ? opts.actions : [];
+    // a toast with buttons waits to be answered (WCAG 2.2.1), unless the page gives it a duration
+    t.duration = opts.duration === undefined ? (actions.length ? 0 : 4500) : opts.duration;
     if (opts.icon) { const i = document.createElement('sav-icon'); i.name = opts.icon; i.slot = 'icon'; t.append(i); }
     t.append(document.createTextNode(message));
+    for (const a of actions) {
+      const b = document.createElement('sav-button');
+      b.slot = 'actions';
+      b.setAttribute('size', 'sm');
+      b.setAttribute('appearance', a.appearance || 'soft');
+      b.setAttribute('variant', a.variant || t.variant);
+      b.textContent = String(a.label ?? '');
+      b.addEventListener('click', () => { if (typeof a.onClick === 'function') a.onClick(t); if (a.close !== false) t.close(); });
+      t.append(b);
+    }
     stack.append(t);
     // bring the stack above open dialogs
     if (supportsPopover) { if (stack.matches(':popover-open')) stack.hidePopover(); stack.showPopover(); }
