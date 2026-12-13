@@ -219,7 +219,8 @@
       <sav-table hover compact class="a11y-tw" label="Colour contrast by style and mode"><table class="a11y-t"><thead><tr><th>What</th><th>Needs</th>${Sav.styles.map((s) => `<th>${s[0].toUpperCase() + s.slice(1)}<small>light · dark</small></th>`).join('')}</tr></thead><tbody>
       ${res.map((r) => `<tr><td>${esc(r.label)}</td><td>${r.min}:1</td>${Sav.styles.map((s) => `<td>${cell(r.cells[s + '-light'], r.min)}${cell(r.cells[s + '-dark'], r.min)}</td>`).join('')}</tr>`).join('')}
       </tbody></table></sav-table>
-      <p class="muted small">Text needs 4.5:1, borders, icons and states 3:1 (WCAG 1.4.3 and 1.4.11). Glass is measured over the plain page colour: over a busy background check it yourself.</p>`;
+      <p class="muted small">Text needs 4.5:1, borders, icons and states 3:1 (WCAG 1.4.3 and 1.4.11). Glass is measured over the plain page colour: over a busy background check it yourself.
+        With Windows high contrast (forced colors) the system colours take over: tracks, fills and chosen items keep a line or the highlight colour, focus rings become outlines, and colours that are the content (swatches, chart keys) stay as they are.</p>`;
   }
 
   window.SavA11y = { html, mount, measure };

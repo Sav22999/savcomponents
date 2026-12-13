@@ -39,9 +39,11 @@ function tools(page, base) {
     assert,
     eq: (actual, expected, msg) => assert.deepEqual(actual, expected, msg),
     wait: (ms = 50) => page.waitForTimeout(ms),
-    /** Puts the markup in a fresh copy of tests/page.html; options: lang, dir, reducedMotion, theme ('light' | 'dark'), style ('tilt'…), lib ('v/x.y.z') */
+    /** Puts the markup in a fresh copy of tests/page.html; options: lang, dir, reducedMotion, forcedColors ('active'), theme ('light' | 'dark'),
+        style ('tilt'…), lib ('v/x.y.z') */
     async mount(html, o = {}) {
       if (o.reducedMotion) await page.emulateMedia({ reducedMotion: o.reducedMotion });
+      if (o.forcedColors) await page.emulateMedia({ forcedColors: o.forcedColors });
       await page.goto(`${base}/tests/page.html${o.lib ? `?lib=${encodeURIComponent(o.lib)}` : ''}`);
       await page.evaluate(({ html, lang, dir, theme, style }) => {
         if (lang) document.documentElement.lang = lang;

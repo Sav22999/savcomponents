@@ -285,6 +285,8 @@
     svg { display: block; flex: none; }
     :focus { outline: none; }
     :focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 2px; }
+    /* Windows high contrast (forced colors) drops box-shadows, so a focus ring drawn with one would vanish */
+    @media (forced-colors: active) { :focus-visible, :host(:focus-visible) { outline: 2px solid Highlight !important; } }
   `;
 
   const VARIANTS = `
@@ -770,6 +772,10 @@
       .ic { width: 1.15em; height: 1.15em; }
       :host([square][pill]) .btn, :host([circle]) .btn { width: var(--_h); padding: 0; border-radius: 50%; }
       :host([block]) { display: flex; }
+      /* a toggle button (aria-pressed="true") looks pressed: filled with the soft tint and ringed, or sunk in when solid */
+      :host([aria-pressed="true"]:is([appearance="outline"], [appearance="soft"], [appearance="ghost"])) { --_bg: var(--_c-soft-hover); --_bg-h: var(--_c-soft-hover); --_bd: var(--_c); --_bd-h: var(--_c); }
+      :host([aria-pressed="true"]:not([appearance="outline"], [appearance="soft"], [appearance="ghost"], [appearance="link"])) { --_bg: var(--_c-hover); --_sh: inset 0 2px 5px rgb(0 0 0 / .3); --_sh-h: var(--_sh); }
+      @media (forced-colors: active) { :host([aria-pressed="true"]) .btn { forced-color-adjust: none; color: HighlightText; } :host([aria-pressed="true"]) .btn::before { forced-color-adjust: none; background: Highlight; border-color: Highlight; } }
       :host([disabled]) { cursor: not-allowed; }
       :host([disabled]) .btn { opacity: .5; pointer-events: none; }
       .label { display: inline-flex; align-items: center; gap: .5em; }
@@ -968,6 +974,8 @@
       :host([appearance="soft"]) { --_eb: ${SOFT_EB}; }
       :host([appearance="outline"]) { --_eb: var(--sav-color-bg); }
       :host([auto-text]) .b { color: ${AUTO_TEXT}; }
+      /* forced colors: the background is gone, so the label gets a line; a dot is filled with the text colour */
+      @media (forced-colors: active) { .b::before { border: 1px solid CanvasText; } :host([dot]) .b::before { forced-color-adjust: none; background: CanvasText; } }
     `];
     connectedCallback() { if (!this.shadowRoot.firstChild) { this.shadowRoot.innerHTML = '<span class="b" part="base"><slot></slot></span>'; tiltWatch(this.$('.b')); } }
   }
@@ -1014,6 +1022,8 @@
       :host([appearance="soft"]) { --_eb: ${SOFT_EB}; }
       :host(:is([appearance="text"], [appearance="dot"])) { --_eb: var(--sav-color-bg); }
       :host([auto-text]) .b { color: ${AUTO_TEXT}; }
+      /* forced colors: the background is gone, so the label gets a line; a dot is filled with the text colour */
+      @media (forced-colors: active) { .b::before { border: 1px solid CanvasText; } :host([dot]) .b::before { forced-color-adjust: none; background: CanvasText; } }
     `];
     static get observedAttributes() { return ['until', 'seen-key']; }
     connectedCallback() {
@@ -1463,6 +1473,8 @@
          would stand outside the track and nothing would show that something is happening */
       @media (prefers-reduced-motion: reduce) { :host([indeterminate]) .i { animation-duration: 2.8s; } }
       @keyframes sav-stripes { to { background-position: 1rem 0; } }
+      /* forced colors: backgrounds turn into the page colour, so the track gets a line and the filled part the highlight */
+      @media (forced-colors: active) { .t { border: 1px solid CanvasText; } .i { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
     `];
     connectedCallback() {
       if (!this.shadowRoot.firstChild) this.shadowRoot.innerHTML = `<div class="w"><div class="head" part="label"><span class="l"></span><span class="v"></span></div><div class="t" part="base" role="progressbar"><div class="i" part="indicator"><slot></slot></div></div></div>`;
@@ -1886,6 +1898,8 @@
             box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sav-color-text) 20%, transparent); transform: rotate(var(--sav-knob-tilt, 0deg)); transition: transform calc(.15s * var(--sav-motion, 1)) var(--sav-easing); }
       .sws button:hover { transform: rotate(var(--sav-knob-tilt, 0deg)) scale(1.12); }
       .sws button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sav-color-bg), 0 0 0 4px var(--sav-color-text); }
+      /* forced colors: the colours themselves are the content here, so they keep them */
+      @media (forced-colors: active) { :is(.sw, .sws button, .sv, .hue, .al, .th, .pv) { forced-color-adjust: none; } .sws button[aria-pressed="true"] { outline: 2px solid CanvasText; outline-offset: 2px; } }
       .sws button:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 2px; }
 
       /* the panel: area, hue, opacity, preview, code, eyedropper, suggestions */
@@ -2580,6 +2594,7 @@
       .opt { position: relative; isolation: isolate; display: flex; align-items: center; gap: .55rem; padding: .5rem .6rem; border-radius: calc(var(--sav-radius) - 2px); cursor: pointer; user-select: none; }
       .opt::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--_ob, transparent); transform: rotate(${TILT}); }
       .opt.active { --_ob: var(--sav-color-surface-2); }
+      @media (forced-colors: active) { .opt.active { forced-color-adjust: none; --_ob: Highlight; color: HighlightText; } }
       .opt[aria-selected="true"] { font-weight: var(--sav-font-weight-semibold); color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)); }
       .opt[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
       .opt .ck { width: 1em; height: 1em; flex: none; visibility: hidden; }
@@ -2911,6 +2926,7 @@
       .cell.today { font-weight: var(--sav-font-weight-bold); color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)); }
       .cell.today::after { content: ""; position: absolute; bottom: 18%; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
       .cell.sel { color: var(--sav-color-on-primary); font-weight: var(--sav-font-weight-bold); --_cb: var(--sav-color-primary); }
+      @media (forced-colors: active) { .cell.sel { forced-color-adjust: none; --_cb: Highlight; color: HighlightText; } .cell:disabled { color: GrayText; } }
       .cell:disabled { opacity: .3; cursor: not-allowed; --_cb: transparent; }
       .cell:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: 0; }
       /* auto-text: black or white, whichever is readable on what is behind the text */
@@ -3236,6 +3252,7 @@
       .t::before { content: ""; position: absolute; inset: 1px 2px; z-index: -1; border-radius: inherit; background: var(--_cb, transparent); transform: rotate(var(--sav-knob-tilt, 0deg)); }
       .t:hover { --_cb: var(--sav-color-surface-2); }
       .t.sel { color: var(--sav-color-on-primary); font-weight: var(--sav-font-weight-bold); --_cb: var(--sav-color-primary); }
+      @media (forced-colors: active) { .t.sel { forced-color-adjust: none; --_cb: Highlight; color: HighlightText; } .t:disabled { color: GrayText; } }
       .t:disabled { opacity: .3; cursor: not-allowed; }
       /* auto-text: black or white, whichever is readable on what is behind the text */
       :host([auto-text]) .t.sel { --_eb: var(--sav-color-primary); color: ${AUTO_TEXT}; }
@@ -3526,6 +3543,13 @@
       .thumb { position: absolute; top: 3px; left: 3px; box-sizing: border-box; width: calc(var(--_th) - 6px); height: calc(var(--_th) - 6px); border-radius: var(--sav-knob-radius, 50%); background: var(--sav-switch-thumb-bg, #fff); border: var(--sav-switch-thumb-border, 0);
                box-shadow: var(--sav-switch-thumb-shadow, 0 1px 3px rgb(0 0 0 / .25)); pointer-events: none; transform: rotate(var(--sav-knob-tilt, 0deg)); transition: transform calc(var(--sav-duration) * var(--sav-motion, 1)) var(--sav-easing); }
       input:checked + .thumb { transform: translateX(calc(var(--_w) - var(--_th))) rotate(calc(var(--sav-knob-tilt, 0deg) * -1)); }
+      @media (forced-colors: active) {
+        input { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; box-shadow: none; }
+        .thumb { forced-color-adjust: none; background: CanvasText; box-shadow: none; }
+        input:checked { background: Highlight; border-color: Highlight; } input:checked + .thumb { background: HighlightText; }
+        :host([disabled]) input { border-color: GrayText; } :host([disabled]) .thumb { background: GrayText; }
+        :host([disabled]) input:checked { background: GrayText; } :host([disabled]) input:checked + .thumb { background: Canvas; }
+      }
       .help { display: block; font-size: var(--sav-font-size-sm); color: var(--sav-color-text-muted); margin: .15rem 0 0 calc(var(--_w) + .6rem); }
       .help:empty { display: none; }
     `];
@@ -3742,6 +3766,12 @@
       input:focus-visible { outline: none; }
       input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 var(--sav-focus-width) var(--sav-color-focus); }
       input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 var(--sav-focus-width) var(--sav-color-focus); }
+      @media (forced-colors: active) {
+        input::-webkit-slider-thumb { forced-color-adjust: none; background: ButtonFace; border-color: ButtonText; box-shadow: none; }
+        input::-moz-range-thumb { forced-color-adjust: none; background: ButtonFace; border-color: ButtonText; box-shadow: none; }
+        input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 var(--sav-focus-width) Highlight; }
+        input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 var(--sav-focus-width) Highlight; }
+      }
   `;
 
   class SavRange extends SavFormControl {
@@ -3754,6 +3784,10 @@
       input { appearance: none; -webkit-appearance: none; width: 100%; height: var(--sav-range-height, .4rem); margin: 0; border-radius: var(--sav-range-radius, var(--sav-radius-pill)); cursor: pointer; background:
               linear-gradient(to right, oklch(from var(--_c) calc(l * var(--sav-indicator-l, 1)) c h) 0 var(--_p, 50%), var(--sav-color-surface-2) var(--_p, 50%) 100%); box-shadow: var(--sav-range-track-shadow, inset 0 0 0 1px var(--sav-color-border)); }
       input:disabled { opacity: .5; cursor: not-allowed; }
+      @media (forced-colors: active) {
+        input { forced-color-adjust: none; background: linear-gradient(to right, Highlight 0 var(--_p, 50%), Canvas var(--_p, 50%) 100%); border: 1px solid CanvasText; box-shadow: none; }
+        input:disabled { background: linear-gradient(to right, GrayText 0 var(--_p, 50%), Canvas var(--_p, 50%) 100%); border-color: GrayText; }
+      }
       .ticks { display: flex; justify-content: space-between; font-size: .75rem; color: var(--sav-color-text-muted); margin-top: .15rem; }
       .ticks:empty { display: none; }
     `];
@@ -3828,6 +3862,8 @@
       input { position: absolute; inset-inline: 0; top: 50%; transform: translateY(-50%); appearance: none; -webkit-appearance: none; width: 100%; height: var(--sav-range-height, .4rem);
               margin: 0; background: none; pointer-events: none; z-index: 1; }
       input::-moz-range-track { background: none; border: 0; }
+      @media (forced-colors: active) { .rail { border: 1px solid CanvasText; } .fill { forced-color-adjust: none; background: Highlight; }
+        :host([disabled]) .rail { border-color: GrayText; } :host([disabled]) .fill { background: GrayText; } }
       input::-webkit-slider-thumb { pointer-events: auto; cursor: grab; }
       input::-moz-range-thumb { pointer-events: auto; cursor: grab; }
       input:active::-webkit-slider-thumb { cursor: grabbing; }
@@ -4630,6 +4666,10 @@
         --_tb: var(--sav-tab-vertical-active-bg, var(--sav-color-surface)); --_tsh-img: var(--sav-sheen, none);
         --_ts: var(--sav-tab-vertical-active-shadow, var(--sav-tab-vertical-active-line, 0 0 0 var(--sav-border-width) var(--sav-color-border), var(--sav-shadow-sm))); }
       :host([data-vertical]) .ink { display: none; }
+      @media (forced-colors: active) {
+        .ink { forced-color-adjust: none; background: Highlight; height: 3px; }
+        :host(:is([appearance="pills"], [appearance="segmented"], [data-vertical])) .tab[aria-selected="true"] { forced-color-adjust: none; --_tb: Highlight; --_tsh-img: none; color: HighlightText; }
+      }
       :host([data-vertical]) .panels { flex: 1; min-width: 0; }
       :host([data-vertical]) ::slotted(sav-tab) { --sav-tab-padding: .4rem 0; }
       /* two levels: a tab with level="sub" sits under the one before it, smaller and a little indented, with a thin guide line */
@@ -4872,6 +4912,7 @@
       :host([current]) > .i { color: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)));
         background: var(--sav-breadcrumb-current-bg, color-mix(in oklab, var(--sav-color-primary) 12%, transparent)); box-shadow: var(--sav-breadcrumb-current-shadow, none); font-weight: var(--sav-font-weight-semibold); }
       :host([current]) ::slotted([slot="prefix"]) { color: inherit; }
+      @media (forced-colors: active) { :host([current]) > .i { forced-color-adjust: none; background: Highlight; color: HighlightText; } :host([current]) > .i * { color: inherit; } }
       :host([data-has-current]:not([open])) > .i { font-weight: var(--sav-font-weight-semibold); }
       :host([variant="danger"]) .i { color: var(--sav-color-danger); }
       :host([variant="danger"]) .i:hover, :host([variant="danger"]:focus-visible) .i { background: color-mix(in oklab, var(--sav-color-danger) 12%, transparent); }
@@ -5573,6 +5614,7 @@
       button:hover { --_kb: var(--sav-color-surface-2); }
       :host([selected]) button { color: var(--text-color, var(--_c-text)); --_kb: var(--_c-soft); --_kbd: var(--sav-ink-border, var(--_c)); }
       :host([selected]) button::before { transform: rotate(calc(${TILT} * -1)); }
+      @media (forced-colors: active) { :host([selected]) button { forced-color-adjust: none; --_kb: Highlight; --_kbd: Highlight; color: HighlightText; } }
       :host([disabled]) button { opacity: .5; cursor: not-allowed; }
       .ck { display: none; width: 1em; height: 1em; }
       :host([selected]) .ck { display: inline-flex; }
@@ -6089,6 +6131,7 @@
       .seg button { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .4rem; padding: 0 .7rem; border: 0; border-radius: calc(var(--sav-radius) - 2px); background: none; color: var(--sav-color-text-muted); font: inherit; font-size: var(--sav-font-size-sm); font-weight: var(--sav-font-weight-semibold); cursor: pointer; }
       .seg button::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--_b, transparent); background-image: var(--_bi, none); box-shadow: var(--_s, none); transform: rotate(${TILT}); }
       .seg button[aria-checked="true"] { color: var(--sav-color-text); --_b: var(--sav-color-surface); --_bi: var(--sav-sheen, none); --_s: var(--sav-tab-segment-shadow, var(--sav-shadow-sm)); }
+      @media (forced-colors: active) { .seg button[aria-checked="true"] { forced-color-adjust: none; --_b: Highlight; --_bi: none; color: HighlightText; } }
       :host([icons-only]) .seg .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     `];
     static get observedAttributes() { return ['value', 'appearance', 'icons-only', 'apply', 'size', 'no-auto', 'label', 'sheet-on-mobile']; }
@@ -6185,6 +6228,7 @@
       .opt { position: relative; isolation: isolate; display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem; border-radius: calc(var(--sav-radius) - 2px); cursor: pointer; }
       .opt::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--_ob, transparent); transform: rotate(${TILT}); }
       .opt.active { --_ob: var(--sav-color-surface-2); }
+      @media (forced-colors: active) { .opt.active { forced-color-adjust: none; --_ob: Highlight; color: HighlightText; } }
       .opt sav-icon { color: var(--sav-color-text-muted); flex: none; }
       .ol { flex: 1; min-width: 0; display: grid; }
       .od { font-size: .82em; color: var(--sav-color-text-muted); }
@@ -6733,6 +6777,7 @@
     input.mr::-moz-range-thumb { width: .9rem; height: .9rem; border: 0; border-radius: var(--sav-knob-radius, 50%); background: var(--_mf); box-shadow: 0 0 0 2px var(--_mr); transform: rotate(var(--sav-knob-tilt, 0deg)); }
     input.mr:hover::-webkit-slider-thumb { transform: rotate(var(--sav-knob-tilt, 0deg)) scale(1.15); }
     input.mr:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 2px; border-radius: var(--sav-radius-sm); }
+    @media (forced-colors: active) { input.mr { forced-color-adjust: none; --_mf: Highlight; --_mt: GrayText; --_mr: Canvas; } }
   `;
   const mediaFill = (r) => { const min = Number(r.min) || 0, max = Number(r.max) || 1; r.style.setProperty('--_p', `${Math.min(100, Math.max(0, ((Number(r.value) - min) / ((max - min) || 1)) * 100))}%`); };
 
@@ -6749,6 +6794,7 @@
     .mm button:hover { background: var(--sav-color-surface-2); }
     .mm button:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: -2px; }
     .mm button[aria-pressed="true"] { background: color-mix(in oklab, var(--sav-color-primary) 14%, transparent); }
+    @media (forced-colors: active) { .mm button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
     .mm button:not(.speed)::after { content: attr(aria-label); }
     .mm button svg, .mm button sav-icon { flex: none; width: 1.1rem; height: 1.1rem; font-size: 1.1rem; color: var(--sav-color-text-muted); }
     .mm .speed { font-weight: var(--sav-font-weight-semibold); }
@@ -6867,6 +6913,7 @@
       .bar button:hover { background: rgb(255 255 255 / .16); }
       .bar button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
       .bar button[aria-pressed="true"] { background: rgb(255 255 255 / .22); }
+      @media (forced-colors: active) { .bar button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
       .bar svg { width: 1.2rem; height: 1.2rem; }
       .bar .pp svg * { fill: currentColor; }
       .bar input[type=range] { accent-color: var(--sav-color-primary); cursor: pointer; }
@@ -7083,6 +7130,7 @@
       .ib:hover { background: var(--sav-color-surface-2); color: var(--sav-color-text); }
       .ib:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 1px; }
       .ib[aria-pressed="true"] { color: var(--sav-color-text); }
+      @media (forced-colors: active) { .ib[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
       .ib svg, .ib sav-icon { width: 1.1rem; height: 1.1rem; font-size: 1.1rem; }
       .speed { min-width: 2.6rem; }
       .t { white-space: nowrap; }
@@ -7391,6 +7439,7 @@
       .ic::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--sav-radius-pill); background: transparent; transform: rotate(var(--sav-knob-tilt, 0deg)) scale(.6); opacity: 0; transition: transform calc(.25s * var(--sav-motion, 1)) var(--sav-easing), opacity calc(.2s * var(--sav-motion, 1)); }
       :host(:is([current], [data-current])) .i { color: var(--sav-color-text); }
       :host(:is([current], [data-current])) .ic::before { background: color-mix(in oklab, var(--sav-color-primary) 22%, transparent); transform: rotate(calc(var(--sav-knob-tilt, 0deg) * .5)) scale(1); opacity: 1; box-shadow: ${INK()}; }
+      @media (forced-colors: active) { :host(:is([current], [data-current])) .ic { forced-color-adjust: none; color: HighlightText; } :host(:is([current], [data-current])) .ic::before { background: Highlight; box-shadow: none; } }
       ::slotted(sav-icon), .ic sav-icon { font-size: 1.3rem; }
       .b { position: absolute; top: -.15rem; right: .45rem; }
       .b[dot] { top: .1rem; right: .8rem; }
@@ -7854,6 +7903,8 @@
     .legend .sw { flex: none; overflow: visible; display: block; width: .8rem; height: .8rem; }
     .legend .sw.ln { width: 1.5rem; height: .75rem; }
     :host([no-legend]) .legend, .legend:empty { display: none; }
+    /* forced colors: the legend keys keep the colours of the series they name; the tooltip gets a border */
+    @media (forced-colors: active) { .legend :is(i, .sw), .tip i { forced-color-adjust: none; } .tip { border: 1px solid CanvasText; } }
     .tip { position: absolute; pointer-events: none; padding: .3rem .55rem; border-radius: var(--sav-radius-sm); background: var(--sav-color-tooltip-bg); color: var(--sav-color-tooltip-text);
       font-size: .78rem; white-space: nowrap; transform: translate(-50%, calc(-100% - 8px)); opacity: 0; transition: opacity calc(.12s * var(--sav-motion, 1)); z-index: 2; }
     .tip.on { opacity: 1; }
@@ -8896,6 +8947,7 @@
       /* the current page: the same highlight as the breadcrumb, by style (tint, blue tile, underline, inked block, glass) */
       .p[aria-current] { cursor: default; color: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)));
            --_b: var(--sav-breadcrumb-current-bg, color-mix(in oklab, var(--sav-color-primary) 14%, transparent)); --_bi: var(--sav-sheen, none); --_s: var(--sav-breadcrumb-current-shadow, none); }
+      @media (forced-colors: active) { .p[aria-current] { forced-color-adjust: none; --_b: Highlight; --_bi: none; color: HighlightText; } }
       .p:disabled, .p[aria-disabled="true"] { opacity: .4; cursor: not-allowed; pointer-events: none; }
       .p svg { width: 1.05em; height: 1.05em; flex: none; }
       .gap { display: inline-flex; align-items: flex-end; justify-content: center; min-width: 1.6rem; height: var(--_h); color: var(--sav-color-text-muted); letter-spacing: .1em; user-select: none; }
@@ -9017,6 +9069,12 @@
       :host([data-state="done"]) .m { color: var(--sav-color-on-primary); }
       :host([data-state="done"]) .m::before { background: oklch(from var(--sav-color-primary) calc(l * var(--sav-indicator-l, 1)) c h); box-shadow: ${INK()}; }
       :host([status="error"]) .m { color: var(--sav-color-on-danger); } :host([status="error"]) .m::before { background: var(--sav-color-danger); box-shadow: ${INK()}; }
+      /* forced colors: every marker gets a line; the current one the highlight colour, done ones are filled */
+      @media (forced-colors: active) {
+        .m::before { border: 1px solid CanvasText; }
+        :host([data-state="current"]) .m { forced-color-adjust: none; color: HighlightText; } :host([data-state="current"]) .m::before { forced-color-adjust: none; background: Highlight; border-color: Highlight; box-shadow: none; }
+        :host(:is([data-state="done"], [status="error"])) .m { forced-color-adjust: none; color: Canvas; } :host(:is([data-state="done"], [status="error"])) .m::before { forced-color-adjust: none; background: CanvasText; box-shadow: none; }
+      }
       /* the line to the next step: coloured once this step is done */
       .ln { position: absolute; top: calc(1rem - 1px); left: calc(50% + 1.35rem); right: calc(-50% + 1.35rem); height: 2px; border-radius: 2px; background: var(--sav-color-border-strong); }
       :host([data-vertical]) .ln { top: 2.35rem; bottom: .35rem; left: calc(1rem - 1px); right: auto; width: 2px; height: auto; }
@@ -9582,6 +9640,7 @@
       :host([selected]) > .row { color: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)));
              --_b: var(--sav-breadcrumb-current-bg, color-mix(in oklab, var(--sav-color-primary) 14%, transparent)); --_s: var(--sav-breadcrumb-current-shadow, none); font-weight: var(--sav-font-weight-semibold); }
       :host([disabled]) > .row { opacity: .45; cursor: not-allowed; }
+      @media (forced-colors: active) { :host([selected]) > .row { forced-color-adjust: none; --_b: Highlight; color: HighlightText; } :host([selected]) > .row * { color: inherit; } }
       .tw { display: grid; place-items: center; flex: none; width: 1.3rem; height: 1.3rem; margin: 0; padding: 0; border: 0; border-radius: var(--sav-radius-sm); background: none; color: var(--sav-color-text-muted); cursor: pointer; }
       .tw svg { width: .95rem; height: .95rem; transition: transform calc(.18s * var(--sav-motion, 1)) var(--sav-easing); }
       :host([expanded]) > .row .tw svg { transform: rotate(90deg); }
@@ -9650,6 +9709,7 @@
       .it::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--_b, transparent); transform: rotate(${TILT}); }
       .it[aria-selected="true"] { --_b: color-mix(in oklab, var(--sav-color-primary) 14%, transparent); }
       .it .i { display: inline-flex; flex: none; color: var(--sav-color-text-muted); } .it[aria-selected="true"] .i { color: var(--sav-color-primary); }
+      @media (forced-colors: active) { .it[aria-selected="true"] { forced-color-adjust: none; --_b: Highlight; color: HighlightText; } .it[aria-selected="true"] * { color: inherit; } }
       .it .i svg, .it .i sav-icon { width: 1.1rem; height: 1.1rem; }
       .it .t { flex: 1; min-width: 0; display: grid; } .it b { font-weight: var(--sav-font-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .it small { color: var(--sav-color-text-muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .it small:empty { display: none; }
