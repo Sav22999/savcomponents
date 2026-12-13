@@ -144,6 +144,32 @@ module.exports = [
     },
   },
   {
+    name: 'charts: bar, line, pie and radar are one Tab stop, arrows move between the values',
+    async run({ mount, page, keys, eq, assert }) {
+      const series = '"series":[{"name":"A","values":[1,2,3]},{"name":"B","values":[4,5,6]}]';
+      await mount(`<button id="b">before</button>
+        <sav-chart-bar id="bar" label="Bars" data='{"labels":["Q1","Q2","Q3"],${series}}'></sav-chart-bar>
+        <sav-chart-line id="line" label="Lines" data='{"labels":["Q1","Q2","Q3"],${series}}'></sav-chart-line>
+        <sav-chart-pie id="pie" label="Pie" data='{"labels":["X","Y","Z"],"values":[5,3,2]}'></sav-chart-pie>
+        <sav-chart-bar id="hbar" orientation="horizontal" label="H" data='{"labels":["Q1","Q2","Q3"],${series}}'></sav-chart-bar>`, { settle: 300 });
+      const at = (id) => page.$eval(id, (el) => el.shadowRoot.querySelector('.kf')?.dataset.t ?? null);
+      const live = (id) => page.$eval(id, (el) => el.shadowRoot.querySelector('.live').textContent);
+      await page.focus('#b'); await keys('Tab');
+      eq(await at('#bar'), 'Q1 · A: 1', 'Tab into the chart shows the first value');
+      eq(await live('#bar'), 'Q1 · A: 1', 'and says it');
+      await keys('ArrowRight'); eq(await at('#bar'), 'Q2 · A: 2');
+      await keys('ArrowUp'); eq(await at('#bar'), 'Q2 · B: 5', 'ArrowUp: the next series at the same label');
+      await keys('End'); eq(await at('#bar'), 'Q3 · B: 6');
+      await keys('ArrowRight'); eq(await at('#bar'), 'Q3 · B: 6', 'a bar chart stops at the end');
+      assert.match(await page.$eval('#bar', (el) => el.shadowRoot.querySelector('.svg').getAttribute('aria-label')), /^Bars\. Arrow keys/);
+      await keys('Tab'); eq(await at('#bar'), null, 'leaving clears it');
+      eq(await at('#line'), 'Q1 · A: 1', 'one Tab: the next chart');
+      await keys('ArrowRight', 'ArrowRight'); eq(await at('#line'), 'Q3 · A: 3');
+      await keys('Tab'); await keys('ArrowLeft'); eq(await at('#pie'), 'Z: 2 (20%)', 'a pie goes round');
+      await keys('Tab'); await keys('ArrowDown'); eq(await at('#hbar'), 'Q2 · A: 2', 'horizontal bars: ↓ is the next label');
+    },
+  },
+  {
     name: 'chart map: arrows between countries, type-ahead, Enter',
     async run({ mount, page, keys, type, eq, assert }) {
       await mount(`<button id="b">before</button><sav-chart-map id="m" region="europe" label="Visitors" data='{"IT":420,"FR":310,"DE":280,"ES":190}' style="width:700px"></sav-chart-map>`, { settle: 200 });

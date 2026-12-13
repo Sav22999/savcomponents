@@ -67,7 +67,7 @@
     '{name}, position {i} of {n}.': '{name}, posizione {i} di {n}.', 'Drop text or links here, or paste them': 'Trascina qui testo o link, oppure incollali',
     'Drop files, text or links here': 'Trascina qui file, testo o link', 'Drop files here or click to choose': 'Trascina qui i file o fai clic per sceglierli',
     'Drop a file here or click to choose': 'Trascina qui un file o fai clic per sceglierlo', 'link': 'link', 'text': 'testo', 'Choose a file.': 'Scegli un file.', 'Series {i}': 'Serie {i}',
-    'Chart': 'Grafico', 'Chart data': 'Dati del grafico', 'Activity': 'Attività', 'Map data': 'Dati della mappa', 'Map': 'Mappa', 'Arrow keys move between the areas, Enter chooses.': 'Le frecce passano da un’area all’altra, Invio sceglie.', 'Breadcrumb': 'Percorso',
+    'Chart': 'Grafico', 'Chart data': 'Dati del grafico', 'Activity': 'Attività', 'Map data': 'Dati della mappa', 'Map': 'Mappa', 'Arrow keys move between the values.': 'Le frecce passano da un valore all’altro.', 'Arrow keys move between the areas, Enter chooses.': 'Le frecce passano da un’area all’altra, Invio sceglie.', 'Breadcrumb': 'Percorso',
     'Show the whole path': 'Mostra tutto il percorso', 'Copy': 'Copia', 'Copied': 'Copiato', 'Copy failed': 'Copia non riuscita', 'Pages': 'Pagine', 'Previous page': 'Pagina precedente',
     'Next page': 'Pagina successiva', 'Page {n}': 'Pagina {n}', 'Steps': 'Passaggi', 'Levels': 'Livelli', 'Level {n}': 'Livello {n}', 'level {n} of {of}': 'livello {n} di {of}',
     '{n} of 3 stars': '{n} stelle su 3', 'current level': 'livello attuale', 'locked': 'bloccato', 'Details': 'Dettagli', 'Timeline': 'Cronologia', 'Tree': 'Albero', 'Commands': 'Comandi',
@@ -7870,6 +7870,12 @@
     @keyframes sav-chart-grow-x { from { transform: scaleX(0); } }
     @keyframes sav-chart-draw { from { stroke-dashoffset: 1; } }
     @media (prefers-reduced-motion: reduce) { .enter * { animation: none !important; } }
+    /* the keyboard (bar, line, pie, radar, map): the chart is one Tab stop, the value reached has the focus ring */
+    .svg:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 2px; border-radius: var(--sav-radius-sm); }
+    /* a ring of the same shape over the value, light under the focus colour: it shows on any colour of bar or slice */
+    .svg .ring { fill: none !important; pointer-events: none; stroke-linejoin: round; animation: none !important; }
+    .svg .ring.halo { stroke: var(--sav-color-surface) !important; stroke-width: 6px !important; }
+    .svg .ring.fr { stroke: var(--sav-color-focus) !important; stroke-width: 3px !important; }
   `;
   const nfmt = (v) => (Math.abs(v) >= 1000 ? Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(v) : Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(v));
   const niceMax = (m) => { if (m <= 0) return 1; const p = 10 ** Math.floor(Math.log10(m)); const f = m / p; return ([1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((x) => f <= x) || 10) * p; };
@@ -7947,8 +7953,73 @@
       }
       return `<svg class="sw" width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><rect width="13" height="13" rx="3" style="fill:${this.fillOf(i, c)}"/></svg>`;
     }
+    /* The keyboard over the values (bar, line, pie, radar): one Tab stop; ← → go along the labels, ↑ ↓ between the
+       series at the same label (a pie: every arrow to the next slice), Home and End to the first and the last; the
+       tooltip shows the value and a live region says it. The values carry data-i (label) and data-s (series). */
+    get pointNav() { return false; }
+    initPoints() {
+      this._pk = true;
+      const box = this.$('.svg');
+      box.tabIndex = 0;
+      box.setAttribute('role', 'group');
+      this.$('.w').insertAdjacentHTML('beforeend', '<span class="sr live" aria-live="polite"></span>');
+      box.addEventListener('keydown', (e) => this.pointKey(e));
+      // only from the keyboard: a click on the chart does not light a value by itself
+      box.addEventListener('focus', () => { if (box.matches(':focus-visible')) this.goPoint(this.pointAt(this._kp?.i ?? 0, this._kp?.s ?? 0) || this.points()[0]); });
+      box.addEventListener('blur', () => this.clearPoint());
+    }
+    clearPoint() { this.$('.svg .kf')?.classList.remove('kf'); this.$$('.svg .ring').forEach((r) => r.remove()); this.$('.tip').classList.remove('on'); }
+    points() { return this.$$('.svg [data-t][data-i]'); }
+    pointAt(i, s) { return this.$(`.svg [data-t][data-i="${i}"][data-s="${s}"]`); }
+    pointKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const all = this.points(); if (!all.length) return;
+      const cur = this.$('.svg .kf') || null;
+      const i = Number(cur?.dataset.i ?? 0), s = Number(cur?.dataset.s ?? 0);
+      const labels = Math.max(...all.map((p) => Number(p.dataset.i))) + 1, series = Math.max(...all.map((p) => Number(p.dataset.s))) + 1;
+      const pie = this.localName === 'sav-chart-pie', ring = pie || this.localName === 'sav-chart-radar';
+      const horiz = this.localName === 'sav-chart-bar' && this.getAttribute('orientation') === 'horizontal';
+      let k = e.key;
+      if (horiz) k = { ArrowUp: 'ArrowLeft', ArrowDown: 'ArrowRight', ArrowLeft: 'ArrowUp', ArrowRight: 'ArrowDown' }[k] || k;
+      if (pie) k = { ArrowUp: 'ArrowLeft', ArrowDown: 'ArrowRight' }[k] || k;
+      // the next existing value from (i, s) in a direction: labels with no value for that series are skipped
+      const along = (step) => { for (let n = 1; n <= labels; n++) { let j = i + step * n; if (ring) j = (j + labels) % labels; else if (j < 0 || j >= labels) return null; const p = this.pointAt(j, s); if (p) return p; } return null; };
+      const across = (step) => { for (let t = s + step; t >= 0 && t < series; t += step) { const p = this.pointAt(i, t); if (p) return p; } return null; };
+      let to;
+      if (!cur && /^(Arrow|Home|End)/.test(k)) to = all[0];
+      else if (k === 'ArrowRight') to = along(1);
+      else if (k === 'ArrowLeft') to = along(-1);
+      else if (k === 'ArrowUp') to = across(1);
+      else if (k === 'ArrowDown') to = across(-1);
+      else if (k === 'Home') to = all.filter((p) => Number(p.dataset.s) === s).sort((a, b) => a.dataset.i - b.dataset.i)[0];
+      else if (k === 'End') to = all.filter((p) => Number(p.dataset.s) === s).sort((a, b) => b.dataset.i - a.dataset.i)[0];
+      else if (k === 'Escape' && cur) { this.clearPoint(); return; }
+      else return;
+      e.preventDefault();
+      if (to) this.goPoint(to);
+    }
+    goPoint(p) {
+      if (!p) return;
+      this.clearPoint();
+      p.classList.add('kf');
+      this._kp = { i: p.dataset.i, s: p.dataset.s };
+      // two copies of its shape on top: a light halo, then the focus colour
+      for (const cls of ['halo', 'fr']) {
+        const r = p.cloneNode(false);
+        r.removeAttribute('data-t'); r.removeAttribute('data-i'); r.removeAttribute('data-s');
+        r.setAttribute('class', `ring ${cls}`); r.setAttribute('aria-hidden', 'true');
+        p.parentNode.append(r);
+      }
+      const w = this.$('.w').getBoundingClientRect(), b = p.getBoundingClientRect(), tip = this.$('.tip');
+      tip.textContent = p.dataset.t;
+      tip.style.left = `${b.left + b.width / 2 - w.left}px`;
+      tip.style.top = `${b.top - w.top}px`;
+      tip.classList.add('on');
+      this.$('.live').textContent = p.dataset.t;
+    }
     draw() {
       if (!this.$('.svg')) return;
+      if (this.pointNav && !this._pk) this.initPoints();
       let svg = this.render();
       const box = this.$('.svg');
       if (this.patterned && !this.lineLike) svg = svg.replace(/^<svg([^>]*)>/, (m) => m + this.patDefs());
@@ -7964,6 +8035,11 @@
       this.$('.legend').innerHTML = this.legendItems().map(([n, c], i) => `<span>${this.swatch(i, c)}${esc(n)}</span>`).join('');
       this.$('.legend').setAttribute('aria-hidden', 'true');
       this.$('table').innerHTML = this.tableHtml();
+      if (this._pk) {
+        this.$('.svg').setAttribute('aria-label', `${this.getAttribute('label') || T(this, 'Chart')}. ${T(this, 'Arrow keys move between the values.')}`);
+        // a new drawing (new width, new data) keeps the value the keyboard was on
+        if (this.$('.svg').matches(':focus-visible') && this._kp) this.goPoint(this.pointAt(this._kp.i, this._kp.s));
+      }
     }
     legendItems() { const ss = this.series(); return ss.length > 1 ? ss.map((s, i) => [s.name, s.color || col(i)]) : []; }
     summary() { const ss = this.series(); return ss.map((s) => T(this, '{name}: {n} values, highest {max}', { name: s.name, n: s.values.length, max: nfmt(Math.max(...s.values)) })).join('; '); }
@@ -7975,6 +8051,7 @@
 
   /** Bars: vertical or horizontal, grouped or stacked, with spacing, values and the corners of the style. */
   class SavChartBar extends SavChart {
+    get pointNav() { return true; }
     static get observedAttributes() { return ['data', 'label', 'height', 'orientation', 'stacked', 'gap', 'show-values', 'max', 'patterns']; }
     render() {
       const labels = this.data.labels || [], ss = this.series(); const n = labels.length; if (!n || !ss.length) return '<svg></svg>';
@@ -8003,8 +8080,9 @@
           const v = Math.max(0, s.values[i] || 0), len = ((horiz ? iw : ih) * v) / max;
           const start = (horiz ? pad.t : pad.l) + band * i + (band - inner) / 2 + (stacked ? 0 : barW * j);
           const t = `${l} · ${s.name}: ${nfmt(v)}`, c = this.fillOf(j, s.color || col(j));
-          if (horiz) { const x = pad.l + ((stacked ? acc : 0) * iw) / max; g += `<rect data-t="${esc(t)}" x="${x}" y="${start}" width="${Math.max(0, len)}" height="${barW - (stacked ? 0 : 2)}" style="fill:${c};rx:${rad};stroke:var(--sav-ink-border, none);stroke-width:1.5;vector-effect:non-scaling-stroke"/>`; if (showV && !stacked) g += `<text class="val" x="${x + len + 5}" y="${start + barW / 2 + 4}">${nfmt(v)}</text>`; }
-          else { const y = pad.t + ih - ((stacked ? acc + v : v) * ih) / max; g += `<rect data-t="${esc(t)}" x="${start}" y="${y}" width="${barW - (stacked ? 0 : 2)}" height="${Math.max(0, len)}" style="fill:${c};rx:${rad};stroke:var(--sav-ink-border, none);stroke-width:1.5;vector-effect:non-scaling-stroke"/>`; if (showV && !stacked) g += `<text class="val" x="${start + barW / 2}" y="${y - 5}" text-anchor="middle">${nfmt(v)}</text>`; }
+          const ix = `data-i="${i}" data-s="${j}"`;
+          if (horiz) { const x = pad.l + ((stacked ? acc : 0) * iw) / max; g += `<rect data-t="${esc(t)}" ${ix} x="${x}" y="${start}" width="${Math.max(0, len)}" height="${barW - (stacked ? 0 : 2)}" style="fill:${c};rx:${rad};stroke:var(--sav-ink-border, none);stroke-width:1.5;vector-effect:non-scaling-stroke"/>`; if (showV && !stacked) g += `<text class="val" x="${x + len + 5}" y="${start + barW / 2 + 4}">${nfmt(v)}</text>`; }
+          else { const y = pad.t + ih - ((stacked ? acc + v : v) * ih) / max; g += `<rect data-t="${esc(t)}" ${ix} x="${start}" y="${y}" width="${barW - (stacked ? 0 : 2)}" height="${Math.max(0, len)}" style="fill:${c};rx:${rad};stroke:var(--sav-ink-border, none);stroke-width:1.5;vector-effect:non-scaling-stroke"/>`; if (showV && !stacked) g += `<text class="val" x="${start + barW / 2}" y="${y - 5}" text-anchor="middle">${nfmt(v)}</text>`; }
           acc += v;
         });
         if (showV && stacked) { const tot = totals[i]; const c = (horiz ? pad.t : pad.l) + band * i + band / 2; g += horiz ? `<text class="val" x="${pad.l + (tot * iw) / max + 5}" y="${c + 4}">${nfmt(tot)}</text>` : `<text class="val" x="${c}" y="${pad.t + ih - (tot * ih) / max - 5}" text-anchor="middle">${nfmt(tot)}</text>`; }
@@ -8016,6 +8094,7 @@
 
   /** Pie or donut: slices with gaps, percentages, a centre text. Data: { labels, values }. */
   class SavChartPie extends SavChart {
+    get pointNav() { return true; }
     static get observedAttributes() { return ['data', 'label', 'height', 'type', 'thickness', 'gap', 'show-values', 'center', 'patterns']; }
     defaultData() { return { labels: [], values: [] }; }
     patColors() { return (this.data.labels || []).map((_, i) => col(i)); }
@@ -8053,7 +8132,7 @@
           path = `M${x1} ${y1}A${R} ${R} 0 ${big} 1 ${x2} ${y2}L${gx} ${gy}A${h} ${h} 0 0 0 ${fx} ${fy}Z`;
         } else path = `M${apex[0]} ${apex[1]}L${x1} ${y1}A${R} ${R} 0 ${big} 1 ${x2} ${y2}Z`;
         const pct = Math.round((v / tot) * 100);
-        g += `<path data-t="${esc(d.labels?.[i] ?? '')}: ${nfmt(v)} (${pct}%)" d="${path}" style="fill:${this.fillOf(i, col(i))};stroke:var(--sav-ink-border, none);stroke-width:1.5;vector-effect:non-scaling-stroke" fill-rule="evenodd"/>`;
+        g += `<path data-t="${esc(d.labels?.[i] ?? '')}: ${nfmt(v)} (${pct}%)" data-i="${i}" data-s="0" d="${path}" style="fill:${this.fillOf(i, col(i))};stroke:var(--sav-ink-border, none);stroke-width:1.5;vector-effect:non-scaling-stroke" fill-rule="evenodd"/>`;
         if (this.hasAttribute('show-values') && pct >= 5) { const [tx, ty] = pt(r0 + th / 2 || R * 0.62, a0 + sweep / 2); g += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" style="fill:#fff;font-weight:700;paint-order:stroke;stroke:rgb(0 0 0 / .25);stroke-width:2px">${pct}%</text>`; }
         a0 += sweep;
       });
@@ -8066,6 +8145,7 @@
 
   /** Radar (spider web): one axis per label, one shape per series, filled or not. */
   class SavChartRadar extends SavChart {
+    get pointNav() { return true; }
     static get observedAttributes() { return ['data', 'label', 'height', 'max', 'levels', 'no-fill', 'patterns']; }
     get lineLike() { return true; }
     render() {
@@ -8085,7 +8165,7 @@
         g += `<polygon points="${pts.map((p) => p.join(',')).join(' ')}" style="fill:${this.hasAttribute('no-fill') ? 'none' : `color-mix(in oklab, ${c} 22%, transparent)`};stroke:${c};stroke-width:2;stroke-linejoin:round${dash ? `;stroke-dasharray:${dash}` : ''}"/>`;
         const dot = `fill:${c};stroke:var(--sav-ink-border, var(--sav-color-surface));stroke-width:2`;
         pts.forEach((p, i) => {
-          const t = `data-t="${esc(labels[i])} · ${esc(s.name)}: ${nfmt(s.values[i] || 0)}"`;
+          const t = `data-t="${esc(labels[i])} · ${esc(s.name)}: ${nfmt(s.values[i] || 0)}" data-i="${i}" data-s="${j}"`;
           g += this.patterned ? markShape(j, p[0], p[1], 4.5, dot, t) : `<circle ${t} cx="${p[0]}" cy="${p[1]}" r="4" style="${dot}"/>`;
         });
       });
@@ -8096,6 +8176,7 @@
 
   /** Line or area: filled area, line only, smooth curves, points, stacked areas. */
   class SavChartLine extends SavChart {
+    get pointNav() { return true; }
     static get observedAttributes() { return ['data', 'label', 'height', 'type', 'smooth', 'points', 'stacked', 'max', 'min', 'patterns']; }
     get lineLike() { return true; }
     render() {
@@ -8125,7 +8206,7 @@
         pts.forEach((p, i) => {
           // with "patterns" every point shows the shape of its series; a larger invisible circle on top still shows the tooltip
           if (pat) g += markShape(j, p[0], p[1], 4, `fill:${c};stroke:var(--sav-color-surface);stroke-width:1.5;pointer-events:none`);
-          g += `<circle data-t="${esc(labels[i])} · ${esc(s.name)}: ${nfmt(s.values[i] || 0)}" cx="${p[0]}" cy="${p[1]}" r="${dots ? 3.5 : 9}" style="fill:${dots ? c : 'transparent'};stroke:${dots ? 'var(--sav-color-surface)' : 'none'};stroke-width:2"/>`;
+          g += `<circle data-t="${esc(labels[i])} · ${esc(s.name)}: ${nfmt(s.values[i] || 0)}" data-i="${i}" data-s="${j}" cx="${p[0]}" cy="${p[1]}" r="${dots ? 3.5 : 9}" style="fill:${dots ? c : 'transparent'};stroke:${dots ? 'var(--sav-color-surface)' : 'none'};stroke-width:2"/>`;
         });
       });
       return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}</svg>`;
@@ -8216,7 +8297,6 @@
   class SavChartMap extends SavChart {
     /* the keyboard: the area that has the focus is drawn with the focus ring (over its neighbours) */
     static styles = [CHART_CSS, `
-      .svg:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 2px; border-radius: var(--sav-radius-sm); }
       .svg [data-c].kf, .svg [data-c].kf path { stroke: var(--sav-color-focus) !important; stroke-width: 2.5 !important; }
     `];
     static get observedAttributes() { return ['data', 'label', 'height', 'focus', 'highlight', 'antarctica', 'levels', 'locale', 'max', 'region', 'by']; }
