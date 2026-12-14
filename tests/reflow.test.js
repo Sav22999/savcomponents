@@ -52,8 +52,9 @@ module.exports = [
   {
     name: 'text spacing: no text gets cut with the spacing of WCAG 1.4.12',
     async run({ mount, page, eq }) {
-      // the check itself: a box that holds its words only with the normal spacing
-      await mount('<div style="width:160px;height:26px;line-height:1.2;overflow:hidden">Some words fit here</div>');
+      // the check itself: a box that holds its words only with the normal spacing (sized on the text, whatever the font)
+      await mount('<div id="box" style="display:inline-block;white-space:nowrap;line-height:1.2;overflow:hidden">Some words fit here</div>');
+      await page.$eval('#box', (b) => { const r = b.getBoundingClientRect(); Object.assign(b.style, { display: 'block', whiteSpace: 'normal', width: `${Math.ceil(r.width) + 4}px`, height: `${Math.ceil(r.height) + 2}px` }); });
       eq([(await page.evaluate(CLIPPED, false)).length, (await page.evaluate(CLIPPED, true)).length], [0, 1], 'the check finds cut text');
       const cut = {};
       for (const d of demos) {
