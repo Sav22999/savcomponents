@@ -1,17 +1,17 @@
-# SavComponents 1.3.15
+# SavComponents 1.3.16
 
 > SavComponents (www.savcomponents.com) is a free, open-source (MIT) library of 83 web components for websites and web apps, by Saverio Morelli: buttons, fields, pickers, dialogs, tabs, tables, charts and more, written as plain HTML tags (<sav-button>, <sav-input>, <sav-dialog>…). No framework and no build step: one stylesheet and one script. Themes with CSS custom properties, light and dark modes and five styles (Soft, Tilt, Sharp, Brutal, Glass). Accessible (keyboard, screen readers), English and Italian built in.
 
 ## Use it on any site
 
 ```html
-<link rel="stylesheet" href="https://www.savcomponents.com/v/1.3.15/sav.css" integrity="sha384-naGvebrS9tdZ64yob7a3DWR3Ih1eIPXd5HzJP0aitoSjh/RGvTccBFwo5mqKd6ST" crossorigin="anonymous">
-<script src="https://www.savcomponents.com/v/1.3.15/sav.js" defer integrity="sha384-Mqq74Hc/qYeMLjFhcRzHUjmtElwASqv6IntwO4nXmp714lMsoh0e1HVSZ6lNn6Yc" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://www.savcomponents.com/v/1.3.16/sav.css" integrity="sha384-VUU7jZ6SKVxafL0XD7KJ1wgGSUcQEeA2spNNyWNG9gS/of3v0EeIPRpcFEhgzy9C" crossorigin="anonymous">
+<script src="https://www.savcomponents.com/v/1.3.16/sav.js" defer integrity="sha384-2G4tzUQmfdj1XGy54bNBk7IaqhbFlDeIyDiHsuwKHDtnxFzxkXeOK6MKXn019xfO" crossorigin="anonymous"></script>
 
 <sav-button>Hello</sav-button>
 ```
 
-- The address contains the version (1.3.15 is the latest): a site keeps working the same way when a newer release comes out.
+- The address contains the version (1.3.16 is the latest): a site keeps working the same way when a newer release comes out.
 - Styles: add a class to <html>: sav-style-tilt, sav-style-sharp, sav-style-brutal or sav-style-glass (Soft is the default). Modes: sav-theme-light, sav-theme-dark or sav-theme-auto.
 - Theming: override CSS custom properties such as --sav-color-primary, --sav-color-bg, --sav-radius, --sav-font after sav.css; the customiser on the site exports them, and a theme saved with an account has its own link (/theme/<id>.css).
 - Languages: the words the components write follow <html lang>; add one with Sav.addStrings(lang, {English: translation}).
@@ -82,6 +82,7 @@ Documentation: https://www.savcomponents.com/#button-group
 Attributes:
 
 - `label` (string): Accessible name of the group.
+- `toolbar` (boolean): A toolbar (WAI-ARIA): the whole group is one Tab stop, ← → (mirrored right to left), Home and End move between the buttons and skip disabled ones.
 - `auto-text` (boolean): Every button of the group gets black or white text, whichever is readable on its colour (WCAG AA, at least 4.5:1), also with your own colours.
 
 Example — Basic:
@@ -99,6 +100,17 @@ Example — Basic:
     <sav-menu-item>Save as draft</sav-menu-item>
     <sav-menu-item>Save and close</sav-menu-item>
   </sav-dropdown>
+</sav-button-group>
+```
+
+Example — Toolbar (one Tab stop, arrows inside):
+
+```html
+<sav-button-group toolbar label="Text format">
+  <sav-button appearance="outline" variant="neutral" square label="Bold" aria-pressed="false"><sav-icon name="bold"></sav-icon></sav-button>
+  <sav-button appearance="outline" variant="neutral" square label="Italic" aria-pressed="false"><sav-icon name="italic"></sav-icon></sav-button>
+  <sav-button appearance="outline" variant="neutral" square label="Underline" aria-pressed="false"><sav-icon name="underline"></sav-icon></sav-button>
+  <sav-button appearance="outline" variant="neutral" square label="Strikethrough" disabled><sav-icon name="strikethrough"></sav-icon></sav-button>
 </sav-button-group>
 ```
 
@@ -126,7 +138,7 @@ Example — Value or element:
 ```html
 <sav-copy-button value="npm i savcomponents"></sav-copy-button>
 <sav-copy-button value="Hello!">Copy text</sav-copy-button>
-<sav-input id="copy-src" value="https://example.com/invite/42" readonly style="max-width: 18rem">
+<sav-input id="copy-src" label="Invite link" value="https://example.com/invite/42" readonly style="max-width: 18rem">
   <sav-copy-button slot="suffix" from="copy-src" appearance="ghost" size="sm"></sav-copy-button>
 </sav-input>
 ```
@@ -196,6 +208,7 @@ Attributes:
 - `variant` (primary · neutral · success · warning · danger · protected): Colour and icon; protected shows a shield.
 - `appearance` (soft · accent · outline · solid): Default soft.
 - `heading` (string): Bold first line.
+- `actions-placement` (bottom · end): Where the buttons of the actions slot go: under the message (default) or beside it, going under it when there is no room.
 - `closable` (boolean): Shows a close button.
 - `noicon` (boolean): Hides the icon.
 - `duration` (ms): Closes itself after this time.
@@ -206,6 +219,7 @@ Slots:
 - `(default)`: Message
 - `heading`: Rich heading
 - `icon`: Custom icon
+- `actions`: Buttons or links under the message (beside it with actions-placement="end"). A button with data-close also closes the alert after its click.
 
 Events:
 
@@ -244,8 +258,9 @@ Attributes:
 - `variant` (primary · neutral · success · warning · danger): Option
 - `heading` (string): Option
 - `icon` (icon name): Option: replaces the default icon.
-- `duration` (ms): Option, default 4500. 0 keeps it open.
+- `duration` (ms): Option, default 4500 (0 with actions). 0 keeps it open.
 - `closable` (boolean): Option, default true.
+- `actions` ([{ label, onClick, variant, appearance, close }]): Option: buttons in the toast. Each closes it after its onClick(toast), unless close is false. A toast with buttons stays until it is answered (unless duration is given), and waits while the keyboard is on them.
 - `placement` (bottom-end · bottom-start · bottom-center · top-end · top-start · top-center): Option.
 
 Methods:
@@ -259,6 +274,12 @@ Example — JavaScript API:
 <sav-button appearance="soft" onclick="Sav.toast('Message sent to 3 people', {heading: 'Sent', icon: 'mail'})">With heading</sav-button>
 <sav-button appearance="soft" variant="danger" onclick="Sav.toast('Upload failed', {variant: 'danger', duration: 0})">Sticky</sav-button>
 <sav-button appearance="outline" variant="neutral" onclick="Sav.toast('Top center', {placement: 'top-center', variant: 'neutral'})">Top center</sav-button>
+```
+
+Example — With a button:
+
+```html
+<sav-button appearance="soft" variant="neutral" onclick="Sav.toast('Message deleted', {variant: 'neutral', actions: [{label: 'Undo', onClick: () => Sav.toast('Message restored', {variant: 'success'})}]})">Delete a message</sav-button>
 ```
 
 ### Badge — `<sav-badge>`
@@ -551,9 +572,9 @@ Example — Basic:
 Example — Sizes, filled, pill:
 
 ```html
-<sav-input size="sm" placeholder="Small"></sav-input>
-<sav-input placeholder="Medium" appearance="filled"></sav-input>
-<sav-input size="lg" placeholder="Large pill" pill></sav-input>
+<sav-input size="sm" placeholder="Small" aria-label="Small field"></sav-input>
+<sav-input placeholder="Medium" appearance="filled" aria-label="Filled field"></sav-input>
+<sav-input size="lg" placeholder="Large pill" pill aria-label="Large field"></sav-input>
 ```
 
 ### Number input — `<sav-number-input>`
@@ -1917,8 +1938,8 @@ Example — History, with avatars and relative times:
 
 ```html
 <sav-timeline style="max-width: 26rem">
-  <sav-timeline-item heading="Ada changed the title" icon="pencil"><sav-relative-time datetime="2026-12-13T22:10:53.084Z"></sav-relative-time></sav-timeline-item>
-  <sav-timeline-item heading="Alan left a comment" icon="message-circle">“Looks good to me.” · <sav-relative-time datetime="2026-12-13T19:15:53.084Z"></sav-relative-time></sav-timeline-item>
+  <sav-timeline-item heading="Ada changed the title" icon="pencil"><sav-relative-time datetime="2026-12-14T06:11:31.723Z"></sav-relative-time></sav-timeline-item>
+  <sav-timeline-item heading="Alan left a comment" icon="message-circle">“Looks good to me.” · <sav-relative-time datetime="2026-12-14T03:16:31.723Z"></sav-relative-time></sav-timeline-item>
   <sav-timeline-item heading="Build failed" variant="danger" icon="x">2 tests did not pass · yesterday</sav-timeline-item>
 </sav-timeline>
 ```
@@ -1967,11 +1988,11 @@ Example — Past, future, and dates:
 
 ```html
 <ul style="margin: 0; line-height: 1.9">
-  <li>Saved <sav-relative-time datetime="2026-12-13T22:15:33.084Z"></sav-relative-time></li>
-  <li>Edited <sav-relative-time datetime="2026-12-13T21:33:53.084Z"></sav-relative-time></li>
-  <li>Created <sav-relative-time datetime="2026-12-12T22:15:53.084Z"></sav-relative-time></li>
-  <li>Renews <sav-relative-time datetime="2026-12-25T22:15:53.084Z"></sav-relative-time></li>
-  <li>In Italian: <sav-relative-time locale="it" datetime="2026-12-13T19:15:53.084Z"></sav-relative-time></li>
+  <li>Saved <sav-relative-time datetime="2026-12-14T06:16:11.723Z"></sav-relative-time></li>
+  <li>Edited <sav-relative-time datetime="2026-12-14T05:34:31.723Z"></sav-relative-time></li>
+  <li>Created <sav-relative-time datetime="2026-12-13T06:16:31.723Z"></sav-relative-time></li>
+  <li>Renews <sav-relative-time datetime="2026-12-26T06:16:31.723Z"></sav-relative-time></li>
+  <li>In Italian: <sav-relative-time locale="it" datetime="2026-12-14T03:16:31.723Z"></sav-relative-time></li>
   <li>As a date: <sav-relative-time format="date" datetime="2026-11-01T09:00"></sav-relative-time></li>
 </ul>
 ```
@@ -3455,6 +3476,7 @@ Attributes:
 - `label` (string): What the chart shows (screen readers).
 - `height` (px): 
 - `no-legend` (boolean): 
+- `patterns` (boolean): A texture on every series after the first (lines, dots, cross-hatching…) (WCAG 1.4.1): the series can be told apart without seeing colours. The legend shows the same marks.
 
 Example — Grouped, vertical:
 
@@ -3462,10 +3484,10 @@ Example — Grouped, vertical:
 <sav-chart-bar label="Sales per quarter" show-values style="width: 100%" data='{"labels":["Q1","Q2","Q3","Q4"],"series":[{"name":"2025","values":[12,19,15,24]},{"name":"2026","values":[16,22,21,30]}]}'></sav-chart-bar>
 ```
 
-Example — Stacked, horizontal:
+Example — Patterns (not only colour):
 
 ```html
-<sav-chart-bar label="Time per task" orientation="horizontal" stacked gap="0.45" show-values style="width: 100%" data='{"labels":["Design","Build","Test"],"series":[{"name":"Ada","values":[6,10,3]},{"name":"Alan","values":[2,12,5]},{"name":"Grace","values":[4,6,8]}]}'></sav-chart-bar>
+<sav-chart-bar label="Energy per month" patterns style="width: 100%" data='{"labels":["Jan","Feb","Mar","Apr"],"series":[{"name":"Solar","values":[8,11,16,21]},{"name":"Wind","values":[14,12,13,9]},{"name":"Hydro","values":[6,7,9,10]}]}'></sav-chart-bar>
 ```
 
 ### Pie chart — `<sav-chart-pie>`
@@ -3478,6 +3500,7 @@ Attributes:
 
 - `data` (JSON): { labels: [...], values: [...] }
 - `type` (pie · donut): 
+- `patterns` (boolean): A texture on every slice after the first (WCAG 1.4.1): the slices can be told apart without seeing colours. The legend shows the same marks.
 - `thickness` (px): Width of the donut ring.
 - `gap` (degrees): Space between slices, as the angle it takes at the edge (default 1.2; 0 for none). The space is equally wide all the way to the centre.
 - `show-values` (boolean): Percentages on the slices.
@@ -3504,13 +3527,14 @@ Attributes:
 - `max` (number): 
 - `levels` (number): Rings of the web (default 4).
 - `no-fill` (boolean): Lines only.
+- `patterns` (boolean): Every series after the first gets a dashed outline and its own point shape (square, triangle, diamond…) (WCAG 1.4.1): the series can be told apart without seeing colours. The legend shows the same marks.
 - `height` (px): Size (default 320).
 - `label` (string): The name of the chart (screen readers, and the table under it).
 
 Example — Two profiles:
 
 ```html
-<sav-chart-radar label="Skills" max="10" style="width: 22rem" data='{"labels":["Speed","Design","Code","Tests","Docs","Support"],"series":[{"name":"Team A","values":[8,6,9,5,7,6]},{"name":"Team B","values":[5,9,6,8,6,9]}]}'></sav-chart-radar>
+<sav-chart-radar label="Skills" max="10" style="max-width: 22rem" data='{"labels":["Speed","Design","Code","Tests","Docs","Support"],"series":[{"name":"Team A","values":[8,6,9,5,7,6]},{"name":"Team B","values":[5,9,6,8,6,9]}]}'></sav-chart-radar>
 ```
 
 ### Area and line chart — `<sav-chart-line>`
@@ -3526,6 +3550,7 @@ Attributes:
 - `smooth` (boolean): Curves instead of straight segments.
 - `points` (boolean): A dot on every value.
 - `stacked` (boolean): Areas on top of each other.
+- `patterns` (boolean): Every series after the first gets a dashed line, and every series its own point shape (circle, square, triangle…) (WCAG 1.4.1): the series can be told apart without seeing colours. The legend shows the same marks.
 - `max · height`: 
 - `label` (string): The name of the chart (screen readers, and the table under it).
 - `min` (number): The lowest value of the axis (default 0).
@@ -3539,7 +3564,7 @@ Example — Area, smooth:
 Example — Lines with points:
 
 ```html
-<sav-chart-line label="Temperature" type="line" points style="width: 100%" data='{"labels":["Jan","Feb","Mar","Apr","May","Jun"],"series":[{"name":"Rome","values":[8,9,12,15,19,24]},{"name":"Oslo","values":[-4,-3,1,5,11,15]}]}'></sav-chart-line>
+<sav-chart-line label="Temperature" type="line" points patterns style="width: 100%" data='{"labels":["Jan","Feb","Mar","Apr","May","Jun"],"series":[{"name":"Rome","values":[8,9,12,15,19,24]},{"name":"Oslo","values":[-4,-3,1,5,11,15]}]}'></sav-chart-line>
 ```
 
 ### Activity chart — `<sav-chart-activity>`
