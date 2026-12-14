@@ -163,6 +163,21 @@
     ${codeBlock(`Sav.addStrings('fr', { Done: 'Terminé', 'Page {n}': 'Page {n}' });\n// Sav.strings.it has the whole list`, 'js')}
     <h2>Browser support</h2>
     <p>Current versions of Chrome, Edge, Firefox and Safari (2024 and later).</p>
+    <h2 id="s-min">Smaller files</h2>
+    <p>Every release since 1.3.16 also has <code>sav.min.css</code> and <code>sav.min.js</code>: the same code without comments and spaces. Their Subresource Integrity hashes are in <code>integrity.json</code> next to them, like those of the two full files.</p>
+    ${codeBlock(`<link rel="stylesheet" href="${LIB_URL}/sav.min.css"${sriAttr('sav.min.css')}>\n<script src="${LIB_URL}/sav.min.js" defer${sriAttr('sav.min.js')}></script>`)}
+    <h2 id="s-csp">Strict Content-Security-Policy</h2>
+    <p>The components work under a strict policy: no inline scripts or styles and no <code>eval</code> are needed. With Trusted Types required, allow the library's own policy, <code>sav</code>: every piece of HTML the components write goes through it (and is built with every outside value escaped). Style attributes are set through the CSSOM, which <code>style-src</code> without <code>'unsafe-inline'</code> allows.</p>
+    ${((o) => codeBlock(`Content-Security-Policy: default-src 'self'; script-src 'self' ${o};
+  style-src 'self' ${o}; img-src 'self' data: ${o}; connect-src 'self' ${o};
+  require-trusted-types-for 'script'; trusted-types sav`, 'sh'))(new URL(LIB_URL, location.href).origin)}
+    <p>The savcomponents.com addresses are for the files and for the icons, flags and maps the components load when needed; hosting everything yourself, <code>'self'</code> is enough.</p>
+    <h2 id="s-editor">Editor support and TypeScript</h2>
+    <p>Three files describe every tag, attribute, property, event, slot and part, generated from the library itself: <a href="dist/custom-elements.json" download>custom-elements.json</a> (the Custom Elements Manifest, read by many tools and IDEs), <a href="dist/vscode.html-data.json" download>vscode.html-data.json</a> (completion and hover docs in VS Code) and <a href="dist/sav.d.ts" download>sav.d.ts</a> (TypeScript: <code>document.createElement('sav-button')</code> is a <code>SavButton</code>, and <code>Sav</code> is typed). They are also in the zip of every GitHub release.</p>
+    ${codeBlock(`// .vscode/settings.json
+{ "html.customData": ["./vscode.html-data.json"] }`, 'js')}
+    ${codeBlock(`// tsconfig.json: put sav.d.ts next to your code, or list it
+{ "include": ["src", "types/sav.d.ts"] }`, 'js')}
     <h2 id="s-frameworks">With a framework</h2>
     <p>The components are standard web components, so they work in any framework, or none. Add the two files once in the page shell (<code>index.html</code>, the root layout…) as in step 1; then use the tags in your templates. Each framework only needs to know that <code>sav-*</code> tags are not its own components.</p>
     <sav-tabs appearance="pills" class="fw-tabs">

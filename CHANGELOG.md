@@ -2,7 +2,7 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
-## 1.3.16 — 2026-12-13
+## 1.3.16 — 2026-12-14
 
 - Time picker: type-ahead reads hours and minutes as numbers. "9" reaches 09 (the zero in front does not count), "1" is 01
   and not 10, "5" then "5" is 55 and "1" then "1" is 11 (before, a repeated digit went round the times starting with it).
@@ -29,9 +29,40 @@ Every version is published at `https://savcomponents.com/v/<version>/` and never
   Home and End move between the buttons and skip disabled ones. Without it nothing changes.
 - Bar, pie, line and radar charts: new `patterns` attribute (WCAG 1.4.1). Bars and slices get a texture, lines a dash and
   points a shape, the legend the same marks: the series can be told apart without seeing colours.
+- Alert: buttons next to the message, in the new `actions` slot (under the text, or beside it with
+  `actions-placement="end"`); a button with `data-close` also closes the alert. While the focus is on them the timer of a
+  toast waits. `Sav.toast(message, { actions: [{ label, onClick, variant, appearance, close }] })` adds them to a toast,
+  which then stays until it is answered (unless `duration` says otherwise).
+- Popups stay attached to their field: the panels of select, date picker, time picker, colour picker, dropdown, popover
+  and the others follow the field when it moves (a dialog that scrolls, a page that changes size or layout) instead of
+  staying where they opened.
+- Bar, line, pie and radar charts: usable from the keyboard. One Tab stop; the arrows go from value to value (and from
+  series to series), Home and End to the first and the last; the value reached has a focus ring and the tooltip, and a
+  live region says it.
+- Windows high contrast (forced colors): switches, ranges, progress bars, chosen tabs, chips, options, days, pages, steps,
+  badges and pressed buttons keep a line or the highlight colour of the system; focus rings drawn with a shadow become
+  outlines; colour swatches and chart keys keep their colours.
+- Button: a toggle button (`aria-pressed="true"`) now looks pressed.
+- Strict Content-Security-Policy: the components need no inline scripts or styles. With Trusted Types required
+  (`require-trusted-types-for 'script'`) allow the library's own policy: `trusted-types sav`. Style attributes are set
+  through the CSSOM, so `style-src` without `'unsafe-inline'` changes nothing; the rules of `sav-table` are a constructed
+  sheet instead of a `<style>` element.
+- Releases also have `sav.min.css` and `sav.min.js` (minified with esbuild), with their hashes in `integrity.json`.
+- Editor support: `dist/custom-elements.json` (Custom Elements Manifest), `dist/vscode.html-data.json` (VS Code custom
+  data) and `dist/sav.d.ts` (TypeScript declarations: an interface for every element, `HTMLElementTagNameMap`, the `Sav`
+  global), generated from the library; they are also in the zip of the GitHub release.
+- Reflow (WCAG 1.4.10): a folded header whose actions still do not fit wraps them onto another row instead of leaving the
+  page; the radar chart keeps its axis labels inside its box, so it scales down in a narrow column.
+- Accessibility fixes found by axe-core on every demo: a loading button keeps its text as its name; the copy button, the
+  avatar link, the levels of the level path and the remove × of a multiple select say a name that matches what is shown;
+  the infinite scroll is a WAI-ARIA feed of articles; the menu fold button sits outside the menu role; tabs point to their
+  panels with element references (across shadow roots) and name them; sortable lists announce through a page-wide live
+  region; the code colours and the muted "no change" of a stat reach 4.5:1 in every style.
 - Browser tests: `tests/` (run with `sh tools/test.sh`, Playwright and Chromium) check the keyboard, reduced motion, target
-  sizes, the tooltip, the chart patterns and that every component starts without errors. They run before every release
-  and on pull requests: a failing test stops the release.
+  sizes, the tooltip, the chart patterns and that every component starts without errors; axe-core on every demo in every
+  style and mode; every demo against the previous release, pixel by pixel; every demo under a strict CSP with Trusted
+  Types, at 320 px wide and with the text spacing of WCAG 1.4.12; forced colors; the minified build; and that the editor
+  files are up to date. They run before every release and on pull requests: a failing test stops the release.
 
 ## 1.3.15 — 2026-12-13
 
