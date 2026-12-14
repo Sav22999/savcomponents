@@ -1,4 +1,4 @@
-/* SavComponents v1.3.16: TypeScript declarations. Generated from dist/sav.js and docs/components.js by tests/types.test.js
+/* SavComponents v1.3.17: TypeScript declarations. Generated from dist/sav.js and docs/components.js by tests/types.test.js
    (UPDATE_TYPES=1 sh tools/test.sh types): do not edit by hand. */
 export {};
 
@@ -703,7 +703,7 @@ declare global {
   }
   /** Used with sav-chip: Chip. */
   interface SavChipGroup extends HTMLElement {
-    /** Black or white text, whichever is readable on the colour behind it (WCAG AA, at least 4.5:1), also with your own colours. A --text-color you set still wins. */
+    /** The text keeps its colour while it reaches 4.5:1 (WCAG AA) on the colour behind it, and turns black or white, whichever is readable, only when it does not: also with your own colours. On unless auto-text="off", which keeps the colours whatever the contrast. A --text-color you set is checked the same way. */
     autoText: boolean;
     /** sav-chip-group: name of the group. */
     label: string | null;

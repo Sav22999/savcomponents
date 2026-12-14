@@ -2,6 +2,39 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.17 — 2026-12-14
+
+- Readable text by default: `auto-text` is now on in every component that has it, with nothing to write, and it no longer
+  paints everything black or white. It checks the colour the text has (the one of the style, or the `--text-color` you set)
+  against what is behind it: while it reaches WCAG AA (4.5:1) the colour stays as it is; only when it does not, the text (or
+  the tick, the dot, the icon) turns black or white, whichever is readable. The change shows with colours of your own,
+  like white text on a yellow button: the themes of the library look the same, in every style, but for two parts of the
+  light theme that were under 4.5:1, the number of the current step (3.7:1, now black) and the icon of a success or danger
+  dot of the timeline (3.9:1, now white).
+- Light theme: coloured text is a touch darker (`--sav-tint` from 52% to 49%, the primary from `rgb(66 114 147)` to
+  `rgb(64 109 141)`). On its own soft fill it had 4.496:1, just under AA (4.44:1 on the selected tab of Tilt, 4.28:1 on an
+  avatar); now 4.8:1, 4.75:1 and 4.59:1, so it keeps its colour.
+- What auto-text takes as "behind the text" is what the browser paints: a fill with some transparency blended over the
+  page, the selected tab of the line appearance on the page itself (a style that fills it says so with
+  `--sav-tab-active-behind`, as Tilt and Glass do), an alert on its own fill, the marker of a step on the surface.
+- It works in Button, Badge, Tag, Label, New label, Chip, Alert and toasts, Avatar, Tooltip, Tabs, Pagination, Header, Menu,
+  Breadcrumb, Steps, Level path, Timeline, Tree, Checkbox, Radio, Select (`multiple`), Date and time picker, Video and Audio.
+  The value written on a progress bar is still black or white, as it has no colour of its own.
+- The same check for the small bubbles on the tooltip colour (`--sav-color-tooltip-bg`), which had none: the "Start" bubble
+  over the current level of a Level path, the tip of a folded vertical tab and the tooltip of the charts. With a light
+  tooltip colour their white text was unreadable.
+- `auto-text="off"` keeps the colours whatever the contrast, as before this version. On a group (button, chip and radio
+  groups, menu, breadcrumb, steps, timeline, tree) off reaches its items; an item with its own `auto-text` decides for itself.
+  `auto-text` written without a value still works.
+- `--text-color` is checked the same way: a colour that does not reach 4.5:1 on its background is replaced (before, with
+  `auto-text`, it always won). To keep it anyway, write `auto-text="off"`.
+- In Windows high contrast (forced colors) the system colours stay: auto-text does nothing there.
+- `sav-header`: the link of the current page gets the colour of the header also when the page styles its links (`a { color }`);
+  `auto-text="off"` leaves it to the page, as before.
+- `autoText` of `sav-chip-group` is true unless the attribute says off; setting it to false writes `auto-text="off"`.
+- Docs: the Readable text switch of the playground and of the builder is on from the start; turning it off writes
+  `auto-text="off"` in the code.
+
 ## 1.3.16 — 2026-12-14
 
 - Time picker: type-ahead reads hours and minutes as numbers. "9" reaches 09 (the zero in front does not count), "1" is 01

@@ -583,7 +583,7 @@
   function fieldHtml(k) {
     const v = S.attrs[k.name];
     const name = k.label || T(k.name);
-    if (k.type === 'bool') return `<sav-switch size="sm" data-a="${k.name}" ${isOn(v) ? 'checked' : ''}>${esc(name)}${tip(k.desc)}</sav-switch>`;
+    if (k.type === 'bool') return `<sav-switch size="sm" data-a="${k.name}"${k.on ? ' data-on' : ''} ${(k.on ? v !== 'off' && v !== false : isOn(v)) ? 'checked' : ''}>${esc(name)}${tip(k.desc)}</sav-switch>`;
     if (k.type === 'enum') {
       const val = isOn(v) ? v : '_';
       if (k.name === 'variant') return `<sav-radio-group class="bld-swatches" appearance="buttons" size="sm" data-a="variant" value="${esc(val)}">${lbl('Colour', k.desc || 'The colour of the component, from the theme.')}<sav-radio value="_" title="Default">Auto</sav-radio>${(k.options.includes('protected') ? [...VARIANTS, 'protected'] : VARIANTS).map((o) => `<sav-radio value="${o}" title="${T(o)}"><span class="bld-sw" style="--c: var(--sav-color-${o})"></span><span class="sr-only">${T(o)}</span></sav-radio>`).join('')}</sav-radio-group>`;
@@ -760,6 +760,7 @@
     if (el.dataset.a !== undefined) {
       const k = el.dataset.a;
       let v = el.localName === 'sav-switch' ? el.checked : el.value;
+      if (el.hasAttribute('data-on')) v = el.checked ? '' : 'off'; // on by default: only "off" is written
       if (v === '_' || v === null) v = '';
       if (Array.isArray(v)) v = el.hasAttribute('data-keys') ? D().keysJoin(v) : D().multiAttr(el, v); // a chip field: its list, as the attribute writes it
       v = D().clampKnob(el, v);

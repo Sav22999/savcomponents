@@ -68,7 +68,7 @@
   };
   // the text colour picked by auto-text needs relative colours and pow(): the same base as the rest
   for (const id of ['button', 'badge', 'tag', 'label', 'chip', 'new-label', 'alert', 'avatar', 'pagination', 'tabs', 'steps', 'timeline', 'menu', 'tree', 'breadcrumb'])
-    (NOTES[id] ||= []).push(['auto-text', 'ok', 'Worked out in CSS (relative colours and pow()): every browser of the list above.']);
+    (NOTES[id] ||= []).push(['auto-text', 'ok', 'The contrast of the text is checked in CSS (relative colours, color-mix() and pow()): every browser of the list above.']);
 
   const ICONS = { ok: 'check', differs: 'alert-triangle', fallback: 'corner-down-right' };
   const WORDS = { ok: 'Everywhere', differs: 'Differs', fallback: 'Falls back' };

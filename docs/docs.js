@@ -467,6 +467,8 @@ input.addEventListener('change', () => console.log(input.value));`, 'ts')}
   /* ------------------------------------------------------------ playground: one component, your settings */
 
   /** Knobs read from the attribute table: "boolean" rows become switches, "a · b · c" rows become selects. */
+  /** Switches that are on until the attribute says "off" (the table writes them "on · off"): off writes auto-text="off", on writes nothing. */
+  const KNOB_ON = new Set(['auto-text']);
   /* ------------------------------------------------------------ the options of a component (playground and builder) */
 
   /** Friendlier names than the attribute itself (the attribute stays in the tip and in the code). */
@@ -482,7 +484,7 @@ input.addEventListener('change', () => console.log(input.value));`, 'ts')}
     'no-copy': 'No copy button', 'max-size': 'Largest file', 'first-day': 'First day of the week', 'hour-cycle': 'Clock', 'seen-key': 'Hide once seen (key)', 'search-collapse': 'Search as a button',
     'menu-button': 'Menu button side', 'collapse-button': 'Fold button', 'collapse-label': 'Fold button text', 'expand-label': 'Unfold button text', 'icon-placement': 'Icon position',
     'min-gap': 'Smallest gap', 'copy-label': 'Text before copying', 'success-label': 'Text after copying', 'error-label': 'Text if copying fails', 'password-toggle': 'Show-password button',
-    'auto-text': 'Readable text (black or white)', 'interactive': 'Clickable', 'antarctica': 'Show Antarctica', 'href': 'Link (href)', 'target': 'Open link in', 'alt': 'Picture text (alt)', 'src': 'Picture or file (src)', 'srcset': 'Picture sizes (srcset)',
+    'auto-text': 'Readable text', 'interactive': 'Clickable', 'antarctica': 'Show Antarctica', 'href': 'Link (href)', 'target': 'Open link in', 'alt': 'Picture text (alt)', 'src': 'Picture or file (src)', 'srcset': 'Picture sizes (srcset)',
     'help': 'Help text', 'eyebrow': 'Small text above', 'subtitle': 'Text below', 'separator': 'Separator', 'variant': 'Colour',
   };
   const knobLabel = (n) => KNOB_LABELS[n] || titleCase(n);
@@ -702,6 +704,7 @@ input.addEventListener('change', () => console.log(input.value));`, 'ts')}
       if (!list.length) continue;
       const opts = values.split(' · ').map((v) => v.trim());
       if (values === 'boolean') list.forEach((n) => knobs.push({ name: n, type: 'bool' }));
+      else if (list.every((n) => KNOB_ON.has(n))) list.forEach((n) => knobs.push({ name: n, type: 'bool', on: true }));
       else if (list.length === 1 && list[0] === 'variant') knobs.push({ name: 'variant', type: 'enum', options: ['primary', 'neutral', 'success', 'warning', 'danger', ...(/protected/.test(values) ? ['protected'] : [])] });
       // a list of choices ("start · end"); a trailing "…" means more are allowed, the listed ones become the choices
       else if (/ · /.test(values) && list.length === 1 && opts.filter((o) => o !== '…').every((o) => /^[a-z0-9-]+$/.test(o) && (list[0] === 'type' || !NOT_CHOICES.test(o)))) knobs.push({ name: list[0], type: 'enum', options: opts.filter((o) => o !== '…') });
@@ -845,7 +848,7 @@ input.addEventListener('change', () => console.log(input.value));`, 'ts')}
     const fieldHtml = (k) => {
       const v = playState.attrs[k.name];
       const L = k.label || titleCase(k.name);
-      if (k.type === 'bool') return `<sav-switch size="sm" data-k="${k.name}" ${v ? 'checked' : ''}>${esc(L)}${tip(k.desc)}</sav-switch>`;
+      if (k.type === 'bool') return `<sav-switch size="sm" data-k="${k.name}"${k.on ? ' data-on' : ''} ${(k.on ? v !== 'off' && v !== false : v) ? 'checked' : ''}>${esc(L)}${tip(k.desc)}</sav-switch>`;
       if (k.type === 'enum') return `<sav-select size="sm" data-k="${k.name}" value="${esc(v || '')}" sheet-on-mobile aria-label="${esc(L)}" placeholder="${k.def ? titleCase(k.def) : 'Default'}">${lbl(L, k.desc)}<option value="">${k.def ? titleCase(k.def) : 'Default'}</option>${k.options.filter((o) => o !== k.def).map((o) => `<option value="${o}">${titleCase(o)}</option>`).join('')}</sav-select>`;
       // icons: a search among the whole icon set (drawing, name, words); the chosen icon shows next to the label
       const rich = richField(k, 'data-k', v, lbl(L, k.desc)); if (rich) return rich;
@@ -862,7 +865,7 @@ input.addEventListener('change', () => console.log(input.value));`, 'ts')}
         : `<sav-input size="sm" data-text value="${esc(playState.text || '')}">${lbl('Text', 'What is written inside the component.')}</sav-input>`) : '')
       + knobs.filter((k) => k.type !== 'bool').map(field).join('')
       + `<sav-color-picker size="sm" clearable data-token="--sav-color-primary" value="${esc(playState.tokens['--sav-color-primary'] || '')}" placeholder="Theme colour">${lbl('Custom colour', 'Gives this component its own main colour (the --sav-color-primary token) instead of the theme one. Empty: the theme colour.')}</sav-color-picker>`
-      + ((d.attrs || []).some((r) => r[0] === '--text-color') ? `<sav-color-picker size="sm" clearable data-token="--text-color" value="${esc(playState.tokens['--text-color'] || '')}" placeholder="Fits the background">${lbl('Text colour', 'The colour of the text (the --text-color property), whatever the background. Empty: the colour that fits the background.')}</sav-color-picker>` : '')
+      + ((d.attrs || []).some((r) => r[0] === '--text-color') ? `<sav-color-picker size="sm" clearable data-token="--text-color" value="${esc(playState.tokens['--text-color'] || '')}" placeholder="Fits the background">${lbl('Text colour', 'The colour of the text (the --text-color property). Empty: the colour of the style. With Readable text on, a colour that does not reach 4.5:1 on the background is replaced by black or white.')}</sav-color-picker>` : '')
       + `<div class="play-bools">${knobs.filter((k) => k.type === 'bool').map(field).join('')}</div>`;
     const update = () => {
       applyDeps(document.querySelector('.play'), playState.attrs, d.id);
@@ -884,6 +887,7 @@ input.addEventListener('change', () => console.log(input.value));`, 'ts')}
         if (def && def.text !== undefined && (!playState.text || d.play.tags.some((x) => x.text === playState.text))) { playState.text = def.text; const ti = box.querySelector('[data-text]'); if (ti) ti.value = def.text; }
       } else if (el.dataset.k) {
         let v = el.localName === 'sav-switch' ? el.checked : el.value;
+        if (el.hasAttribute('data-on')) v = el.checked ? '' : 'off'; // on by default: only "off" is written
         // an icon field changes the component only with a real icon name (or when emptied): while typing, the last good icon stays
         if (el.hasAttribute('data-icons') && v) { if (!iconNames?.has(String(v).trim())) return; v = String(v).trim(); }
         // data (JSON) changes the component only once it reads well; until then the field says what is wrong

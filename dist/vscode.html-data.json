@@ -188,8 +188,15 @@
       "attributes": [
         {
           "name": "auto-text",
-          "description": "Every button of the group gets black or white text, whichever is readable on its colour (WCAG AA, at least 4.5:1), also with your own colours.",
-          "valueSet": "v"
+          "description": "The text of every button keeps its colour while it reaches 4.5:1 (WCAG AA) on the button, and turns black or white, whichever is readable, only when it does not: also with your own colours. On unless auto-text=\"off\": on the group, off reaches every button (a button with its own auto-text decides for itself).",
+          "values": [
+            {
+              "name": "on"
+            },
+            {
+              "name": "off"
+            }
+          ]
         },
         {
           "name": "toolbar",
@@ -2267,8 +2274,15 @@
         },
         {
           "name": "auto-text",
-          "description": "The dot of the chosen option is black or white, whichever is readable on the filled circle (WCAG AA, at least 4.5:1), also with your own colours. On the group it reaches every sav-radio.",
-          "valueSet": "v"
+          "description": "The dot of the chosen option keeps its colour while it reaches 4.5:1 (WCAG AA) on the filled circle, and turns black or white, whichever is readable, only when it does not: also with your own colours. On unless auto-text=\"off\", which keeps the colours whatever the contrast: on the group, off reaches every sav-radio.",
+          "values": [
+            {
+              "name": "on"
+            },
+            {
+              "name": "off"
+            }
+          ]
         },
         {
           "name": "mark",
@@ -3382,8 +3396,15 @@
         },
         {
           "name": "auto-text",
-          "description": "Black or white text, whichever is readable on the colour behind it (WCAG AA, at least 4.5:1), also with your own colours. A --text-color you set still wins.",
-          "valueSet": "v"
+          "description": "The text keeps its colour while it reaches 4.5:1 (WCAG AA) on the colour behind it, and turns black or white, whichever is readable, only when it does not: also with your own colours. On unless auto-text=\"off\", which keeps the colours whatever the contrast. A --text-color you set is checked the same way.",
+          "values": [
+            {
+              "name": "on"
+            },
+            {
+              "name": "off"
+            }
+          ]
         },
         {
           "name": "animation"
@@ -4326,8 +4347,15 @@
         },
         {
           "name": "auto-text",
-          "description": "The current item is black or white, whichever is readable on its highlight (WCAG AA, at least 4.5:1), also with your own colours. Set it on the outer sav-menu: it reaches the submenus too.",
-          "valueSet": "v"
+          "description": "The current item keeps its colour while it reaches 4.5:1 (WCAG AA) on its highlight, and turns black or white, whichever is readable, only when it does not: also with your own colours. On unless auto-text=\"off\", which keeps the colours whatever the contrast: on the outer sav-menu, off reaches the submenus too.",
+          "values": [
+            {
+              "name": "on"
+            },
+            {
+              "name": "off"
+            }
+          ]
         },
         {
           "name": "animation"
@@ -5137,8 +5165,15 @@
         },
         {
           "name": "auto-text",
-          "description": "The current page is black or white, whichever is readable on its highlight (WCAG AA, at least 4.5:1), also with your own colours.",
-          "valueSet": "v"
+          "description": "The current page keeps its colour while it reaches 4.5:1 (WCAG AA) on its highlight, and turns black or white, whichever is readable, only when it does not: also with your own colours. On unless auto-text=\"off\", which keeps the colours whatever the contrast.",
+          "values": [
+            {
+              "name": "on"
+            },
+            {
+              "name": "off"
+            }
+          ]
         },
         {
           "name": "animation"
@@ -5503,8 +5538,15 @@
         },
         {
           "name": "auto-text",
-          "description": "The number or tick of the done, current and failed steps is black or white, whichever is readable on its marker (WCAG AA, at least 4.5:1), also with your own colours.",
-          "valueSet": "v"
+          "description": "The number or tick of the done, current and failed steps keeps its colour while it reaches 4.5:1 (WCAG AA) on its marker, and turns black or white, whichever is readable, only when it does not: also with your own colours. On unless auto-text=\"off\", which keeps the colours whatever the contrast.",
+          "values": [
+            {
+              "name": "on"
+            },
+            {
+              "name": "off"
+            }
+          ]
         },
         {
           "name": "animation"
@@ -5880,8 +5922,15 @@
         },
         {
           "name": "auto-text",
-          "description": "The icons in the coloured dots are black or white, whichever is readable on the dot (WCAG AA, at least 4.5:1), also with your own colours.",
-          "valueSet": "v"
+          "description": "The icons in the coloured dots keep their colour while they reach 4.5:1 (WCAG AA) on the dot, and turn black or white, whichever is readable, only when they do not: also with your own colours. On unless auto-text=\"off\", which keeps the colours whatever the contrast.",
+          "values": [
+            {
+              "name": "on"
+            },
+            {
+              "name": "off"
+            }
+          ]
         },
         {
           "name": "animation"
@@ -5956,8 +6005,15 @@
         },
         {
           "name": "auto-text",
-          "description": "The selected item is black or white, whichever is readable on its highlight (WCAG AA, at least 4.5:1), also with your own colours.",
-          "valueSet": "v"
+          "description": "The selected item keeps its colour while it reaches 4.5:1 (WCAG AA) on its highlight, and turns black or white, whichever is readable, only when it does not: also with your own colours. On unless auto-text=\"off\", which keeps the colours whatever the contrast.",
+          "values": [
+            {
+              "name": "on"
+            },
+            {
+              "name": "off"
+            }
+          ]
         },
         {
           "name": "animation"
