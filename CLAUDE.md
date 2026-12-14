@@ -43,6 +43,9 @@
 - `tests/csp.test.js` runs every demo under a strict Content-Security-Policy with Trusted Types: the components write HTML
   only through `setHTML` / `insertHTML` / `htmlFrag` / `setOuter` in `dist/sav.js`, never straight into `innerHTML`.
 - `tests/forced.test.js` checks Windows high contrast (forced colors); `tests/min.test.js` the minified build.
+- `dist/custom-elements.json`, `dist/vscode.html-data.json` and `dist/sav.d.ts` are generated from `dist/sav.js` and
+  `docs/components.js` by `tests/types.test.js`: after changing a component, its docs or `Sav.version`, run
+  `UPDATE_TYPES=1 sh tools/test.sh types` (the test fails while they are out of date). Never edit them by hand.
 - `tests/axe.test.js` runs axe-core on every demo of `docs/components.js`: a new demo must pass it (labels, names, contrast).
 - `tests/visual.test.js` draws every demo with the newest released `v/<version>/` and with `dist/` and compares them:
   when a component is meant to look different in the new version, add its id under that version in

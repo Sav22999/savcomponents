@@ -1,0 +1,6273 @@
+{
+  "version": 1.1,
+  "tags": [
+    {
+      "name": "sav-icon",
+      "description": {
+        "kind": "markdown",
+        "value": "More than 2,000 stroked icons that follow the colour and size of the text. About a hundred are built into the library; the others load by themselves the first time they are used. Search them below and click one to copy it. Most icons come from Lucide (ISC licence)."
+      },
+      "attributes": [
+        {
+          "name": "name",
+          "description": "Any name of the list below."
+        },
+        {
+          "name": "label",
+          "description": "Accessible name; without it the icon is decorative."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#icon"
+        }
+      ]
+    },
+    {
+      "name": "sav-button",
+      "description": {
+        "kind": "markdown",
+        "value": "Buttons start an action or navigate. Five semantic colours, five appearances, three sizes; a button with href renders a link.\n\nSlots: (default), prefix, suffix."
+      },
+      "attributes": [
+        {
+          "name": "icon",
+          "description": "An icon before or after the text. Without text the button becomes a square icon button."
+        },
+        {
+          "name": "icon-end",
+          "description": "An icon before or after the text. Without text the button becomes a square icon button."
+        },
+        {
+          "name": "variant",
+          "description": "Colour of the button.",
+          "values": [
+            {
+              "name": "primary"
+            },
+            {
+              "name": "neutral"
+            },
+            {
+              "name": "success"
+            },
+            {
+              "name": "warning"
+            },
+            {
+              "name": "danger"
+            }
+          ]
+        },
+        {
+          "name": "appearance",
+          "description": "Visual weight. Default solid.",
+          "values": [
+            {
+              "name": "solid"
+            },
+            {
+              "name": "soft"
+            },
+            {
+              "name": "outline"
+            },
+            {
+              "name": "ghost"
+            },
+            {
+              "name": "link"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "description": "Height and font size.",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
+        },
+        {
+          "name": "pill",
+          "description": "Rounded ends, icon-only square/circle, full width.",
+          "valueSet": "v"
+        },
+        {
+          "name": "square",
+          "description": "Rounded ends, icon-only square/circle, full width.",
+          "valueSet": "v"
+        },
+        {
+          "name": "circle",
+          "description": "Rounded ends, icon-only square/circle, full width.",
+          "valueSet": "v"
+        },
+        {
+          "name": "block",
+          "description": "Rounded ends, icon-only square/circle, full width.",
+          "valueSet": "v"
+        },
+        {
+          "name": "caret",
+          "description": "Shows a down chevron (for menus).",
+          "valueSet": "v"
+        },
+        {
+          "name": "disabled",
+          "description": "Spinner state and disabled state.",
+          "valueSet": "v"
+        },
+        {
+          "name": "loading",
+          "description": "Spinner state and disabled state.",
+          "valueSet": "v"
+        },
+        {
+          "name": "href",
+          "description": "Renders a link instead of a button."
+        },
+        {
+          "name": "target",
+          "description": "Renders a link instead of a button."
+        },
+        {
+          "name": "download",
+          "description": "Renders a link instead of a button."
+        },
+        {
+          "name": "type",
+          "description": "Behaviour inside a form."
+        },
+        {
+          "name": "name",
+          "description": "Behaviour inside a form."
+        },
+        {
+          "name": "value",
+          "description": "Behaviour inside a form."
+        },
+        {
+          "name": "label",
+          "description": "Accessible name, required for icon-only buttons."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#button"
+        }
+      ]
+    },
+    {
+      "name": "sav-button-group",
+      "description": {
+        "kind": "markdown",
+        "value": "Joins buttons together. Works with any appearance and with dropdowns."
+      },
+      "attributes": [
+        {
+          "name": "auto-text",
+          "description": "Every button of the group gets black or white text, whichever is readable on its colour (WCAG AA, at least 4.5:1), also with your own colours.",
+          "valueSet": "v"
+        },
+        {
+          "name": "toolbar",
+          "description": "A toolbar (WAI-ARIA): the whole group is one Tab stop, ← → (mirrored right to left), Home and End move between the buttons and skip disabled ones.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#button-group"
+        }
+      ]
+    },
+    {
+      "name": "sav-badge",
+      "description": {
+        "kind": "markdown",
+        "value": "Small labels for counts and statuses."
+      },
+      "attributes": [
+        {
+          "name": "variant",
+          "values": [
+            {
+              "name": "primary"
+            },
+            {
+              "name": "neutral"
+            },
+            {
+              "name": "success"
+            },
+            {
+              "name": "warning"
+            },
+            {
+              "name": "danger"
+            }
+          ]
+        },
+        {
+          "name": "appearance",
+          "values": [
+            {
+              "name": "solid"
+            },
+            {
+              "name": "soft"
+            },
+            {
+              "name": "outline"
+            }
+          ]
+        },
+        {
+          "name": "pill",
+          "description": "Shape and attention effect.",
+          "valueSet": "v"
+        },
+        {
+          "name": "pulse",
+          "description": "Shape and attention effect.",
+          "valueSet": "v"
+        },
+        {
+          "name": "dot",
+          "description": "Shape and attention effect.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#badge"
+        }
+      ]
+    },
+    {
+      "name": "sav-new-label",
+      "description": {
+        "kind": "markdown",
+        "value": "Marks something as new: a badge (with sparkles and a passing shine if you like), a diagonal ribbon or a tab in the corner of a card, a pulsing dot, or just the coloured word. It can take care of itself: until hides it after a date, seen-key hides it for good once the person has clicked what it marks.\n\nEvents: sav-seen."
+      },
+      "attributes": [
+        {
+          "name": "until",
+          "description": "Hidden after this day (2026-12-31) or moment."
+        },
+        {
+          "name": "seen-key",
+          "description": "Hidden for good after the first click on its parent; remembered in the browser under this name. reset() shows it again."
+        },
+        {
+          "name": "variant",
+          "values": [
+            {
+              "name": "primary"
+            },
+            {
+              "name": "neutral"
+            },
+            {
+              "name": "success"
+            },
+            {
+              "name": "warning"
+            },
+            {
+              "name": "danger"
+            },
+            {
+              "name": "protected"
+            }
+          ]
+        },
+        {
+          "name": "appearance",
+          "description": "ribbon and corner sit in the top corner of the parent (give it position: relative).",
+          "values": [
+            {
+              "name": "badge"
+            },
+            {
+              "name": "soft"
+            },
+            {
+              "name": "ribbon"
+            },
+            {
+              "name": "corner"
+            },
+            {
+              "name": "dot"
+            },
+            {
+              "name": "text"
+            }
+          ]
+        },
+        {
+          "name": "placement",
+          "description": "Which top corner, for ribbon and corner.",
+          "values": [
+            {
+              "name": "end"
+            },
+            {
+              "name": "start"
+            }
+          ]
+        },
+        {
+          "name": "sparkle",
+          "description": "A sparkles icon before the word.",
+          "valueSet": "v"
+        },
+        {
+          "name": "shine",
+          "description": "A gloss crosses it now and then (off with reduced motion).",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#new-label"
+        }
+      ]
+    },
+    {
+      "name": "sav-tag",
+      "description": {
+        "kind": "markdown",
+        "value": "Keywords, filters and choices; removable tags fire an event and remove themselves.\n\nEvents: sav-remove."
+      },
+      "attributes": [
+        {
+          "name": "variant",
+          "description": "Default neutral.",
+          "values": [
+            {
+              "name": "neutral"
+            },
+            {
+              "name": "primary"
+            },
+            {
+              "name": "success"
+            },
+            {
+              "name": "warning"
+            },
+            {
+              "name": "danger"
+            }
+          ]
+        },
+        {
+          "name": "appearance",
+          "values": [
+            {
+              "name": "soft"
+            },
+            {
+              "name": "solid"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
+        },
+        {
+          "name": "pill",
+          "valueSet": "v"
+        },
+        {
+          "name": "removable",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#tag"
+        }
+      ]
+    },
+    {
+      "name": "sav-alert",
+      "description": {
+        "kind": "markdown",
+        "value": "Shows an important message inline. The icon follows the variant.\n\nSlots: (default), heading, icon, actions.\n\nEvents: sav-close."
+      },
+      "attributes": [
+        {
+          "name": "variant",
+          "description": "Colour and icon; protected shows a shield.",
+          "values": [
+            {
+              "name": "primary"
+            },
+            {
+              "name": "neutral"
+            },
+            {
+              "name": "success"
+            },
+            {
+              "name": "warning"
+            },
+            {
+              "name": "danger"
+            },
+            {
+              "name": "protected"
+            }
+          ]
+        },
+        {
+          "name": "appearance",
+          "description": "Default soft.",
+          "values": [
+            {
+              "name": "soft"
+            },
+            {
+              "name": "accent"
+            },
+            {
+              "name": "outline"
+            },
+            {
+              "name": "solid"
+            }
+          ]
+        },
+        {
+          "name": "heading",
+          "description": "Bold first line."
+        },
+        {
+          "name": "closable",
+          "description": "Shows a close button.",
+          "valueSet": "v"
+        },
+        {
+          "name": "noicon",
+          "description": "Hides the icon.",
+          "valueSet": "v"
+        },
+        {
+          "name": "duration",
+          "description": "Closes itself after this time."
+        },
+        {
+          "name": "actions-placement",
+          "description": "Where the buttons of the actions slot go: under the message (default) or beside it, going under it when there is no room.",
+          "values": [
+            {
+              "name": "bottom"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#alert"
+        }
+      ]
+    },
+    {
+      "name": "sav-toast-stack",
+      "description": {
+        "kind": "markdown",
+        "value": ""
+      },
+      "attributes": [
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ]
+    },
+    {
+      "name": "sav-card",
+      "description": {
+        "kind": "markdown",
+        "value": "A surface for grouped content, with optional media, header and footer.\n\nSlots: media, header, (default), footer."
+      },
+      "attributes": [
+        {
+          "name": "appearance",
+          "description": "Default outlined.",
+          "values": [
+            {
+              "name": "outlined"
+            },
+            {
+              "name": "elevated"
+            },
+            {
+              "name": "flat"
+            }
+          ]
+        },
+        {
+          "name": "interactive",
+          "description": "Hover effect and pointer.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#card"
+        }
+      ]
+    },
+    {
+      "name": "sav-avatar",
+      "description": {
+        "kind": "markdown",
+        "value": "A picture, initials or an icon for a person."
+      },
+      "attributes": [
+        {
+          "name": "image",
+          "description": "Falls back to initials if it fails."
+        },
+        {
+          "name": "label",
+          "description": "Name: gives the initials and the accessible name."
+        },
+        {
+          "name": "initials",
+          "description": "Overrides the computed initials."
+        },
+        {
+          "name": "shape",
+          "description": "Tilt is a square leaning 10°, like the logo.",
+          "values": [
+            {
+              "name": "circle"
+            },
+            {
+              "name": "rounded"
+            },
+            {
+              "name": "square"
+            },
+            {
+              "name": "tilt"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "description": "Or --size.",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "variant",
+          "values": [
+            {
+              "name": "neutral"
+            },
+            {
+              "name": "primary"
+            }
+          ]
+        },
+        {
+          "name": "href",
+          "description": "The avatar is a link (for example to the profile). Hover draws a ring on its own shape, the keyboard the focus ring: no box around it."
+        },
+        {
+          "name": "target",
+          "description": "The avatar is a link (for example to the profile). Hover draws a ring on its own shape, the keyboard the focus ring: no box around it."
+        },
+        {
+          "name": "button",
+          "description": "The avatar is a button (for example to open a menu): listen to click.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#avatar"
+        }
+      ]
+    },
+    {
+      "name": "sav-spinner",
+      "description": {
+        "kind": "markdown",
+        "value": "An indeterminate loading indicator. It takes the font size of its parent. Its look follows the style: a ring (square in Sharp, rounded square in Brutal) or, in Tilt, the four leaning tiles of the logo lighting up in turn."
+      },
+      "attributes": [
+        {
+          "name": "variant",
+          "description": "current takes the colour of the text around it (the loading button uses it).",
+          "values": [
+            {
+              "name": "primary"
+            },
+            {
+              "name": "neutral"
+            },
+            {
+              "name": "success"
+            },
+            {
+              "name": "warning"
+            },
+            {
+              "name": "danger"
+            },
+            {
+              "name": "current"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#spinner"
+        }
+      ]
+    },
+    {
+      "name": "sav-progress-bar",
+      "description": {
+        "kind": "markdown",
+        "value": "Show how far a task has gone."
+      },
+      "attributes": [
+        {
+          "name": "value",
+          "description": "0–100 (or 0–max)."
+        },
+        {
+          "name": "max",
+          "description": "Bar only, default 100."
+        },
+        {
+          "name": "indeterminate",
+          "description": "Bar only.",
+          "valueSet": "v"
+        },
+        {
+          "name": "striped",
+          "description": "Bar only.",
+          "valueSet": "v"
+        },
+        {
+          "name": "show-value",
+          "description": "Bar only.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "variant",
+          "description": "primary · …"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#progress"
+        }
+      ]
+    },
+    {
+      "name": "sav-progress-ring",
+      "description": {
+        "kind": "markdown",
+        "value": "Used with sav-progress-bar: Progress."
+      },
+      "attributes": [
+        {
+          "name": "value",
+          "description": "0–100 (or 0–max)."
+        },
+        {
+          "name": "variant",
+          "description": "primary · …"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#progress"
+        }
+      ]
+    },
+    {
+      "name": "sav-divider",
+      "description": {
+        "kind": "markdown",
+        "value": "Separates content, horizontally or vertically, with an optional label."
+      },
+      "attributes": [
+        {
+          "name": "vertical",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#divider"
+        }
+      ]
+    },
+    {
+      "name": "sav-skeleton",
+      "description": {
+        "kind": "markdown",
+        "value": "Placeholders that hold the layout while content loads."
+      },
+      "attributes": [
+        {
+          "name": "shape",
+          "values": [
+            {
+              "name": "text"
+            },
+            {
+              "name": "rect"
+            },
+            {
+              "name": "circle"
+            }
+          ]
+        },
+        {
+          "name": "effect",
+          "description": "Default sheen.",
+          "values": [
+            {
+              "name": "sheen"
+            },
+            {
+              "name": "pulse"
+            },
+            {
+              "name": "none"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#skeleton"
+        }
+      ]
+    },
+    {
+      "name": "sav-input",
+      "description": {
+        "kind": "markdown",
+        "value": "A text field with label, help text, icons, clear button and password toggle. It takes part in native forms and validation.\n\nSlots: label, prefix · suffix, help.\n\nEvents: input · change, sav-clear."
+      },
+      "attributes": [
+        {
+          "name": "name",
+          "description": "Form behaviour."
+        },
+        {
+          "name": "disabled",
+          "description": "Form behaviour.",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "Form behaviour.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "help"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "type",
+          "description": "text · email · password · number · search · tel · url · date · …"
+        },
+        {
+          "name": "clearable",
+          "valueSet": "v"
+        },
+        {
+          "name": "password-toggle",
+          "valueSet": "v"
+        },
+        {
+          "name": "placeholder"
+        },
+        {
+          "name": "minlength",
+          "description": "Passed to the native input."
+        },
+        {
+          "name": "maxlength",
+          "description": "Passed to the native input."
+        },
+        {
+          "name": "min",
+          "description": "Passed to the native input."
+        },
+        {
+          "name": "max",
+          "description": "Passed to the native input."
+        },
+        {
+          "name": "step",
+          "description": "Passed to the native input."
+        },
+        {
+          "name": "pattern",
+          "description": "Passed to the native input."
+        },
+        {
+          "name": "autocomplete",
+          "description": "Passed to the native input."
+        },
+        {
+          "name": "inputmode",
+          "description": "Passed to the native input."
+        },
+        {
+          "name": "readonly",
+          "description": "Form behaviour.",
+          "valueSet": "v"
+        },
+        {
+          "name": "autofocus",
+          "description": "Takes the focus when the page opens.",
+          "valueSet": "v"
+        },
+        {
+          "name": "spellcheck",
+          "description": "Whether the browser checks the spelling.",
+          "values": [
+            {
+              "name": "true"
+            },
+            {
+              "name": "false"
+            }
+          ]
+        },
+        {
+          "name": "enterkeyhint",
+          "description": "The label of the Enter key on phones.",
+          "values": [
+            {
+              "name": "enter"
+            },
+            {
+              "name": "done"
+            },
+            {
+              "name": "go"
+            },
+            {
+              "name": "next"
+            },
+            {
+              "name": "previous"
+            },
+            {
+              "name": "search"
+            },
+            {
+              "name": "send"
+            }
+          ]
+        },
+        {
+          "name": "list",
+          "description": "The id of a with suggestions."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#input"
+        }
+      ]
+    },
+    {
+      "name": "sav-number-input",
+      "description": {
+        "kind": "markdown",
+        "value": "A number field with a − button on the left and a + on the right. The buttons switch off at the minimum and maximum; hold one to keep counting. After a wrong entry it says why (too small, too large, which steps fit); with limits=\"always\" it also shows the allowed range beforehand. It takes part in native forms and validation.\n\nSlots: label, prefix · suffix, help.\n\nEvents: input, change."
+      },
+      "attributes": [
+        {
+          "name": "name",
+          "description": "Form field name."
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "valueSet": "v"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "help"
+        },
+        {
+          "name": "value",
+          "description": "Arrows step by step, PageUp and PageDown by ten steps."
+        },
+        {
+          "name": "unit",
+          "description": "Text after the number, inside the field (kg, %, EUR…)."
+        },
+        {
+          "name": "buttons",
+          "description": "Where the − and + buttons go. Default sides.",
+          "values": [
+            {
+              "name": "sides"
+            },
+            {
+              "name": "end"
+            },
+            {
+              "name": "none"
+            }
+          ]
+        },
+        {
+          "name": "decrease-label",
+          "description": "Names of the buttons for screen readers. Default \"Decrease\" and \"Increase\"."
+        },
+        {
+          "name": "increase-label",
+          "description": "Names of the buttons for screen readers. Default \"Decrease\" and \"Increase\"."
+        },
+        {
+          "name": "limits",
+          "description": "When the allowed range is written under the field: auto (default) only after a wrong entry, with the reason; always also before (\"From 1 to 12\"); never not at all (only the red border).",
+          "values": [
+            {
+              "name": "auto"
+            },
+            {
+              "name": "always"
+            },
+            {
+              "name": "never"
+            }
+          ]
+        },
+        {
+          "name": "button-step",
+          "description": "How far the buttons and the arrow keys move, when it differs from step (e.g. step 1 and button-step 1024)."
+        },
+        {
+          "name": "placeholder"
+        },
+        {
+          "name": "min",
+          "description": "Arrows step by step, PageUp and PageDown by ten steps."
+        },
+        {
+          "name": "max",
+          "description": "Arrows step by step, PageUp and PageDown by ten steps."
+        },
+        {
+          "name": "step",
+          "description": "Arrows step by step, PageUp and PageDown by ten steps."
+        },
+        {
+          "name": "readonly",
+          "valueSet": "v"
+        },
+        {
+          "name": "autofocus",
+          "description": "Takes the focus when the page opens.",
+          "valueSet": "v"
+        },
+        {
+          "name": "autocomplete",
+          "description": "What the browser may fill in."
+        },
+        {
+          "name": "inputmode",
+          "description": "The keyboard phones show (numeric by default for whole steps).",
+          "values": [
+            {
+              "name": "numeric"
+            },
+            {
+              "name": "decimal"
+            }
+          ]
+        },
+        {
+          "name": "variant",
+          "description": "Colour of the buttons."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#number-input"
+        }
+      ]
+    },
+    {
+      "name": "sav-color-picker",
+      "description": {
+        "kind": "markdown",
+        "value": "A colour field: a swatch, the hex code you can type, and suggested colours. The swatch opens the library’s own colour panel, in the style and theme of the page (saturation and brightness, hue, opacity with alpha, the code, an eyedropper); where the browser cannot offer all of it (Safari, Firefox) the system colour picker opens instead; picker=\"custom\" always uses the panel, picker=\"native\" always the system picker. The value is \"#rrggbb\" (\"#rrggbbaa\" with alpha); with clearable it can be empty. compact keeps only the swatch.\n\nEvents: input, change, sav-show · sav-hide."
+      },
+      "attributes": [
+        {
+          "name": "name",
+          "description": "Like any form field."
+        },
+        {
+          "name": "disabled",
+          "description": "Like any form field.",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "Like any form field.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "help"
+        },
+        {
+          "name": "value",
+          "description": "A colour in hex: #rrggbb or #rgb (with alpha also #rrggbbaa or #rgba)."
+        },
+        {
+          "name": "placeholder"
+        },
+        {
+          "name": "swatches",
+          "description": "Suggested colours, separated by commas: #ef4444,#22c55e…"
+        },
+        {
+          "name": "clearable",
+          "description": "A button to leave it empty (no colour).",
+          "valueSet": "v"
+        },
+        {
+          "name": "compact",
+          "description": "Only the swatch: a small square that opens the picker.",
+          "valueSet": "v"
+        },
+        {
+          "name": "readonly",
+          "description": "Like any form field.",
+          "valueSet": "v"
+        },
+        {
+          "name": "picker",
+          "description": "auto: the library’s colour panel where the browser offers all of it, eyedropper included (Chrome, Edge), the system picker elsewhere (Safari, Firefox) — the default; custom: always the panel, in the style of the page; native: always the system colour picker of the browser or the operating system.",
+          "values": [
+            {
+              "name": "auto"
+            },
+            {
+              "name": "custom"
+            },
+            {
+              "name": "native"
+            }
+          ]
+        },
+        {
+          "name": "alpha",
+          "description": "An opacity slider in the panel; the value then ends with two more digits when the colour is see-through (#3b82f680).",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#color-picker"
+        }
+      ]
+    },
+    {
+      "name": "sav-textarea",
+      "description": {
+        "kind": "markdown",
+        "value": "Multi-line text, with an optional counter and automatic height.\n\nEvents: input, change."
+      },
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "valueSet": "v"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "help"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "counter",
+          "description": "Shows the character count.",
+          "valueSet": "v"
+        },
+        {
+          "name": "placeholder"
+        },
+        {
+          "name": "minlength"
+        },
+        {
+          "name": "maxlength"
+        },
+        {
+          "name": "rows",
+          "description": "Default 4."
+        },
+        {
+          "name": "readonly",
+          "valueSet": "v"
+        },
+        {
+          "name": "autofocus",
+          "description": "Takes the focus when the page opens.",
+          "valueSet": "v"
+        },
+        {
+          "name": "spellcheck",
+          "description": "Whether the browser checks the spelling.",
+          "values": [
+            {
+              "name": "true"
+            },
+            {
+              "name": "false"
+            }
+          ]
+        },
+        {
+          "name": "autocomplete",
+          "description": "What the browser may fill in."
+        },
+        {
+          "name": "wrap",
+          "description": "How the text is sent: soft keeps the lines as typed, hard adds the breaks shown.",
+          "values": [
+            {
+              "name": "soft"
+            },
+            {
+              "name": "hard"
+            },
+            {
+              "name": "off"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#textarea"
+        }
+      ]
+    },
+    {
+      "name": "sav-select",
+      "description": {
+        "kind": "markdown",
+        "value": "A select with its own list: search, multiple choice, groups and descriptions. Put normal <option> and <optgroup> elements inside. On phones it can open as a sheet from the bottom, or use the phone’s own picker.\n\nEvents: input · change, sav-show · sav-hide."
+      },
+      "attributes": [
+        {
+          "name": "name",
+          "description": "Form behaviour."
+        },
+        {
+          "name": "disabled",
+          "description": "Form behaviour.",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "Form behaviour.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "With multiple, value is a comma-separated list."
+        },
+        {
+          "name": "help",
+          "description": "With multiple, value is a comma-separated list."
+        },
+        {
+          "name": "value",
+          "description": "With multiple, value is a comma-separated list."
+        },
+        {
+          "name": "placeholder",
+          "description": "With multiple, value is a comma-separated list."
+        },
+        {
+          "name": "readonly",
+          "description": "Form behaviour.",
+          "valueSet": "v"
+        },
+        {
+          "name": "clearable",
+          "description": "A button that empties the field.",
+          "valueSet": "v"
+        },
+        {
+          "name": "min"
+        },
+        {
+          "name": "max"
+        },
+        {
+          "name": "locale"
+        },
+        {
+          "name": "placement",
+          "description": "Where the list opens, when there is room (default bottom-start).",
+          "values": [
+            {
+              "name": "bottom-start"
+            },
+            {
+              "name": "bottom-end"
+            },
+            {
+              "name": "top-start"
+            },
+            {
+              "name": "top-end"
+            }
+          ]
+        },
+        {
+          "name": "multiple",
+          "description": "Choose more than one: the choices show as chips.",
+          "valueSet": "v"
+        },
+        {
+          "name": "searchable",
+          "description": "A search field at the top of the list.",
+          "valueSet": "v"
+        },
+        {
+          "name": "max-chips",
+          "description": "Chips shown before “+N”, default 3."
+        },
+        {
+          "name": "select-all",
+          "description": "With multiple: a row on top of the list picks every option, or clears them all (also Ctrl/⌘ + A in the list). select-all-label and clear-all-label name it.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#select"
+        }
+      ]
+    },
+    {
+      "name": "sav-flag",
+      "description": {
+        "kind": "markdown",
+        "value": "The flag of a country (ISO alpha-2) or of a region (gb-sct, es-ct…), from a set of 270 SVG flags that is versioned on its own like the icons. Decorative unless it has a label."
+      },
+      "attributes": [
+        {
+          "name": "code",
+          "description": "ISO 3166 alpha-2 (it) or a region (gb-wls, es-pv…), lower or upper case."
+        },
+        {
+          "name": "label",
+          "description": "What it represents, when the flag alone carries a meaning."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#flag"
+        }
+      ]
+    },
+    {
+      "name": "sav-language-choice",
+      "description": {
+        "kind": "markdown",
+        "value": "Choose a language from a complete list (about 140, already there): flag on the left, ISO 639-3 code on the right, search, one or many. Variants have their own flag (British and American English); several languages can share one (India, Spain, Switzerland). Names are in the page language, or in each language itself.\n\nEvents: change · input, sav-show · sav-hide."
+      },
+      "attributes": [
+        {
+          "name": "name",
+          "description": "Like the select."
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "Like the select.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "Like the select."
+        },
+        {
+          "name": "help",
+          "description": "A line of help under it."
+        },
+        {
+          "name": "value",
+          "description": "BCP 47 tags (it-IT, en-GB…); a comma-separated list with multiple.",
+          "values": [
+            {
+              "name": "tag"
+            },
+            {
+              "name": "list"
+            }
+          ]
+        },
+        {
+          "name": "placeholder",
+          "description": "Like the select."
+        },
+        {
+          "name": "readonly",
+          "valueSet": "v"
+        },
+        {
+          "name": "clearable",
+          "description": "A × to empty it; a search in the list: by itself when the list is longer than 8, always with searchable, never with no-search.",
+          "valueSet": "v"
+        },
+        {
+          "name": "min"
+        },
+        {
+          "name": "max"
+        },
+        {
+          "name": "locale",
+          "description": "Language of the names (default: the page)."
+        },
+        {
+          "name": "placement",
+          "description": "Where the list opens.",
+          "values": [
+            {
+              "name": "bottom-start"
+            },
+            {
+              "name": "bottom-end"
+            },
+            {
+              "name": "top-start"
+            },
+            {
+              "name": "top-end"
+            }
+          ]
+        },
+        {
+          "name": "multiple",
+          "valueSet": "v"
+        },
+        {
+          "name": "searchable",
+          "description": "A × to empty it; a search in the list: by itself when the list is longer than 8, always with searchable, never with no-search.",
+          "valueSet": "v"
+        },
+        {
+          "name": "max-chips",
+          "description": "With multiple: chips shown before +N; a row that picks every language."
+        },
+        {
+          "name": "select-all",
+          "description": "With multiple: chips shown before +N; a row that picks every language."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        },
+        {
+          "name": "include",
+          "description": "Only these tags, or all but these."
+        },
+        {
+          "name": "exclude",
+          "description": "Only these tags, or all but these."
+        },
+        {
+          "name": "native-names",
+          "description": "Each language in itself, with a capital (Italiano, Deutsch…). A language alone in the list is named without its region (English, not British English); two of the same keep it.",
+          "valueSet": "v"
+        },
+        {
+          "name": "code",
+          "description": "What the code on the right shows (default ISO 639-3).",
+          "values": [
+            {
+              "name": "iso3"
+            },
+            {
+              "name": "tag"
+            }
+          ]
+        },
+        {
+          "name": "no-flag",
+          "description": "Hide the flag or the code.",
+          "valueSet": "v"
+        },
+        {
+          "name": "no-code",
+          "description": "Hide the flag or the code.",
+          "valueSet": "v"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#language-choice"
+        }
+      ]
+    },
+    {
+      "name": "sav-country-choice",
+      "description": {
+        "kind": "markdown",
+        "value": "Choose a country from the complete ISO list (249, already there): flag on the left, ISO 3166 code on the right (alpha-3 by default), search by name or code, one or many. Names follow the page language.\n\nEvents: change · input, sav-show · sav-hide."
+      },
+      "attributes": [
+        {
+          "name": "name",
+          "description": "Like the select."
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "Like the select.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "Like the select."
+        },
+        {
+          "name": "help",
+          "description": "A line of help under it."
+        },
+        {
+          "name": "value",
+          "description": "IT, FR…; a comma-separated list with multiple.",
+          "values": [
+            {
+              "name": "alpha-2"
+            },
+            {
+              "name": "list"
+            }
+          ]
+        },
+        {
+          "name": "placeholder",
+          "description": "Like the select."
+        },
+        {
+          "name": "readonly",
+          "valueSet": "v"
+        },
+        {
+          "name": "clearable",
+          "description": "A × to empty it; a search in the list: by itself when the list is longer than 8, always with searchable, never with no-search.",
+          "valueSet": "v"
+        },
+        {
+          "name": "min"
+        },
+        {
+          "name": "max"
+        },
+        {
+          "name": "locale",
+          "description": "Language of the names."
+        },
+        {
+          "name": "placement",
+          "description": "Where the list opens.",
+          "values": [
+            {
+              "name": "bottom-start"
+            },
+            {
+              "name": "bottom-end"
+            },
+            {
+              "name": "top-start"
+            },
+            {
+              "name": "top-end"
+            }
+          ]
+        },
+        {
+          "name": "multiple",
+          "valueSet": "v"
+        },
+        {
+          "name": "searchable",
+          "description": "A × to empty it; a search in the list: by itself when the list is longer than 8, always with searchable, never with no-search.",
+          "valueSet": "v"
+        },
+        {
+          "name": "max-chips",
+          "description": "With multiple: chips shown before +N; a row that picks every country."
+        },
+        {
+          "name": "select-all",
+          "description": "With multiple: chips shown before +N; a row that picks every country."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        },
+        {
+          "name": "include",
+          "description": "Only these countries (alpha-2), or all but these."
+        },
+        {
+          "name": "exclude",
+          "description": "Only these countries (alpha-2), or all but these."
+        },
+        {
+          "name": "native-names",
+          "description": "Each country in its own language.",
+          "valueSet": "v"
+        },
+        {
+          "name": "code",
+          "description": "Code on the right (default alpha-3).",
+          "values": [
+            {
+              "name": "alpha3"
+            },
+            {
+              "name": "alpha2"
+            },
+            {
+              "name": "numeric"
+            }
+          ]
+        },
+        {
+          "name": "no-flag",
+          "valueSet": "v"
+        },
+        {
+          "name": "no-code",
+          "valueSet": "v"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#country-choice"
+        }
+      ]
+    },
+    {
+      "name": "sav-date-picker",
+      "description": {
+        "kind": "markdown",
+        "value": "Picks a day, a month or a year from a calendar in the language of the page. The value is always ISO (2026-11-16), whatever is shown. Keyboard: arrows, Page Up / Down, Enter.\n\nEvents: input · change, sav-show · sav-hide."
+      },
+      "attributes": [
+        {
+          "name": "name",
+          "description": "Form behaviour."
+        },
+        {
+          "name": "disabled",
+          "description": "Form behaviour.",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "Form behaviour.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "help"
+        },
+        {
+          "name": "value",
+          "description": "Same format as the mode (min and max of a datetime limit the days)."
+        },
+        {
+          "name": "placeholder"
+        },
+        {
+          "name": "readonly",
+          "description": "Form behaviour.",
+          "valueSet": "v"
+        },
+        {
+          "name": "clearable",
+          "valueSet": "v"
+        },
+        {
+          "name": "min",
+          "description": "Same format as the mode (min and max of a datetime limit the days)."
+        },
+        {
+          "name": "max",
+          "description": "Same format as the mode (min and max of a datetime limit the days)."
+        },
+        {
+          "name": "locale",
+          "description": "Language of names and the first day of the week; default the page language."
+        },
+        {
+          "name": "placement",
+          "description": "Where the calendar opens, when there is room.",
+          "values": [
+            {
+              "name": "bottom-start"
+            },
+            {
+              "name": "bottom-end"
+            },
+            {
+              "name": "top-start"
+            },
+            {
+              "name": "top-end"
+            }
+          ]
+        },
+        {
+          "name": "mode",
+          "description": "What to pick. Values: 2026-11-16, 2026-11, 2026, 2026-11-16T10:30. datetime shows the time (hours and minutes) under the calendar: a day keeps the panel open, Done closes it, Now picks this moment.",
+          "values": [
+            {
+              "name": "date"
+            },
+            {
+              "name": "month"
+            },
+            {
+              "name": "year"
+            },
+            {
+              "name": "datetime"
+            }
+          ]
+        },
+        {
+          "name": "first-day",
+          "description": "0 = Sunday, 1 = Monday…"
+        },
+        {
+          "name": "time-zone",
+          "description": "mode=\"datetime\": the zone of the time, shown after it; el.timeZone."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#date-picker"
+        }
+      ]
+    },
+    {
+      "name": "sav-time-picker",
+      "description": {
+        "kind": "markdown",
+        "value": "Picks a time from hour and minute columns, in 24 or 12 hours following the language. The value is always 24-hour (18:30).\n\nEvents: input, change, sav-show · sav-hide."
+      },
+      "attributes": [
+        {
+          "name": "name",
+          "description": "Form behaviour."
+        },
+        {
+          "name": "disabled",
+          "description": "Form behaviour.",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "Form behaviour.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "help"
+        },
+        {
+          "name": "value",
+          "description": "24-hour time."
+        },
+        {
+          "name": "placeholder"
+        },
+        {
+          "name": "readonly",
+          "description": "Form behaviour.",
+          "valueSet": "v"
+        },
+        {
+          "name": "clearable",
+          "valueSet": "v"
+        },
+        {
+          "name": "min",
+          "description": "24-hour time."
+        },
+        {
+          "name": "max",
+          "description": "24-hour time."
+        },
+        {
+          "name": "locale"
+        },
+        {
+          "name": "placement",
+          "description": "Where the list opens, when there is room.",
+          "values": [
+            {
+              "name": "bottom-start"
+            },
+            {
+              "name": "bottom-end"
+            },
+            {
+              "name": "top-start"
+            },
+            {
+              "name": "top-end"
+            }
+          ]
+        },
+        {
+          "name": "step",
+          "description": "Minutes between choices, default 5."
+        },
+        {
+          "name": "hour-cycle",
+          "description": "Default from the language.",
+          "values": [
+            {
+              "name": "12"
+            },
+            {
+              "name": "24"
+            }
+          ]
+        },
+        {
+          "name": "time-zone",
+          "description": "The zone of the time, shown after it; default the zone of the device. Read and set with el.timeZone."
+        },
+        {
+          "name": "time-zone-select",
+          "description": "A list of every zone under the columns, to choose it.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#time-picker"
+        }
+      ]
+    },
+    {
+      "name": "sav-checkbox",
+      "description": {
+        "kind": "markdown",
+        "value": "On/off choices. Checkboxes also support the indeterminate state.\n\nEvents: change."
+      },
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "valueSet": "v"
+        },
+        {
+          "name": "checked",
+          "valueSet": "v"
+        },
+        {
+          "name": "indeterminate",
+          "valueSet": "v"
+        },
+        {
+          "name": "value",
+          "description": "Sent with the form, default \"on\"."
+        },
+        {
+          "name": "help"
+        },
+        {
+          "name": "variant",
+          "description": "primary · …"
+        },
+        {
+          "name": "size",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#checkbox"
+        }
+      ]
+    },
+    {
+      "name": "sav-switch",
+      "description": {
+        "kind": "markdown",
+        "value": "Used with sav-checkbox: Checkbox & Switch."
+      },
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "valueSet": "v"
+        },
+        {
+          "name": "checked",
+          "valueSet": "v"
+        },
+        {
+          "name": "indeterminate",
+          "valueSet": "v"
+        },
+        {
+          "name": "value",
+          "description": "Sent with the form, default \"on\"."
+        },
+        {
+          "name": "help"
+        },
+        {
+          "name": "variant",
+          "description": "primary · …"
+        },
+        {
+          "name": "size",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#checkbox"
+        }
+      ]
+    },
+    {
+      "name": "sav-radio",
+      "description": {
+        "kind": "markdown",
+        "value": "Used with sav-radio-group: Radio group."
+      },
+      "attributes": [
+        {
+          "name": "value",
+          "description": "On the group."
+        },
+        {
+          "name": "checked",
+          "valueSet": "v"
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "variant"
+        },
+        {
+          "name": "size",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
+        },
+        {
+          "name": "mark",
+          "description": "How the chosen option looks: fill fills the shape (the default); dot fills it with a small mark inside; ring keeps it light, with a coloured border and a mark in the middle (the clearest difference from a ticked checkbox in the square styles). On the group it reaches every radio; a radio can have its own.",
+          "values": [
+            {
+              "name": "fill"
+            },
+            {
+              "name": "dot"
+            },
+            {
+              "name": "ring"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#radio"
+        }
+      ]
+    },
+    {
+      "name": "sav-radio-group",
+      "description": {
+        "kind": "markdown",
+        "value": "One choice among several, with arrow-key navigation. appearance=\"buttons\" turns it into a segmented control; appearance=\"cards\" into a grid of cards, each with a picture of its own (looks, layouts, templates, plans).\n\nSlots: (default), media, description.\n\nEvents: change, input."
+      },
+      "attributes": [
+        {
+          "name": "name",
+          "description": "On the group."
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "On the group."
+        },
+        {
+          "name": "help",
+          "description": "On the group."
+        },
+        {
+          "name": "value",
+          "description": "On the group."
+        },
+        {
+          "name": "appearance",
+          "description": "buttons: a segmented control. cards: a grid of cards drawn like sav-card (in every style), the mark of the radio in their top corner; the chosen one takes the colour.",
+          "values": [
+            {
+              "name": "buttons"
+            },
+            {
+              "name": "cards"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
+        },
+        {
+          "name": "auto-text",
+          "description": "The dot of the chosen option is black or white, whichever is readable on the filled circle (WCAG AA, at least 4.5:1), also with your own colours. On the group it reaches every sav-radio.",
+          "valueSet": "v"
+        },
+        {
+          "name": "mark",
+          "description": "How the chosen option looks: fill fills the shape (the default); dot fills it with a small mark inside; ring keeps it light, with a coloured border and a mark in the middle (the clearest difference from a ticked checkbox in the square styles). On the group it reaches every radio; a radio can have its own.",
+          "values": [
+            {
+              "name": "fill"
+            },
+            {
+              "name": "dot"
+            },
+            {
+              "name": "ring"
+            }
+          ]
+        },
+        {
+          "name": "columns",
+          "description": "Cards: how many per row. Without it the grid fills the width with cards at least --sav-choice-min wide."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#radio"
+        }
+      ]
+    },
+    {
+      "name": "sav-range",
+      "description": {
+        "kind": "markdown",
+        "value": "A slider for numbers within a range.\n\nEvents: input, change."
+      },
+      "attributes": [
+        {
+          "name": "name",
+          "description": "Like any form field."
+        },
+        {
+          "name": "disabled",
+          "description": "Like any form field.",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "Like any form field.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "help"
+        },
+        {
+          "name": "value"
+        },
+        {
+          "name": "min"
+        },
+        {
+          "name": "max"
+        },
+        {
+          "name": "step"
+        },
+        {
+          "name": "labels",
+          "description": "Labels under the track."
+        },
+        {
+          "name": "unit",
+          "description": "Appended to the shown value."
+        },
+        {
+          "name": "variant",
+          "description": "primary · …"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#range"
+        }
+      ]
+    },
+    {
+      "name": "sav-range-dual",
+      "description": {
+        "kind": "markdown",
+        "value": "A slider with two handles for a span: a start and an end, such as a price band, an age group or a period between two dates. Each handle works with the keyboard like a normal slider.\n\nSlots: label, help.\n\nEvents: input, change."
+      },
+      "attributes": [
+        {
+          "name": "name",
+          "description": "Sent with a form as two fields: name-start and name-end."
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "valueSet": "v"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "help"
+        },
+        {
+          "name": "start",
+          "description": "The two values. With type=\"date\" they are dates written YYYY-MM-DD."
+        },
+        {
+          "name": "end",
+          "description": "The two values. With type=\"date\" they are dates written YYYY-MM-DD."
+        },
+        {
+          "name": "min",
+          "description": "With type=\"date\" the step is in days."
+        },
+        {
+          "name": "max",
+          "description": "With type=\"date\" the step is in days."
+        },
+        {
+          "name": "step",
+          "description": "With type=\"date\" the step is in days."
+        },
+        {
+          "name": "min-gap",
+          "description": "Smallest distance between the two handles (default 0)."
+        },
+        {
+          "name": "labels",
+          "description": "Labels under the track."
+        },
+        {
+          "name": "unit",
+          "description": "Written before and after each shown number (€, %, km…)."
+        },
+        {
+          "name": "prefix",
+          "description": "Written before and after each shown number (€, %, km…)."
+        },
+        {
+          "name": "type",
+          "description": "Default number.",
+          "values": [
+            {
+              "name": "number"
+            },
+            {
+              "name": "date"
+            }
+          ]
+        },
+        {
+          "name": "start-label",
+          "description": "Names of the two handles for screen readers. Default \"Start\" and \"End\"."
+        },
+        {
+          "name": "end-label",
+          "description": "Names of the two handles for screen readers. Default \"Start\" and \"End\"."
+        },
+        {
+          "name": "name-start",
+          "description": "Other names for the two fields."
+        },
+        {
+          "name": "name-end",
+          "description": "Other names for the two fields."
+        },
+        {
+          "name": "variant",
+          "description": "primary · …"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#range-dual"
+        }
+      ]
+    },
+    {
+      "name": "sav-rating",
+      "description": {
+        "kind": "markdown",
+        "value": "Stars (or any icon) for ratings. Keyboard: arrows, Home, End.\n\nEvents: change."
+      },
+      "attributes": [
+        {
+          "name": "name",
+          "description": "label shows a caption above the stars."
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "A score must be given before the form is sent.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "label shows a caption above the stars."
+        },
+        {
+          "name": "help",
+          "description": "label shows a caption above the stars."
+        },
+        {
+          "name": "value",
+          "description": "Default max 5."
+        },
+        {
+          "name": "max",
+          "description": "Default max 5."
+        },
+        {
+          "name": "readonly",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#rating"
+        }
+      ]
+    },
+    {
+      "name": "sav-tooltip",
+      "description": {
+        "kind": "markdown",
+        "value": "A short hint on hover or focus. It flips when there is no room.\n\nSlots: (default), content."
+      },
+      "attributes": [
+        {
+          "name": "content",
+          "description": "Text of the tooltip."
+        },
+        {
+          "name": "placement",
+          "description": "top · bottom · left · right (+ -start / -end)"
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "delay",
+          "description": "Default 150."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#tooltip"
+        }
+      ]
+    },
+    {
+      "name": "sav-dialog",
+      "description": {
+        "kind": "markdown",
+        "value": "A modal window built on the native <dialog>: focus trap, Esc and click outside to close. With sheet-on-mobile it opens as an action sheet (sav-action-sheet) on phones: handle, drag down to close, title and close button; its buttons go one under the other (try it at phone width).\n\nSlots: (default), label, header-actions, footer.\n\nEvents: sav-show · sav-after-show, sav-request-close, sav-hide · sav-after-hide."
+      },
+      "attributes": [
+        {
+          "name": "open",
+          "description": "Shows the dialog.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "Title."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#dialog"
+        }
+      ]
+    },
+    {
+      "name": "sav-drawer",
+      "description": {
+        "kind": "markdown",
+        "value": "A panel that slides in from an edge. Same API as the dialog.\n\nEvents: sav-show · sav-hide, sav-after-show · sav-after-hide, sav-request-close."
+      },
+      "attributes": [
+        {
+          "name": "open",
+          "description": "As in the dialog.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "As in the dialog."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#drawer"
+        }
+      ]
+    },
+    {
+      "name": "sav-action-sheet",
+      "description": {
+        "kind": "markdown",
+        "value": "A list of actions that rises from the bottom of the screen, as on phones: a handle to drag it down, a title with a close button (an icon or a word such as Done), the actions, and a tinted footer with Cancel and any buttons of your own. On wide screens it stays at the bottom, as wide as --width: for a menu that opens next to its button there and becomes a sheet only on phones, use the dropdown with sheet-on-mobile; for a window in the middle, the dialog. It can hold any content too, and scrolls inside when it is taller than the screen. pick() and Sav.actionSheet() give back the chosen action.\n\nSlots: (default), label, header-actions, footer.\n\nEvents: sav-select, change, sav-show · sav-after-show · sav-hide · sav-after-hide, sav-request-close."
+      },
+      "attributes": [
+        {
+          "name": "open",
+          "description": "Shows the sheet.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "Title (also the name of the sheet and of its list for screen readers)."
+        },
+        {
+          "name": "no-cancel",
+          "description": "Without the Cancel button in the footer, or with another word on it."
+        },
+        {
+          "name": "cancel-label",
+          "description": "Without the Cancel button in the footer, or with another word on it."
+        },
+        {
+          "name": "close-style",
+          "description": "The button at the top right: an icon (default ×) or a word (default “Done”, in the language of the page).",
+          "values": [
+            {
+              "name": "icon"
+            },
+            {
+              "name": "text"
+            }
+          ]
+        },
+        {
+          "name": "close-label",
+          "description": "The word of the text button, or the name of the icon button for screen readers (default “Close”)."
+        },
+        {
+          "name": "close-icon",
+          "description": "Another icon instead of the × (chevron-down, for example)."
+        },
+        {
+          "name": "no-close",
+          "description": "Hide the button at the top, the whole title row, or the handle.",
+          "valueSet": "v"
+        },
+        {
+          "name": "no-header",
+          "description": "Hide the button at the top, the whole title row, or the handle.",
+          "valueSet": "v"
+        },
+        {
+          "name": "expandable",
+          "description": "Dragging the handle up (or tapping it) unfolds it to --max-height; dragging down folds it again.",
+          "valueSet": "v"
+        },
+        {
+          "name": "size",
+          "description": "auto as tall as its content (default), half of the screen, or as tall as --max-height. Taller content scrolls inside, with the title and the footer staying in place.",
+          "values": [
+            {
+              "name": "auto"
+            },
+            {
+              "name": "half"
+            },
+            {
+              "name": "full"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#action-sheet"
+        }
+      ]
+    },
+    {
+      "name": "sav-tab",
+      "description": {
+        "kind": "markdown",
+        "value": "Used with sav-tabs: Tabs."
+      },
+      "attributes": [
+        {
+          "name": "label",
+          "description": "On sav-tab."
+        },
+        {
+          "name": "name",
+          "description": "On sav-tab."
+        },
+        {
+          "name": "icon",
+          "description": "On sav-tab."
+        },
+        {
+          "name": "icon-placement",
+          "description": "Where the icon of a tab goes: start (before the text, the default), after (right after the text) or end (at the far end of the tab, with space in between; clearest in vertical tabs). On sav-tabs it applies to every tab; on one sav-tab it applies to that tab only.",
+          "values": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "after"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        },
+        {
+          "name": "disabled",
+          "description": "On sav-tab.",
+          "valueSet": "v"
+        },
+        {
+          "name": "active",
+          "description": "Tab to open first.",
+          "valueSet": "v"
+        },
+        {
+          "name": "level",
+          "description": "On sav-tab: sub sits under the tab before it, smaller and indented (two levels; clearest with vertical tabs).",
+          "values": [
+            {
+              "name": "normal"
+            },
+            {
+              "name": "sub"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#tabs"
+        }
+      ]
+    },
+    {
+      "name": "sav-tabs",
+      "description": {
+        "kind": "markdown",
+        "value": "Switch between panels. Each sav-tab is both the button label and its panel.\n\nEvents: sav-tab-show, sav-collapse."
+      },
+      "attributes": [
+        {
+          "name": "appearance",
+          "description": "Default underline.",
+          "values": [
+            {
+              "name": "underline"
+            },
+            {
+              "name": "pills"
+            },
+            {
+              "name": "segmented"
+            }
+          ]
+        },
+        {
+          "name": "orientation",
+          "description": "horizontal: a bar above the panels (the default); vertical: a column of tabs beside them.",
+          "values": [
+            {
+              "name": "horizontal"
+            },
+            {
+              "name": "vertical"
+            }
+          ]
+        },
+        {
+          "name": "side",
+          "description": "Vertical tabs: start puts the column on the left (the default), end on the right (the fold handle and the tooltips then sit on its left side).",
+          "values": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        },
+        {
+          "name": "placement"
+        },
+        {
+          "name": "icon-placement",
+          "description": "Where the icon of a tab goes: start (before the text, the default), after (right after the text) or end (at the far end of the tab, with space in between; clearest in vertical tabs). On sav-tabs it applies to every tab; on one sav-tab it applies to that tab only.",
+          "values": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "after"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        },
+        {
+          "name": "collapsible",
+          "description": "Vertical tabs: a button under the tabs folds them to icons only (collapsed) and opens them again (expanded).",
+          "valueSet": "v"
+        },
+        {
+          "name": "collapsed",
+          "description": "Vertical tabs: only the icons show (or the first letter of a tab without icon); the names become tooltips. Set it to start collapsed; the button changes it.",
+          "valueSet": "v"
+        },
+        {
+          "name": "collapse-label",
+          "description": "Text of the fold button. Default \"Collapse\" and \"Expand\"."
+        },
+        {
+          "name": "expand-label",
+          "description": "Text of the fold button. Default \"Collapse\" and \"Expand\"."
+        },
+        {
+          "name": "collapse-button",
+          "description": "Where the fold button goes: edge (a small handle on the outer border of the rail — right with start, left with end — next to the first tab, the default) or row (a row with text at the bottom of the rail).",
+          "values": [
+            {
+              "name": "edge"
+            },
+            {
+              "name": "row"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#tabs"
+        }
+      ]
+    },
+    {
+      "name": "sav-details",
+      "description": {
+        "kind": "markdown",
+        "value": "Used with sav-accordion: Accordion."
+      },
+      "attributes": [
+        {
+          "name": "summary",
+          "description": "On sav-details."
+        },
+        {
+          "name": "open",
+          "description": "On sav-details.",
+          "valueSet": "v"
+        },
+        {
+          "name": "disabled",
+          "description": "On sav-details.",
+          "valueSet": "v"
+        },
+        {
+          "name": "appearance",
+          "values": [
+            {
+              "name": "boxed"
+            },
+            {
+              "name": "plain"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#accordion"
+        }
+      ]
+    },
+    {
+      "name": "sav-accordion",
+      "description": {
+        "kind": "markdown",
+        "value": "Expandable sections with a smooth height animation. exclusive keeps only one open.\n\nSlots: summary, prefix.\n\nEvents: sav-show · sav-hide."
+      },
+      "attributes": [
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#accordion"
+        }
+      ]
+    },
+    {
+      "name": "sav-menu-item",
+      "description": {
+        "kind": "markdown",
+        "value": "Used with sav-action-sheet: Action sheet."
+      },
+      "attributes": [
+        {
+          "name": "open",
+          "description": "Shows the sheet.",
+          "valueSet": "v"
+        },
+        {
+          "name": "disabled",
+          "description": "On sav-menu-item.",
+          "valueSet": "v"
+        },
+        {
+          "name": "checked",
+          "description": "On sav-menu-item.",
+          "valueSet": "v"
+        },
+        {
+          "name": "type",
+          "description": "sav-menu-item; open shows its submenu."
+        },
+        {
+          "name": "href",
+          "description": "On sav-menu-item: the item is a link (sav-select fires first). ⌘/Ctrl-click opens it in a new tab."
+        },
+        {
+          "name": "icon-collapsed",
+          "description": "sav-menu-item with a submenu: the icon of its arrow while folded and while open (by default a chevron that turns: right, then down; in a bar down, then up). One alone: the other is chevron-right folded, chevron-down open."
+        },
+        {
+          "name": "icon-expanded",
+          "description": "sav-menu-item with a submenu: the icon of its arrow while folded and while open (by default a chevron that turns: right, then down; in a bar down, then up). One alone: the other is chevron-right folded, chevron-down open."
+        },
+        {
+          "name": "variant",
+          "description": "sav-menu-item; open shows its submenu."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#action-sheet"
+        }
+      ]
+    },
+    {
+      "name": "sav-menu-label",
+      "description": {
+        "kind": "markdown",
+        "value": ""
+      },
+      "attributes": [
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ]
+    },
+    {
+      "name": "sav-dropdown",
+      "description": {
+        "kind": "markdown",
+        "value": "A menu that opens from a trigger. Arrow keys, type-ahead, Esc; closes when clicking outside.\n\nEvents: sav-select, change, sav-show · sav-hide."
+      },
+      "attributes": [
+        {
+          "name": "placement",
+          "description": "bottom-start · bottom-end · top-start · top-end · right-start …"
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "Title of the sheet on phones (default: the text of the trigger)."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#dropdown"
+        }
+      ]
+    },
+    {
+      "name": "sav-context-menu",
+      "description": {
+        "kind": "markdown",
+        "value": "Your own menu for the right click on an area of the page, instead of the browser’s. It also opens with a long press on phones and tablets, and with the menu key or Shift F10 on the focused area. It opens at the pointer and turns to another corner near the edges of the window; items can hold submenus that fly out to the side. Same items as the dropdown; in text fields the browser’s menu stays, for copy and paste, and an element inside the area that answers the right click itself (preventDefault) keeps it. Opened with the pointer it leaves the focus where it was, so a text field keeps its caret.\n\nSlots: target, (default).\n\nEvents: sav-show, sav-select, change, sav-hide."
+      },
+      "attributes": [
+        {
+          "name": "placement"
+        },
+        {
+          "name": "disabled",
+          "description": "The browser’s own menu shows again.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "Name of the menu for screen readers, and title of the sheet on phones."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        },
+        {
+          "name": "for",
+          "description": "The element whose right click opens the menu. Without it, the elements inside with slot=\"target\" are the area."
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#context-menu"
+        }
+      ]
+    },
+    {
+      "name": "sav-info-tip",
+      "description": {
+        "kind": "markdown",
+        "value": "A small button (an icon, or an icon with text) that opens a box of information when pressed: for help next to a field, a title or a setting. Unlike the tooltip it opens on click, so it works on phones and can hold links.\n\nSlots: (default), trigger.\n\nEvents: sav-show · sav-hide."
+      },
+      "attributes": [
+        {
+          "name": "icon",
+          "description": "Default help-circle."
+        },
+        {
+          "name": "label",
+          "description": "Text next to the icon."
+        },
+        {
+          "name": "heading",
+          "description": "Bold first line of the box."
+        },
+        {
+          "name": "content",
+          "description": "The text of the box (or put rich content inside)."
+        },
+        {
+          "name": "placement",
+          "description": "Default top; it flips when there is no room.",
+          "values": [
+            {
+              "name": "top"
+            },
+            {
+              "name": "bottom"
+            },
+            {
+              "name": "left"
+            },
+            {
+              "name": "right"
+            }
+          ]
+        },
+        {
+          "name": "variant",
+          "values": [
+            {
+              "name": "neutral"
+            },
+            {
+              "name": "primary"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#info-tip"
+        }
+      ]
+    },
+    {
+      "name": "sav-container",
+      "description": {
+        "kind": "markdown",
+        "value": "A centred column with a maximum width and side padding: the frame of a page or of a section. It can also be a surface with a background."
+      },
+      "attributes": [
+        {
+          "name": "size",
+          "description": "Maximum width: 40, 60 (default), 75, 90rem or none.",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            },
+            {
+              "name": "xl"
+            },
+            {
+              "name": "full"
+            }
+          ]
+        },
+        {
+          "name": "padding",
+          "description": "Side padding.",
+          "values": [
+            {
+              "name": "none"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
+        },
+        {
+          "name": "appearance",
+          "description": "Plain is just a column.",
+          "values": [
+            {
+              "name": "plain"
+            },
+            {
+              "name": "surface"
+            },
+            {
+              "name": "muted"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#container"
+        }
+      ]
+    },
+    {
+      "name": "sav-label",
+      "description": {
+        "kind": "markdown",
+        "value": "A short caption that names a section or a category — the small \"eyebrow\" above a title. Unlike a tag it is not removable and does not filter; unlike a badge it is not a status or a count.\n\nSlots: (default), prefix."
+      },
+      "attributes": [
+        {
+          "name": "variant",
+          "values": [
+            {
+              "name": "primary"
+            },
+            {
+              "name": "neutral"
+            },
+            {
+              "name": "success"
+            },
+            {
+              "name": "warning"
+            },
+            {
+              "name": "danger"
+            },
+            {
+              "name": "protected"
+            }
+          ]
+        },
+        {
+          "name": "appearance",
+          "description": "Default solid.",
+          "values": [
+            {
+              "name": "solid"
+            },
+            {
+              "name": "soft"
+            },
+            {
+              "name": "outline"
+            },
+            {
+              "name": "plain"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#label"
+        }
+      ]
+    },
+    {
+      "name": "sav-chip",
+      "description": {
+        "kind": "markdown",
+        "value": "A small choice you can switch on and off — filters, options, interests. In a sav-chip-group the chips become a single or multiple choice. (A tag only labels; a chip is chosen.)\n\nEvents: change, sav-remove."
+      },
+      "attributes": [
+        {
+          "name": "value",
+          "description": "sav-chip: its value in a group."
+        },
+        {
+          "name": "selected",
+          "description": "sav-chip: on.",
+          "valueSet": "v"
+        },
+        {
+          "name": "disabled",
+          "description": "sav-chip.",
+          "valueSet": "v"
+        },
+        {
+          "name": "removable",
+          "description": "sav-chip: a × that removes it.",
+          "valueSet": "v"
+        },
+        {
+          "name": "variant",
+          "description": "sav-chip."
+        },
+        {
+          "name": "size",
+          "description": "sav-chip."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#chip"
+        }
+      ]
+    },
+    {
+      "name": "sav-chip-group",
+      "description": {
+        "kind": "markdown",
+        "value": "Used with sav-chip: Chip."
+      },
+      "attributes": [
+        {
+          "name": "multiple",
+          "description": "sav-chip-group: more than one at a time.",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "sav-chip-group: one must stay selected (pressing the last selected chip leaves it on).",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "sav-chip-group: name of the group."
+        },
+        {
+          "name": "auto-text",
+          "description": "Black or white text, whichever is readable on the colour behind it (WCAG AA, at least 4.5:1), also with your own colours. A --text-color you set still wins.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#chip"
+        }
+      ]
+    },
+    {
+      "name": "sav-heading",
+      "description": {
+        "kind": "markdown",
+        "value": "A real h1–h6 with the look of the style: an optional marker before it (a leaning tile in Tilt), a label above and a subtitle below."
+      },
+      "attributes": [
+        {
+          "name": "level",
+          "description": "The heading level for screen readers and the page outline (default 2).",
+          "values": [
+            {
+              "name": "1"
+            },
+            {
+              "name": "2"
+            },
+            {
+              "name": "3"
+            },
+            {
+              "name": "4"
+            },
+            {
+              "name": "5"
+            },
+            {
+              "name": "6"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "description": "Visual size, when it should differ from the level.",
+          "values": [
+            {
+              "name": "1"
+            },
+            {
+              "name": "2"
+            },
+            {
+              "name": "3"
+            },
+            {
+              "name": "4"
+            },
+            {
+              "name": "5"
+            },
+            {
+              "name": "6"
+            }
+          ]
+        },
+        {
+          "name": "eyebrow",
+          "description": "A label above the heading (a sav-label)."
+        },
+        {
+          "name": "subtitle",
+          "description": "A muted line below."
+        },
+        {
+          "name": "marker",
+          "description": "A small square before the text.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#heading"
+        }
+      ]
+    },
+    {
+      "name": "sav-grid",
+      "description": {
+        "kind": "markdown",
+        "value": "Puts its children in columns: a fixed number, or as many as fit with a minimum width. On phones fixed columns fall back to one (mobile-columns sets another number)."
+      },
+      "attributes": [
+        {
+          "name": "columns",
+          "description": "Fixed number of columns. Without it, as many as fit."
+        },
+        {
+          "name": "min",
+          "description": "Minimum width of a column (default 14rem)."
+        },
+        {
+          "name": "gap",
+          "description": "Space between cells (default 1rem)."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#grid"
+        }
+      ]
+    },
+    {
+      "name": "sav-table",
+      "description": {
+        "kind": "markdown",
+        "value": "Styles the normal table you put inside: borders, stripes and hover from the style, a scroll area on small screens, and sorting by clicking a header.\n\nEvents: sav-sort."
+      },
+      "attributes": [
+        {
+          "name": "striped",
+          "valueSet": "v"
+        },
+        {
+          "name": "hover",
+          "description": "Highlights the row under the pointer.",
+          "valueSet": "v"
+        },
+        {
+          "name": "compact",
+          "description": "Less padding.",
+          "valueSet": "v"
+        },
+        {
+          "name": "sortable",
+          "description": "Click a header to sort (numbers as numbers); data-no-sort on a th skips it, data-value on a td sorts by that value.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#table"
+        }
+      ]
+    },
+    {
+      "name": "sav-image",
+      "description": {
+        "kind": "markdown",
+        "value": "An image with a fixed ratio, the corners of the style (with the tinted plate behind it in Tilt), lazy loading, a caption and an optional zoom.\n\nEvents: sav-zoom."
+      },
+      "attributes": [
+        {
+          "name": "src",
+          "description": "Like a normal img."
+        },
+        {
+          "name": "alt",
+          "description": "Describes the image; leave empty for decoration."
+        },
+        {
+          "name": "ratio",
+          "description": "Keeps the shape while it loads."
+        },
+        {
+          "name": "fit",
+          "description": "Default cover.",
+          "values": [
+            {
+              "name": "cover"
+            },
+            {
+              "name": "contain"
+            }
+          ]
+        },
+        {
+          "name": "caption",
+          "description": "A line under the image."
+        },
+        {
+          "name": "srcset",
+          "description": "Like a normal img."
+        },
+        {
+          "name": "sizes",
+          "description": "Like a normal img."
+        },
+        {
+          "name": "zoom",
+          "description": "Opens it large on click.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#image"
+        }
+      ]
+    },
+    {
+      "name": "sav-list",
+      "description": {
+        "kind": "markdown",
+        "value": "Rows with something at the start (icon, avatar), a title and description, and something at the end. A row with href is a link, with button a button.\n\nSlots: (default), prefix, suffix."
+      },
+      "attributes": [
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#list"
+        }
+      ]
+    },
+    {
+      "name": "sav-list-item",
+      "description": {
+        "kind": "markdown",
+        "value": "Used with sav-list: List."
+      },
+      "attributes": [
+        {
+          "name": "href",
+          "description": "sav-list-item: the row is a link."
+        },
+        {
+          "name": "description",
+          "description": "sav-list-item: the second line."
+        },
+        {
+          "name": "button",
+          "description": "sav-list-item: the row is a button.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#list"
+        }
+      ]
+    },
+    {
+      "name": "sav-otp",
+      "description": {
+        "kind": "markdown",
+        "value": "A one-time code in separate boxes. Choose how many characters and which: numbers only, letters only, letters and numbers, or anything. Pasting a whole code fills every box; phones offer the code from an SMS.\n\nEvents: input, change, sav-complete."
+      },
+      "attributes": [
+        {
+          "name": "name",
+          "description": "Like the other fields; required wants every box filled."
+        },
+        {
+          "name": "disabled",
+          "description": "Like the other fields; required wants every box filled.",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "Like the other fields; required wants every box filled.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "Like the other fields; required wants every box filled."
+        },
+        {
+          "name": "help",
+          "description": "Like the other fields; required wants every box filled."
+        },
+        {
+          "name": "length",
+          "description": "How many characters (1–12, default 6)."
+        },
+        {
+          "name": "type",
+          "description": "Which characters are accepted (default numeric). Letters are shown in upper case.",
+          "values": [
+            {
+              "name": "numeric"
+            },
+            {
+              "name": "alpha"
+            },
+            {
+              "name": "alphanumeric"
+            },
+            {
+              "name": "any"
+            }
+          ]
+        },
+        {
+          "name": "mask",
+          "description": "Hides the characters (PIN).",
+          "valueSet": "v"
+        },
+        {
+          "name": "separator",
+          "description": "A dash every N boxes."
+        },
+        {
+          "name": "value",
+          "description": "Like the other fields; required wants every box filled."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#otp"
+        }
+      ]
+    },
+    {
+      "name": "sav-password",
+      "description": {
+        "kind": "markdown",
+        "value": "A password field with a strength meter and a checklist of rules you set: minimum length, upper-case and lower-case letters, numbers, symbols. It can refuse to submit a password that is too weak.\n\nEvents: input, change."
+      },
+      "attributes": [
+        {
+          "name": "name",
+          "description": "Like an input."
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "Like an input.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "Like an input."
+        },
+        {
+          "name": "help",
+          "description": "Like an input."
+        },
+        {
+          "name": "placeholder",
+          "description": "Like an input."
+        },
+        {
+          "name": "min-length",
+          "description": "Default 8."
+        },
+        {
+          "name": "min-uppercase",
+          "description": "Default 1 each; 0 removes the rule."
+        },
+        {
+          "name": "min-lowercase",
+          "description": "Default 1 each; 0 removes the rule."
+        },
+        {
+          "name": "min-digits",
+          "description": "Default 1 each; 0 removes the rule."
+        },
+        {
+          "name": "min-symbols",
+          "description": "Default 0."
+        },
+        {
+          "name": "min-strength",
+          "description": "The form refuses passwords below this score (0 = never).",
+          "values": [
+            {
+              "name": "0"
+            },
+            {
+              "name": "1"
+            },
+            {
+              "name": "2"
+            },
+            {
+              "name": "3"
+            },
+            {
+              "name": "4"
+            }
+          ]
+        },
+        {
+          "name": "autocomplete",
+          "description": "Like an input."
+        },
+        {
+          "name": "size",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#password"
+        }
+      ]
+    },
+    {
+      "name": "sav-theme-choice",
+      "description": {
+        "kind": "markdown",
+        "value": "Light, Dark or Auto (follows the system), each with its icon: a menu or buttons. no-auto leaves only Light and Dark. With apply it switches the page by itself.\n\nEvents: change."
+      },
+      "attributes": [
+        {
+          "name": "value",
+          "description": "With no-auto, “auto” (or no value) shows the mode the system uses right now.",
+          "values": [
+            {
+              "name": "light"
+            },
+            {
+              "name": "dark"
+            },
+            {
+              "name": "auto"
+            }
+          ]
+        },
+        {
+          "name": "appearance",
+          "description": "Default menu.",
+          "values": [
+            {
+              "name": "menu"
+            },
+            {
+              "name": "buttons"
+            }
+          ]
+        },
+        {
+          "name": "icons-only",
+          "description": "Only the icons (the names stay for screen readers).",
+          "valueSet": "v"
+        },
+        {
+          "name": "apply",
+          "description": "Calls Sav.setMode() on change.",
+          "valueSet": "v"
+        },
+        {
+          "name": "size",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
+        },
+        {
+          "name": "no-auto",
+          "description": "Only Light and Dark: the Auto choice is not offered.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "Name for screen readers (default \"Theme\")."
+        },
+        {
+          "name": "sheet-on-mobile",
+          "description": "With the menu: on phones it opens as an action sheet (sav-action-sheet), titled by label.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#theme-choice"
+        }
+      ]
+    },
+    {
+      "name": "sav-search",
+      "description": {
+        "kind": "markdown",
+        "value": "A search field that suggests as you type: highlighted matches, arrows and Enter to choose. Suggestions come from children, or from the page on every \"sav-query\" (for a server search). With multiple every term becomes a chip inside the field (on comma, semicolon, Enter or Space, as you set); with live it searches while you type instead of only on Enter.\n\nEvents: sav-query, sav-pick, sav-search, sav-term-add · sav-term-remove, input · change · sav-clear."
+      },
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "disabled",
+          "description": "Like any field.",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "Like any field.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "help"
+        },
+        {
+          "name": "placeholder"
+        },
+        {
+          "name": "value",
+          "description": "The text; with multiple, the terms (a comma-separated list, or a list in JS).",
+          "values": [
+            {
+              "name": "string"
+            },
+            {
+              "name": "list"
+            }
+          ]
+        },
+        {
+          "name": "multiple",
+          "description": "Each term becomes a chip inside the field; Backspace in the empty field removes the last one, the × on a chip removes that one. Off: one text, as always.",
+          "valueSet": "v"
+        },
+        {
+          "name": "max-terms",
+          "description": "Most terms (default no limit); when reached the field takes no more text and says so."
+        },
+        {
+          "name": "separators",
+          "description": "Keys that turn the text into a chip, separated by spaces: enter, space, tab, comma, semicolon or any character (default \", ; enter space\"). Pasted text is split at them too."
+        },
+        {
+          "name": "live",
+          "description": "sav-search fires while you type (after min-chars and debounce) and when the field is emptied; off: only on the search keys.",
+          "valueSet": "v"
+        },
+        {
+          "name": "search-keys",
+          "description": "Keys that fire sav-search, separated by spaces (default enter). With multiple, Enter also adds the term first."
+        },
+        {
+          "name": "min-chars",
+          "description": "Characters before suggesting, and before the live search (default 1)."
+        },
+        {
+          "name": "max-label",
+          "description": "What the field says when it is full (default \"Up to N terms\")."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#search"
+        }
+      ]
+    },
+    {
+      "name": "sav-chip-input",
+      "description": {
+        "kind": "markdown",
+        "value": "A field whose values are chips: type one and press Enter, a comma or a semicolon, or paste a list; × or Backspace removes them. With kind=\"color\" each chip is a colour with its swatch; with kind=\"number\" only numbers go in. The value is the list.\n\nEvents: change, sav-term-add · sav-term-remove, input."
+      },
+      "attributes": [
+        {
+          "name": "name",
+          "description": "Like any field; the form gets one entry per chip."
+        },
+        {
+          "name": "disabled",
+          "description": "Like any field; the form gets one entry per chip.",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "description": "Like any field; the form gets one entry per chip.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "Like any field; the form gets one entry per chip."
+        },
+        {
+          "name": "help",
+          "description": "Like any field; the form gets one entry per chip."
+        },
+        {
+          "name": "placeholder",
+          "description": "Like any field; the form gets one entry per chip."
+        },
+        {
+          "name": "value",
+          "description": "The chips, separated by commas (in JS a list)."
+        },
+        {
+          "name": "multiple",
+          "valueSet": "v"
+        },
+        {
+          "name": "max-terms",
+          "description": "Most chips (default no limit)."
+        },
+        {
+          "name": "separators",
+          "description": "Keys that turn the text into a chip, separated by spaces: enter, comma, semicolon, space, tab or any character (default \", ; enter\")."
+        },
+        {
+          "name": "live"
+        },
+        {
+          "name": "search-keys"
+        },
+        {
+          "name": "min-chars",
+          "description": "Characters before the suggestions show (default 1)."
+        },
+        {
+          "name": "max-label",
+          "description": "What the field says when it is full (default \"Up to N terms\")."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        },
+        {
+          "name": "kind",
+          "description": "What a chip may be: any text (the default), a colour code (shown with its swatch, #ABC becomes #aabbcc) or a number. A wrong value shakes the field and is not added.",
+          "values": [
+            {
+              "name": "text"
+            },
+            {
+              "name": "color"
+            },
+            {
+              "name": "number"
+            }
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#chip-input"
+        }
+      ]
+    },
+    {
+      "name": "sav-carousel",
+      "description": {
+        "kind": "markdown",
+        "value": "Slides that scroll sideways — only images, or image and text. Arrow buttons, dots, swipe with fingers, drag with the mouse, arrow keys (each can be turned off), more than one slide at a time, loop and an autoplay that stops on hover, on focus and with reduced motion.\n\nEvents: sav-slide."
+      },
+      "attributes": [
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#carousel"
+        }
+      ]
+    },
+    {
+      "name": "sav-slide",
+      "description": {
+        "kind": "markdown",
+        "value": "Used with sav-carousel: Carousel."
+      },
+      "attributes": [
+        {
+          "name": "src",
+          "description": "sav-slide: image, its text, the text over the image."
+        },
+        {
+          "name": "alt",
+          "description": "sav-slide: image, its text, the text over the image."
+        },
+        {
+          "name": "heading",
+          "description": "sav-slide: image, its text, the text over the image."
+        },
+        {
+          "name": "text",
+          "description": "sav-slide: image, its text, the text over the image."
+        },
+        {
+          "name": "ratio",
+          "description": "sav-slide: image, its text, the text over the image."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#carousel"
+        }
+      ]
+    },
+    {
+      "name": "sav-video",
+      "description": {
+        "kind": "markdown",
+        "value": "A video in a frame with the corners of the style, a fixed ratio and a poster with a big play button, then its own control bar: play, the progress bar and the time, mute and volume, full screen — and on request back and forward 10 seconds, speed, loop, captions and picture in picture. The bar hides while playing; keys: Space, arrows, M, F, C. When the player is small, the controls that do not fit move into a ⋯ menu; controls chooses which ones show, native-controls uses the browser’s bar.\n\nEvents: play · pause · ended."
+      },
+      "attributes": [
+        {
+          "name": "src",
+          "description": "Or elements inside."
+        },
+        {
+          "name": "poster",
+          "description": "Image before playing."
+        },
+        {
+          "name": "ratio",
+          "description": "16:9 · 4:3 · 1:1 · 9:16"
+        },
+        {
+          "name": "caption",
+          "description": "Line below; name of the play button."
+        },
+        {
+          "name": "label",
+          "description": "Line below; name of the play button."
+        },
+        {
+          "name": "controls",
+          "description": "Which controls show, separated by spaces: play skip seek time mute volume speed loop captions pip fullscreen (default: play seek time mute volume fullscreen; captions and pip also need the video to allow them). none: no controls at all, not even the big play button — only the video (with autoplay muted loop for a background video)."
+        },
+        {
+          "name": "replay-label",
+          "description": "At the end (without loop) the last frame dims and a big Replay button shows: its text (default \"Replay\")."
+        },
+        {
+          "name": "loop",
+          "description": "loop starts the video again at the end; the Loop button in the bar turns it on and off (and sets the attribute).",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#video"
+        }
+      ]
+    },
+    {
+      "name": "sav-audio",
+      "description": {
+        "kind": "markdown",
+        "value": "A player in the style with the controls of the video player: play/pause, the progress bar and the time, mute and volume — and on request back and forward 10 seconds, speed and loop; title, artist and cover. Keys: Space or K play, ← → 5 seconds, ↑ ↓ volume, M mute. When the player is small, the controls that do not fit move into a ⋯ menu (and in a very small one the cover steps aside); controls chooses which ones show, native-controls uses the browser’s own player.\n\nEvents: play · pause · ended."
+      },
+      "attributes": [
+        {
+          "name": "src",
+          "description": "Or elements inside."
+        },
+        {
+          "name": "title"
+        },
+        {
+          "name": "artist"
+        },
+        {
+          "name": "cover",
+          "description": "A small picture."
+        },
+        {
+          "name": "native-controls",
+          "description": "The browser’s own player instead of the library’s.",
+          "valueSet": "v"
+        },
+        {
+          "name": "controls",
+          "description": "Which controls show, separated by spaces: play skip seek time mute volume speed loop (default: play seek time mute volume). none: no controls, only title, artist and cover (it plays with autoplay or from code)."
+        },
+        {
+          "name": "replay-label",
+          "description": "At the end (without loop) the play button turns into Replay: its name (default \"Replay\")."
+        },
+        {
+          "name": "loop",
+          "description": "loop starts again by itself at the end (the Loop button turns it on and off); autoplay starts on its own (browsers allow sound only after the person has used the page).",
+          "valueSet": "v"
+        },
+        {
+          "name": "autoplay",
+          "description": "loop starts again by itself at the end (the Loop button turns it on and off); autoplay starts on its own (browsers allow sound only after the person has used the page).",
+          "valueSet": "v"
+        },
+        {
+          "name": "muted",
+          "description": "loop starts again by itself at the end (the Loop button turns it on and off); autoplay starts on its own (browsers allow sound only after the person has used the page).",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#audio"
+        }
+      ]
+    },
+    {
+      "name": "sav-menu",
+      "description": {
+        "kind": "markdown",
+        "value": "A menu that stays on the page, in several kinds: a list (a sidebar, a settings page), a bar across the top whose submenus drop down, and a rail of icons whose labels become tooltips and whose submenus fly out to the side — collapsible folds a list into a rail and back. Any item can hold a submenu; the current item is highlighted the way the style says. Same items as the dropdown, with arrow keys.\n\nEvents: sav-select, sav-toggle."
+      },
+      "attributes": [
+        {
+          "name": "collapsed",
+          "description": "A rail: icons only, the labels become tooltips, submenus fly out to the side.",
+          "valueSet": "v"
+        },
+        {
+          "name": "orientation",
+          "description": "horizontal: a bar; its submenus drop down.",
+          "values": [
+            {
+              "name": "vertical"
+            },
+            {
+              "name": "horizontal"
+            }
+          ]
+        },
+        {
+          "name": "label",
+          "description": "Name for screen readers."
+        },
+        {
+          "name": "auto-text",
+          "description": "The current item is black or white, whichever is readable on its highlight (WCAG AA, at least 4.5:1), also with your own colours. Set it on the outer sav-menu: it reaches the submenus too.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#menu"
+        }
+      ]
+    },
+    {
+      "name": "sav-bottom-nav",
+      "description": {
+        "kind": "markdown",
+        "value": "The bar at the bottom of a phone app: 3–5 destinations with icon and label, a badge, the current one marked. With fixed it sticks to the bottom; with mobile-only it hides on wide screens. With more than five, the first four stay and a fifth, More, opens an action sheet with the others.\n\nEvents: sav-select."
+      },
+      "attributes": [
+        {
+          "name": "label",
+          "description": "Name of the navigation."
+        },
+        {
+          "name": "max-items",
+          "description": "Most destinations in sight (default 5): with more, the last place becomes More, an action sheet with the others."
+        },
+        {
+          "name": "more-label",
+          "description": "The words and the icon of More (default More, three dots)."
+        },
+        {
+          "name": "more-icon",
+          "description": "The words and the icon of More (default More, three dots)."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#bottom-nav"
+        }
+      ]
+    },
+    {
+      "name": "sav-bottom-nav-item",
+      "description": {
+        "kind": "markdown",
+        "value": "Used with sav-bottom-nav: Bottom navigation."
+      },
+      "attributes": [
+        {
+          "name": "label",
+          "description": "Name of the navigation."
+        },
+        {
+          "name": "icon",
+          "description": "sav-bottom-nav-item."
+        },
+        {
+          "name": "href",
+          "description": "sav-bottom-nav-item."
+        },
+        {
+          "name": "badge",
+          "description": "sav-bottom-nav-item."
+        },
+        {
+          "name": "current",
+          "description": "sav-bottom-nav-item."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#bottom-nav"
+        }
+      ]
+    },
+    {
+      "name": "sav-header",
+      "description": {
+        "kind": "markdown",
+        "value": "The top bar of a site or app: logo, links, search and actions (an avatar, buttons). When the header is too narrow for everything — its own width, so it works in any layout — the links fold behind a menu button and the search folds into a button that opens the field across the whole header, with an X to close it. The current link is highlighted like the breadcrumb: a tint, a leaning tile, an underline, an inked block or glass, by style.\n\nEvents: sav-toggle."
+      },
+      "attributes": [
+        {
+          "name": "breakpoint",
+          "description": "Below this width (px, of the header itself) the links fold behind a menu button. Without it they fold when everything no longer fits on one line."
+        },
+        {
+          "name": "search-collapse",
+          "description": "When the search becomes a button that opens the field across the header: when narrow (default), always, or never.",
+          "values": [
+            {
+              "name": "auto"
+            },
+            {
+              "name": "always"
+            },
+            {
+              "name": "never"
+            }
+          ]
+        },
+        {
+          "name": "label",
+          "description": "Name of the navigation (default “Main”)."
+        },
+        {
+          "name": "sticky",
+          "description": "Stays at the top while the page scrolls.",
+          "valueSet": "v"
+        },
+        {
+          "name": "appearance",
+          "description": "bar: a surface with a line under it (default); transparent: blurred; floating: a panel with a shadow (leans in Tilt); plain: no background.",
+          "values": [
+            {
+              "name": "bar"
+            },
+            {
+              "name": "transparent"
+            },
+            {
+              "name": "floating"
+            },
+            {
+              "name": "plain"
+            }
+          ]
+        },
+        {
+          "name": "align",
+          "description": "Where the links sit in the free room between logo and actions.",
+          "values": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "center"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        },
+        {
+          "name": "menu-button",
+          "description": "Side of the menu button when narrow.",
+          "values": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#header"
+        }
+      ]
+    },
+    {
+      "name": "sav-sortable",
+      "description": {
+        "kind": "markdown",
+        "value": "Reorder things by dragging them (mouse, touch, pen) — or with the keyboard: Space picks up, arrows move, Space drops, Escape cancels. Any element can be an item.\n\nEvents: sav-sort."
+      },
+      "attributes": [
+        {
+          "name": "grip",
+          "description": "Shows the drag handle (six dots) in each item: at the start, or at the end with grip=\"end\". It turns sideways with direction=\"horizontal\".",
+          "values": [
+            {
+              "name": "boolean"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        },
+        {
+          "name": "direction",
+          "description": "grid: the items in rows, moved in both directions; the up and down arrows move an item by a row.",
+          "values": [
+            {
+              "name": "vertical"
+            },
+            {
+              "name": "horizontal"
+            },
+            {
+              "name": "grid"
+            }
+          ]
+        },
+        {
+          "name": "handle",
+          "description": "Drag only from this part of each item: grip for the handle above, or a CSS selector of your own (the rest of the item can then be clicked or selected).",
+          "values": [
+            {
+              "name": "grip"
+            },
+            {
+              "name": "selector"
+            }
+          ]
+        },
+        {
+          "name": "columns",
+          "description": "With direction=\"grid\": how many columns (without it, as many as fit, at least --sav-sortable-min wide, 6rem)."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#sortable"
+        }
+      ]
+    },
+    {
+      "name": "sav-dropzone",
+      "description": {
+        "kind": "markdown",
+        "value": "An area that accepts things dragged from outside the page: files (upload), or text, links and HTML from other pages and apps — also pasted with Cmd/Ctrl+V. Accepted types, maximum size, one or many, a list of what was dropped. It belongs to forms.\n\nEvents: change, sav-drop."
+      },
+      "attributes": [
+        {
+          "name": "name"
+        },
+        {
+          "name": "disabled",
+          "description": "It takes no files.",
+          "valueSet": "v"
+        },
+        {
+          "name": "required",
+          "valueSet": "v"
+        },
+        {
+          "name": "accept",
+          "description": "Files: image/*, .pdf, application/zip…"
+        },
+        {
+          "name": "multiple",
+          "valueSet": "v"
+        },
+        {
+          "name": "max-size",
+          "description": "Refuses larger files."
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "help"
+        },
+        {
+          "name": "kind",
+          "description": "What it accepts: files (default), dragged or pasted text and links, or both.",
+          "values": [
+            {
+              "name": "files"
+            },
+            {
+              "name": "data"
+            },
+            {
+              "name": "any"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#dropzone"
+        }
+      ]
+    },
+    {
+      "name": "sav-showcase",
+      "description": {
+        "kind": "markdown",
+        "value": "A section for a product page: screenshots on one side — one or two desktops, one to three phones, or a desktop with phones — and label, title, text and buttons on the other. The buttons here are only examples: on your page they link where you want.\n\nSlots: (default), actions."
+      },
+      "attributes": [
+        {
+          "name": "desktop",
+          "description": "One or two desktop screenshots, separated by spaces."
+        },
+        {
+          "name": "mobile",
+          "description": "One to three phone screenshots, separated by spaces."
+        },
+        {
+          "name": "desktop-alt",
+          "description": "What each screenshot shows, separated by |."
+        },
+        {
+          "name": "mobile-alt",
+          "description": "What each screenshot shows, separated by |."
+        },
+        {
+          "name": "heading",
+          "description": "Label, title, paragraph."
+        },
+        {
+          "name": "text",
+          "description": "Label, title, paragraph."
+        },
+        {
+          "name": "eyebrow",
+          "description": "Label, title, paragraph."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#showcase"
+        }
+      ]
+    },
+    {
+      "name": "sav-chart-bar",
+      "description": {
+        "kind": "markdown",
+        "value": "Bars, vertical or horizontal, one series or several side by side, or stacked; spacing, values on the bars, a hover tooltip and a hidden table for screen readers. Colours come from --sav-chart-1…8."
+      },
+      "attributes": [
+        {
+          "name": "data",
+          "description": "{ labels: [...], series: [{ name, values: [...], color? }] } — or set the .data property."
+        },
+        {
+          "name": "label",
+          "description": "What the chart shows (screen readers)."
+        },
+        {
+          "name": "height",
+          "description": "px"
+        },
+        {
+          "name": "orientation",
+          "values": [
+            {
+              "name": "vertical"
+            },
+            {
+              "name": "horizontal"
+            }
+          ]
+        },
+        {
+          "name": "stacked",
+          "description": "Series on top of each other.",
+          "valueSet": "v"
+        },
+        {
+          "name": "gap",
+          "description": "Space between groups (default 0.3)."
+        },
+        {
+          "name": "show-values",
+          "description": "Numbers on the bars.",
+          "valueSet": "v"
+        },
+        {
+          "name": "max",
+          "description": "Top of the scale (default: rounded up from the data)."
+        },
+        {
+          "name": "patterns",
+          "description": "A texture on every series after the first (lines, dots, cross-hatching…) (WCAG 1.4.1): the series can be told apart without seeing colours. The legend shows the same marks.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#chart-bar"
+        }
+      ]
+    },
+    {
+      "name": "sav-chart-pie",
+      "description": {
+        "kind": "markdown",
+        "value": "A pie or a donut: gaps between slices, percentages, a text in the centre of the donut."
+      },
+      "attributes": [
+        {
+          "name": "data",
+          "description": "{ labels: [...], values: [...] }"
+        },
+        {
+          "name": "label",
+          "description": "The name of the chart (screen readers, and the table under it)."
+        },
+        {
+          "name": "height",
+          "description": "Size (default 260)."
+        },
+        {
+          "name": "type",
+          "values": [
+            {
+              "name": "pie"
+            },
+            {
+              "name": "donut"
+            }
+          ]
+        },
+        {
+          "name": "thickness",
+          "description": "Width of the donut ring."
+        },
+        {
+          "name": "gap",
+          "description": "Space between slices, as the angle it takes at the edge (default 1.2; 0 for none). The space is equally wide all the way to the centre."
+        },
+        {
+          "name": "show-values",
+          "description": "Percentages on the slices.",
+          "valueSet": "v"
+        },
+        {
+          "name": "center",
+          "description": "Text in the middle of the donut."
+        },
+        {
+          "name": "patterns",
+          "description": "A texture on every slice after the first (WCAG 1.4.1): the slices can be told apart without seeing colours. The legend shows the same marks.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#chart-pie"
+        }
+      ]
+    },
+    {
+      "name": "sav-chart-radar",
+      "description": {
+        "kind": "markdown",
+        "value": "A spider web: one axis per label, one shape per series — to compare profiles on several qualities at once."
+      },
+      "attributes": [
+        {
+          "name": "data",
+          "description": "{ labels: [axes], series: [{ name, values }] }"
+        },
+        {
+          "name": "label",
+          "description": "The name of the chart (screen readers, and the table under it)."
+        },
+        {
+          "name": "height",
+          "description": "Size (default 320)."
+        },
+        {
+          "name": "max"
+        },
+        {
+          "name": "levels",
+          "description": "Rings of the web (default 4)."
+        },
+        {
+          "name": "no-fill",
+          "description": "Lines only.",
+          "valueSet": "v"
+        },
+        {
+          "name": "patterns",
+          "description": "Every series after the first gets a dashed outline and its own point shape (square, triangle, diamond…) (WCAG 1.4.1): the series can be told apart without seeing colours. The legend shows the same marks.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#chart-radar"
+        }
+      ]
+    },
+    {
+      "name": "sav-chart-line",
+      "description": {
+        "kind": "markdown",
+        "value": "Values over time as a filled area or a line only: smooth curves, points, stacked areas."
+      },
+      "attributes": [
+        {
+          "name": "data",
+          "description": "{ labels: [...], series: [{ name, values }] }"
+        },
+        {
+          "name": "label",
+          "description": "The name of the chart (screen readers, and the table under it)."
+        },
+        {
+          "name": "height"
+        },
+        {
+          "name": "type",
+          "description": "Default area.",
+          "values": [
+            {
+              "name": "area"
+            },
+            {
+              "name": "line"
+            }
+          ]
+        },
+        {
+          "name": "smooth",
+          "description": "Curves instead of straight segments.",
+          "valueSet": "v"
+        },
+        {
+          "name": "points",
+          "description": "A dot on every value.",
+          "valueSet": "v"
+        },
+        {
+          "name": "stacked",
+          "description": "Areas on top of each other.",
+          "valueSet": "v"
+        },
+        {
+          "name": "max"
+        },
+        {
+          "name": "min",
+          "description": "The lowest value of the axis (default 0)."
+        },
+        {
+          "name": "patterns",
+          "description": "Every series after the first gets a dashed line, and every series its own point shape (circle, square, triangle…) (WCAG 1.4.1): the series can be told apart without seeing colours. The legend shows the same marks.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#chart-line"
+        }
+      ]
+    },
+    {
+      "name": "sav-chart-activity",
+      "description": {
+        "kind": "markdown",
+        "value": "A calendar heatmap: one column per week, a square per day, darker when the value (1–100) is higher. Good for streaks, contributions, workouts."
+      },
+      "attributes": [
+        {
+          "name": "data",
+          "description": "{ '2026-11-16': 40, … } or [{ date, value }] — values 0–100."
+        },
+        {
+          "name": "label",
+          "description": "The name of the chart (screen readers, and the table under it)."
+        },
+        {
+          "name": "start",
+          "description": "Period (default: the last 12 months)."
+        },
+        {
+          "name": "end",
+          "description": "Period (default: the last 12 months)."
+        },
+        {
+          "name": "levels",
+          "description": "Colour steps (default 5)."
+        },
+        {
+          "name": "week-start",
+          "description": "Sunday or Monday (default 1).",
+          "values": [
+            {
+              "name": "0"
+            },
+            {
+              "name": "1"
+            }
+          ]
+        },
+        {
+          "name": "locale",
+          "description": "Month and day names."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#chart-activity"
+        }
+      ]
+    },
+    {
+      "name": "sav-chart-map",
+      "description": {
+        "kind": "markdown",
+        "value": "The world coloured by value (a choropleth), or with some countries highlighted; it can zoom on one or more countries. Countries are named in the page language; a click tells which one.\n\nEvents: sav-country."
+      },
+      "attributes": [
+        {
+          "name": "data",
+          "description": "{ \"IT\": 40, \"FRA\": 12 } — alpha-2 or alpha-3 keys."
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "height"
+        },
+        {
+          "name": "focus",
+          "description": "Zoom on these countries."
+        },
+        {
+          "name": "highlight",
+          "description": "Countries filled with the main colour (without values)."
+        },
+        {
+          "name": "antarctica",
+          "description": "Show Antarctica (hidden by default).",
+          "valueSet": "v"
+        },
+        {
+          "name": "levels",
+          "description": "Colour steps (default 5)."
+        },
+        {
+          "name": "locale",
+          "description": "Language of the country names."
+        },
+        {
+          "name": "max"
+        },
+        {
+          "name": "region",
+          "description": "The continent to show: the map frames it and dims the rest of the world (default world).",
+          "values": [
+            {
+              "name": "world"
+            },
+            {
+              "name": "europe"
+            },
+            {
+              "name": "africa"
+            },
+            {
+              "name": "asia"
+            },
+            {
+              "name": "north-america"
+            },
+            {
+              "name": "south-america"
+            },
+            {
+              "name": "oceania"
+            },
+            {
+              "name": "antarctica"
+            }
+          ]
+        },
+        {
+          "name": "by",
+          "description": "continent: data and highlight name continents ({\"europe\": 40, \"north-america\": 25}) and each continent is one area, with one colour, one name and one value (default country).",
+          "values": [
+            {
+              "name": "country"
+            },
+            {
+              "name": "continent"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#chart-map"
+        }
+      ]
+    },
+    {
+      "name": "sav-breadcrumb-item",
+      "description": {
+        "kind": "markdown",
+        "value": ""
+      },
+      "attributes": [
+        {
+          "name": "href"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ]
+    },
+    {
+      "name": "sav-breadcrumb",
+      "description": {
+        "kind": "markdown",
+        "value": "Shows where the page sits in the site. The current page (the last item) is highlighted the way the style says: a tint in Soft, a leaning tile in Tilt, an underline in Sharp, an inked block in Brutal, glass in Glass. Long paths can fold the middle behind “…”."
+      },
+      "attributes": [
+        {
+          "name": "max-items",
+          "description": "Longer paths show the first item, “…” (click to open) and the last ones."
+        },
+        {
+          "name": "separator",
+          "description": "On the breadcrumb; default a chevron."
+        },
+        {
+          "name": "auto-text",
+          "description": "The current page is black or white, whichever is readable on its highlight (WCAG AA, at least 4.5:1), also with your own colours.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#breadcrumb"
+        }
+      ]
+    },
+    {
+      "name": "sav-copy-button",
+      "description": {
+        "kind": "markdown",
+        "value": "Copies text to the clipboard and confirms with a check mark.\n\nEvents: sav-copy, sav-error."
+      },
+      "attributes": [
+        {
+          "name": "value",
+          "description": "Text to copy."
+        },
+        {
+          "name": "from",
+          "description": "Copies the value or text of the element with this id."
+        },
+        {
+          "name": "size",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#copy-button"
+        }
+      ]
+    },
+    {
+      "name": "sav-favourite-button",
+      "description": {
+        "kind": "markdown",
+        "value": "A toggle for favourites, likes and bookmarks: a star, a heart or a bookmark that fills with its colour when pressed.\n\nEvents: sav-change, change."
+      },
+      "attributes": [
+        {
+          "name": "icon",
+          "description": "Default star. The filled colour: yellow, red or blue.",
+          "values": [
+            {
+              "name": "star"
+            },
+            {
+              "name": "heart"
+            },
+            {
+              "name": "bookmark"
+            }
+          ]
+        },
+        {
+          "name": "pressed",
+          "description": "On (filled).",
+          "valueSet": "v"
+        },
+        {
+          "name": "disabled",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "Name for screen readers when there is no text. Default \"Favourite\", \"Like\" or \"Bookmark\"."
+        },
+        {
+          "name": "size",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
+        },
+        {
+          "name": "appearance",
+          "description": "No border and no background."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#favourite-button"
+        }
+      ]
+    },
+    {
+      "name": "sav-code",
+      "description": {
+        "kind": "markdown",
+        "value": "Used with sav-code-block: Code."
+      },
+      "attributes": [
+        {
+          "name": "language",
+          "description": "Highlighting and the label in the header.",
+          "values": [
+            {
+              "name": "html"
+            },
+            {
+              "name": "css"
+            },
+            {
+              "name": "js"
+            },
+            {
+              "name": "ts"
+            },
+            {
+              "name": "json"
+            },
+            {
+              "name": "php"
+            },
+            {
+              "name": "python"
+            },
+            {
+              "name": "bash"
+            },
+            {
+              "name": "sql"
+            },
+            {
+              "name": "text"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#code"
+        }
+      ]
+    },
+    {
+      "name": "sav-code-block",
+      "description": {
+        "kind": "markdown",
+        "value": "Code with syntax highlighting: a block with its language, optional file name, copy button and line numbers (they are never copied), or a short piece inside a sentence.\n\nEvents: sav-copy."
+      },
+      "attributes": [
+        {
+          "name": "language",
+          "description": "Highlighting and the label in the header.",
+          "values": [
+            {
+              "name": "html"
+            },
+            {
+              "name": "css"
+            },
+            {
+              "name": "js"
+            },
+            {
+              "name": "ts"
+            },
+            {
+              "name": "json"
+            },
+            {
+              "name": "php"
+            },
+            {
+              "name": "python"
+            },
+            {
+              "name": "bash"
+            },
+            {
+              "name": "sql"
+            },
+            {
+              "name": "text"
+            }
+          ]
+        },
+        {
+          "name": "filename",
+          "description": "Shown next to the language."
+        },
+        {
+          "name": "label",
+          "description": "Replaces the language name in the header."
+        },
+        {
+          "name": "highlight",
+          "description": "Lines to highlight."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#code"
+        }
+      ]
+    },
+    {
+      "name": "sav-pagination",
+      "description": {
+        "kind": "markdown",
+        "value": "Page numbers for long lists and tables: always the first and the last, the pages around the current one and “…” in between, previous and next. The current page is highlighted like the breadcrumb, by style. Links (href=\"?page={page}\") or buttons that fire sav-page.\n\nEvents: sav-page, change."
+      },
+      "attributes": [
+        {
+          "name": "page",
+          "description": "The current page, from 1."
+        },
+        {
+          "name": "pages",
+          "description": "How many pages; or give total and page-size."
+        },
+        {
+          "name": "total",
+          "description": "Number of items and items per page (default 10)."
+        },
+        {
+          "name": "page-size",
+          "description": "Number of items and items per page (default 10)."
+        },
+        {
+          "name": "siblings",
+          "description": "Pages shown on each side of the current one (default 1)."
+        },
+        {
+          "name": "href",
+          "description": "Turns pages into links; {page} is replaced with the number."
+        },
+        {
+          "name": "appearance",
+          "description": "simple: only ‹ “3 of 12” ›.",
+          "values": [
+            {
+              "name": "numbers"
+            },
+            {
+              "name": "simple"
+            }
+          ]
+        },
+        {
+          "name": "label",
+          "description": "Name of the navigation (default “Pages”)."
+        },
+        {
+          "name": "labels",
+          "description": "Writes Previous and Next next to the arrows.",
+          "valueSet": "v"
+        },
+        {
+          "name": "size",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#pagination"
+        }
+      ]
+    },
+    {
+      "name": "sav-steps",
+      "description": {
+        "kind": "markdown",
+        "value": "The steps of a task — sign-up, checkout, a set-up: the done ones with a tick and a coloured line, the current one marked, the next ones waiting. Across or down; with clickable people go back to a step already done. The markers take the shape and lean of the style.\n\nEvents: sav-step, change."
+      },
+      "attributes": [
+        {
+          "name": "current",
+          "description": "The step you are on, from 1 (steps before it are done; one past the last means all done)."
+        },
+        {
+          "name": "orientation",
+          "values": [
+            {
+              "name": "horizontal"
+            },
+            {
+              "name": "vertical"
+            }
+          ]
+        },
+        {
+          "name": "clickable",
+          "description": "Steps already done can be clicked to go back.",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "Name of the list (default “Steps”)."
+        },
+        {
+          "name": "auto-text",
+          "description": "The number or tick of the done, current and failed steps is black or white, whichever is readable on its marker (WCAG AA, at least 4.5:1), also with your own colours.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#steps"
+        }
+      ]
+    },
+    {
+      "name": "sav-step",
+      "description": {
+        "kind": "markdown",
+        "value": "Used with sav-steps: Steps."
+      },
+      "attributes": [
+        {
+          "name": "label",
+          "description": "Name of the list (default “Steps”)."
+        },
+        {
+          "name": "description",
+          "description": "On sav-step; status=\"error\" marks a step that went wrong."
+        },
+        {
+          "name": "icon",
+          "description": "On sav-step; status=\"error\" marks a step that went wrong."
+        },
+        {
+          "name": "status",
+          "description": "On sav-step; status=\"error\" marks a step that went wrong."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#steps"
+        }
+      ]
+    },
+    {
+      "name": "sav-level-path",
+      "description": {
+        "kind": "markdown",
+        "value": "The map of a course, as in learning apps and games: levels on a winding line. The ones done are coloured, with a tick or their icon and their stars; the current one breathes and says what to do (Start); the next ones are locked. The nodes take the shape of the style: round, square, a leaning tile in Tilt. A heading, a divider or a card inside starts a new stretch, across the whole width.\n\nEvents: sav-select, sav-locked."
+      },
+      "attributes": [
+        {
+          "name": "current",
+          "description": "The level the learner is on, from 1: the ones before it are done, the ones after it locked. One past the last: all done."
+        },
+        {
+          "name": "open",
+          "description": "The levels after the current one are open (outlined) instead of locked.",
+          "valueSet": "v"
+        },
+        {
+          "name": "wave",
+          "description": "How far the line winds left and right (default md; it never leaves the width of the path).",
+          "values": [
+            {
+              "name": "none"
+            },
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            },
+            {
+              "name": "px"
+            }
+          ]
+        },
+        {
+          "name": "label",
+          "description": "Name of the path for screen readers (default “Levels”)."
+        },
+        {
+          "name": "current-label",
+          "description": "The bubble over the current level (default “Start”; empty: no bubble)."
+        },
+        {
+          "name": "no-line",
+          "description": "No line between the levels.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#level-path"
+        }
+      ]
+    },
+    {
+      "name": "sav-level",
+      "description": {
+        "kind": "markdown",
+        "value": "Used with sav-level-path: Level path."
+      },
+      "attributes": [
+        {
+          "name": "label",
+          "description": "Name of the path for screen readers (default “Levels”)."
+        },
+        {
+          "name": "icon",
+          "description": "On sav-level: its name; its icon (otherwise a tick when done, the number when not); stars from 0 to 3 (shown when the attribute is there); milestone makes it bigger; status (done · current · locked · open) overrides what current says; variant its colour; href makes it a link; value goes in the events."
+        },
+        {
+          "name": "href",
+          "description": "On sav-level: its name; its icon (otherwise a tick when done, the number when not); stars from 0 to 3 (shown when the attribute is there); milestone makes it bigger; status (done · current · locked · open) overrides what current says; variant its colour; href makes it a link; value goes in the events."
+        },
+        {
+          "name": "target",
+          "description": "On sav-level: its name; its icon (otherwise a tick when done, the number when not); stars from 0 to 3 (shown when the attribute is there); milestone makes it bigger; status (done · current · locked · open) overrides what current says; variant its colour; href makes it a link; value goes in the events."
+        },
+        {
+          "name": "value",
+          "description": "On sav-level: its name; its icon (otherwise a tick when done, the number when not); stars from 0 to 3 (shown when the attribute is there); milestone makes it bigger; status (done · current · locked · open) overrides what current says; variant its colour; href makes it a link; value goes in the events."
+        },
+        {
+          "name": "stars",
+          "description": "On sav-level: its name; its icon (otherwise a tick when done, the number when not); stars from 0 to 3 (shown when the attribute is there); milestone makes it bigger; status (done · current · locked · open) overrides what current says; variant its colour; href makes it a link; value goes in the events."
+        },
+        {
+          "name": "status",
+          "description": "On sav-level: its name; its icon (otherwise a tick when done, the number when not); stars from 0 to 3 (shown when the attribute is there); milestone makes it bigger; status (done · current · locked · open) overrides what current says; variant its colour; href makes it a link; value goes in the events."
+        },
+        {
+          "name": "milestone",
+          "description": "On sav-level: its name; its icon (otherwise a tick when done, the number when not); stars from 0 to 3 (shown when the attribute is there); milestone makes it bigger; status (done · current · locked · open) overrides what current says; variant its colour; href makes it a link; value goes in the events."
+        },
+        {
+          "name": "variant",
+          "description": "On sav-level: its name; its icon (otherwise a tick when done, the number when not); stars from 0 to 3 (shown when the attribute is there); milestone makes it bigger; status (done · current · locked · open) overrides what current says; variant its colour; href makes it a link; value goes in the events."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#level-path"
+        }
+      ]
+    },
+    {
+      "name": "sav-stat",
+      "description": {
+        "kind": "markdown",
+        "value": "A number that matters, for dashboards: its name, the value, how it changed — green when it goes the good way, red when not (invert for numbers that should go down) — a caption and a small trend line.\n\nSlots: (default)."
+      },
+      "attributes": [
+        {
+          "name": "label",
+          "description": "The name and the number (written as you want it: 48,200 or 1.2M)."
+        },
+        {
+          "name": "value",
+          "description": "The name and the number (written as you want it: 48,200 or 1.2M)."
+        },
+        {
+          "name": "unit",
+          "description": "Before and after the number: € , %, s…"
+        },
+        {
+          "name": "prefix",
+          "description": "Before and after the number: € , %, s…"
+        },
+        {
+          "name": "change",
+          "description": "How it changed: +12%, −4, 0%; the sign decides up or down."
+        },
+        {
+          "name": "trend",
+          "description": "Overrides what the sign of change says.",
+          "values": [
+            {
+              "name": "up"
+            },
+            {
+              "name": "down"
+            },
+            {
+              "name": "flat"
+            }
+          ]
+        },
+        {
+          "name": "invert",
+          "description": "Going down is good (load time, refunds): down is green, up is red.",
+          "valueSet": "v"
+        },
+        {
+          "name": "caption",
+          "description": "A short note: vs last month."
+        },
+        {
+          "name": "icon",
+          "description": "icon name"
+        },
+        {
+          "name": "data",
+          "description": "Numbers for the trend line, separated by commas."
+        },
+        {
+          "name": "appearance",
+          "values": [
+            {
+              "name": "card"
+            },
+            {
+              "name": "plain"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#stat"
+        }
+      ]
+    },
+    {
+      "name": "sav-empty-state",
+      "description": {
+        "kind": "markdown",
+        "value": "What to show when there is nothing yet — no results, an empty inbox, a new project: a drawing made of the icon on leaning tiles (they lean the way the style does), a heading, a line of text and what to do next.\n\nSlots: (default), image, text."
+      },
+      "attributes": [
+        {
+          "name": "icon",
+          "description": "Drawn on the leaning tiles (default inbox)."
+        },
+        {
+          "name": "heading",
+          "description": "The title and the line under it."
+        },
+        {
+          "name": "text",
+          "description": "The title and the line under it."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#empty-state"
+        }
+      ]
+    },
+    {
+      "name": "sav-popover",
+      "description": {
+        "kind": "markdown",
+        "value": "A panel next to a button with anything inside — text, a small form, a list. A click on the trigger opens it, Esc or a click outside closes it, and the focus goes into the panel and back. Bigger than a tooltip or an info tip, lighter than a dialog; it leans in Tilt and turns to glass in Glass.\n\nSlots: trigger, (default).\n\nEvents: sav-show · sav-hide."
+      },
+      "attributes": [
+        {
+          "name": "heading",
+          "description": "A title at the top of the panel (also its name for screen readers)."
+        },
+        {
+          "name": "no-close",
+          "description": "No × button (Esc and a click outside still close it).",
+          "valueSet": "v"
+        },
+        {
+          "name": "label",
+          "description": "Name for screen readers when there is no heading."
+        },
+        {
+          "name": "placement",
+          "description": "Where the panel opens (it flips when there is no room). Default bottom-start.",
+          "values": [
+            {
+              "name": "bottom-start"
+            },
+            {
+              "name": "bottom"
+            },
+            {
+              "name": "bottom-end"
+            },
+            {
+              "name": "top-start"
+            },
+            {
+              "name": "top"
+            },
+            {
+              "name": "top-end"
+            },
+            {
+              "name": "left"
+            },
+            {
+              "name": "right"
+            },
+            {
+              "name": "right-start"
+            }
+          ]
+        },
+        {
+          "name": "sheet-on-mobile",
+          "description": "On phones the content opens in an action sheet (sav-action-sheet), titled by the heading or the label.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#popover"
+        }
+      ]
+    },
+    {
+      "name": "sav-timeline",
+      "description": {
+        "kind": "markdown",
+        "value": "Things that happened, in order: an order on its way, the history of a document, the steps of a project. Each item has a time, a heading and any content, on a line with a dot or an icon — coloured with a variant; the dots take the shape of the style.\n\nSlots: (default)."
+      },
+      "attributes": [
+        {
+          "name": "label",
+          "description": "Name of the list for screen readers."
+        },
+        {
+          "name": "auto-text",
+          "description": "The icons in the coloured dots are black or white, whichever is readable on the dot (WCAG AA, at least 4.5:1), also with your own colours.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#timeline"
+        }
+      ]
+    },
+    {
+      "name": "sav-timeline-item",
+      "description": {
+        "kind": "markdown",
+        "value": "Used with sav-timeline: Timeline."
+      },
+      "attributes": [
+        {
+          "name": "time",
+          "description": "On sav-timeline-item: datetime is the machine date behind the written time; variant colours the dot."
+        },
+        {
+          "name": "heading",
+          "description": "On sav-timeline-item: datetime is the machine date behind the written time; variant colours the dot."
+        },
+        {
+          "name": "icon",
+          "description": "On sav-timeline-item: datetime is the machine date behind the written time; variant colours the dot."
+        },
+        {
+          "name": "variant",
+          "description": "On sav-timeline-item: datetime is the machine date behind the written time; variant colours the dot."
+        },
+        {
+          "name": "datetime",
+          "description": "On sav-timeline-item: datetime is the machine date behind the written time; variant colours the dot."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#timeline"
+        }
+      ]
+    },
+    {
+      "name": "sav-tree",
+      "description": {
+        "kind": "markdown",
+        "value": "Items inside items that open and close — folders and files, sections and pages. The arrow keys move, → opens or goes in, ← closes or goes to the parent, Enter chooses. The chosen item is highlighted like the current page of the breadcrumb.\n\nEvents: sav-select, sav-toggle."
+      },
+      "attributes": [
+        {
+          "name": "label",
+          "description": "Name of the tree for screen readers."
+        },
+        {
+          "name": "selectable",
+          "description": "Items with children can be chosen too (otherwise a click opens or closes them).",
+          "valueSet": "v"
+        },
+        {
+          "name": "auto-text",
+          "description": "The selected item is black or white, whichever is readable on its highlight (WCAG AA, at least 4.5:1), also with your own colours.",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#tree"
+        }
+      ]
+    },
+    {
+      "name": "sav-tree-item",
+      "description": {
+        "kind": "markdown",
+        "value": "Used with sav-tree: Tree."
+      },
+      "attributes": [
+        {
+          "name": "label",
+          "description": "Name of the tree for screen readers."
+        },
+        {
+          "name": "icon",
+          "description": "On sav-tree-item; icon-open is the icon while it is open (an open folder)."
+        },
+        {
+          "name": "icon-open",
+          "description": "On sav-tree-item; icon-open is the icon while it is open (an open folder)."
+        },
+        {
+          "name": "expanded",
+          "description": "On sav-tree-item; icon-open is the icon while it is open (an open folder)."
+        },
+        {
+          "name": "selected",
+          "description": "On sav-tree-item; icon-open is the icon while it is open (an open folder)."
+        },
+        {
+          "name": "disabled",
+          "description": "On sav-tree-item; icon-open is the icon while it is open (an open folder).",
+          "valueSet": "v"
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#tree"
+        }
+      ]
+    },
+    {
+      "name": "sav-command",
+      "description": {
+        "kind": "markdown",
+        "value": "A search box over the page with everything you can do or open: type a few letters, move with the arrows, Enter. It opens with a shortcut from anywhere (⌘K on a Mac, Ctrl+K elsewhere), groups commands, shows their icons and shortcuts and highlights what matches.\n\nSlots: (default).\n\nEvents: sav-select, sav-show · sav-hide."
+      },
+      "attributes": [
+        {
+          "name": "placeholder",
+          "description": "Text in the empty search box."
+        },
+        {
+          "name": "hotkey",
+          "description": "The shortcut that opens and closes it: mod+k (⌘K on a Mac, Ctrl+K elsewhere), ctrl+p, alt+space…"
+        },
+        {
+          "name": "empty-label",
+          "description": "Text when nothing matches (default “Nothing found”)."
+        },
+        {
+          "name": "label",
+          "description": "Name for screen readers (default “Commands”)."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#command"
+        }
+      ]
+    },
+    {
+      "name": "sav-kbd",
+      "description": {
+        "kind": "markdown",
+        "value": "Keys to press, drawn as keycaps that follow the style: mod+K shows ⌘ K on a Mac and Ctrl K elsewhere; several shortcuts with commas, or “then” for one after the other. Screen readers hear “Control + K”."
+      },
+      "attributes": [
+        {
+          "name": "keys",
+          "description": "The keys, if not written inside: mod+K, shift+enter, G then I. mod is ⌘ on a Mac and Ctrl elsewhere."
+        },
+        {
+          "name": "size",
+          "values": [
+            {
+              "name": "sm"
+            },
+            {
+              "name": "md"
+            },
+            {
+              "name": "lg"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#kbd"
+        }
+      ]
+    },
+    {
+      "name": "sav-zoom",
+      "description": {
+        "kind": "markdown",
+        "value": "A zoom control: “−”, the percentage, “+”. A click on the percentage goes back to 100%. With for it zooms an element of the page by itself; otherwise listen to change.\n\nEvents: input · change, sav-zoom."
+      },
+      "attributes": [
+        {
+          "name": "value",
+          "description": "The zoom in % (default 100)."
+        },
+        {
+          "name": "min",
+          "description": "The lowest and highest zoom (default 25 and 200)."
+        },
+        {
+          "name": "max",
+          "description": "The lowest and highest zoom (default 25 and 200)."
+        },
+        {
+          "name": "step",
+          "description": "How much “−” and “+” change it; the value lands on its multiples (default 10)."
+        },
+        {
+          "name": "reset",
+          "description": "Where a click on the percentage goes back to (default 100)."
+        },
+        {
+          "name": "for",
+          "description": "The id of an element to zoom by itself (CSS zoom)."
+        },
+        {
+          "name": "label",
+          "description": "Names for screen readers (default \"Zoom\", \"Back to 100%\", \"Zoom out\", \"Zoom in\")."
+        },
+        {
+          "name": "reset-label",
+          "description": "Names for screen readers (default \"Zoom\", \"Back to 100%\", \"Zoom out\", \"Zoom in\")."
+        },
+        {
+          "name": "decrease-label",
+          "description": "Names for screen readers (default \"Zoom\", \"Back to 100%\", \"Zoom out\", \"Zoom in\")."
+        },
+        {
+          "name": "increase-label",
+          "description": "Names for screen readers (default \"Zoom\", \"Back to 100%\", \"Zoom out\", \"Zoom in\")."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#zoom"
+        }
+      ]
+    },
+    {
+      "name": "sav-relative-time",
+      "description": {
+        "kind": "markdown",
+        "value": "A moment written the way people say it — “3 minutes ago”, “yesterday”, “in 2 weeks” — in the page language, and kept up to date while the page is open; the full date shows on hover. Or the date itself with format."
+      },
+      "attributes": [
+        {
+          "name": "datetime",
+          "description": "The moment: a date (2026-11-19T10:30, with or without time) or milliseconds since 1970. Empty: now."
+        },
+        {
+          "name": "locale",
+          "description": "Language (default the page language)."
+        },
+        {
+          "name": "format",
+          "description": "Default relative (“3 minutes ago”).",
+          "values": [
+            {
+              "name": "relative"
+            },
+            {
+              "name": "date"
+            },
+            {
+              "name": "datetime"
+            }
+          ]
+        },
+        {
+          "name": "numeric",
+          "description": "auto says “yesterday”, always says “1 day ago”.",
+          "values": [
+            {
+              "name": "auto"
+            },
+            {
+              "name": "always"
+            }
+          ]
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#relative-time"
+        }
+      ]
+    },
+    {
+      "name": "sav-infinite-scroll",
+      "description": {
+        "kind": "markdown",
+        "value": "Loads more as you reach the end of a list. When the end comes near it fires sav-load; you add the items and call done() — or done(false) when there is nothing more, or fail() on an error. Meanwhile a spinner (the style’s own), at the end a line, on an error “Try again”. It watches the page, or itself when it scrolls; mode=\"button\" waits for a “Load more” button instead.\n\nEvents: sav-load."
+      },
+      "attributes": [
+        {
+          "name": "threshold",
+          "description": "How many pixels before the end it starts loading (default 300)."
+        },
+        {
+          "name": "mode",
+          "description": "auto loads by itself near the end (default); button waits for “Load more”.",
+          "values": [
+            {
+              "name": "auto"
+            },
+            {
+              "name": "button"
+            }
+          ]
+        },
+        {
+          "name": "end-label",
+          "description": "The texts: “Loading…”, “Load more”, “That’s all”, “It did not load.”"
+        },
+        {
+          "name": "more-label",
+          "description": "The texts: “Loading…”, “Load more”, “That’s all”, “It did not load.”"
+        },
+        {
+          "name": "loading-label",
+          "description": "The texts: “Loading…”, “Load more”, “That’s all”, “It did not load.”"
+        },
+        {
+          "name": "error-label",
+          "description": "The texts: “Loading…”, “Load more”, “That’s all”, “It did not load.”"
+        },
+        {
+          "name": "retry-label",
+          "description": "The text of the Try again button (default \"Try again\")."
+        },
+        {
+          "name": "animation"
+        },
+        {
+          "name": "animation-duration"
+        }
+      ],
+      "references": [
+        {
+          "name": "SavComponents docs",
+          "url": "https://www.savcomponents.com/#infinite-scroll"
+        }
+      ]
+    }
+  ]
+}

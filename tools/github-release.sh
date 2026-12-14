@@ -1,6 +1,7 @@
 #!/bin/sh
 # SavComponents — publishes every released version (v/<version>/) as a GitHub release: the tag v<version>, a zip of the library
-# (sav.css, sav.js, their minified copies when the release has them, LICENSE, NOTICE, README.md) and the notes of that version from CHANGELOG.md. A version that already has a release is
+# (sav.css, sav.js, their minified copies and the editor files when the release has them, LICENSE, NOTICE, README.md) and the
+# notes of that version from CHANGELOG.md. A version that already has a release is
 # skipped, so it can run again and again. The tag and the zip use the last commit that changed v/<version>/: the files as the
 # site serves them (some early versions were fixed after their first commit), not the newest commit of the repository.
 #   sh tools/github-release.sh            run by .github/workflows/release.yml after every push to main that touches v/
@@ -29,6 +30,8 @@ for VERSION in $VERSIONS; do
   git show "$COMMIT:v/$VERSION/sav.js" > "$DIR/sav.js"
   # the minified copies, in the releases that have them (1.3.16 and later)
   for F in sav.min.css sav.min.js; do git show "$COMMIT:v/$VERSION/$F" > "$DIR/$F" 2>/dev/null || rm -f "$DIR/$F"; done
+  # editor support of that commit (1.3.16 and later): Custom Elements Manifest, VS Code custom data, TypeScript declarations
+  for F in custom-elements.json vscode.html-data.json sav.d.ts; do git show "$COMMIT:dist/$F" > "$DIR/$F" 2>/dev/null || rm -f "$DIR/$F"; done
   cp LICENSE NOTICE README.md "$DIR/"
   ZIP="$OUT/savcomponents-$VERSION.zip"
   (cd "$OUT" && zip -qr "savcomponents-$VERSION.zip" "savcomponents-$VERSION")
