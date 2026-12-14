@@ -29,6 +29,30 @@
       anything else, so a javascript: or data: link that came with the data never runs. */
   const safeHref = (u) => { try { const x = new URL(String(u), location.href); return /^(https?|mailto|tel):$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
 
+  /* ------------------------------------------------------------------ strict Content-Security-Policy and Trusted Types
+     All the HTML the components write goes through these helpers, never straight into innerHTML:
+     - with require-trusted-types-for 'script' it passes the library's own Trusted Types policy, "sav" (allow it with
+       trusted-types sav); the HTML is built in this file, with esc() on every value that comes from outside;
+     - style attributes become CSSOM declarations (el.style.cssText), which a policy without 'unsafe-inline' in style-src
+       still allows, so the components look the same with or without such a policy. */
+  const TT = (() => { try { return window.trustedTypes?.createPolicy('sav', { createHTML: (s) => s }) || null; } catch { return null; } })();
+  const trusted = (s) => (TT ? TT.createHTML(s) : s);
+  // style="…" inside a tag (values are escaped, so a quote never ends one early)
+  const STYLE_ATTR = /(<[a-zA-Z][\w-]*(?:\s[^<>]*?)?)\sstyle="/g;
+  const cssomHTML = (html) => { const s = String(html ?? ''); return s.includes('style="') ? s.replace(STYLE_ATTR, '$1 data-sav-style="') : s; };
+  const applyStyles = (root) => {
+    if (!root?.querySelectorAll) return;
+    for (const el of root.querySelectorAll('[data-sav-style]')) { el.style.cssText = el.getAttribute('data-sav-style'); el.removeAttribute('data-sav-style'); }
+  };
+  /** el.innerHTML = html, safely under a strict policy; returns html (like the assignment) */
+  const setHTML = (el, html) => { el.innerHTML = trusted(cssomHTML(html)); applyStyles(el instanceof HTMLTemplateElement ? el.content : el); return html; };
+  /** el.insertAdjacentHTML(where, html) */
+  const insertHTML = (el, where, html) => { el.insertAdjacentHTML(where, trusted(cssomHTML(html))); applyStyles(/^(beforebegin|afterend)$/i.test(where) ? el.parentNode : el); };
+  /** the nodes of some HTML, ready to insert */
+  const htmlFrag = (html) => { const t = document.createElement('template'); setHTML(t, html); return t.content; };
+  /** el.outerHTML = html */
+  const setOuter = (el, html) => { el.replaceWith(htmlFrag(html)); return html; };
+
   /* ------------------------------------------------------------------ words written by the components */
 
   /* A component writes its own words (Done, Today, Show password…) in the language of the page: the closest lang attribute,
@@ -678,7 +702,7 @@
   const SVG_ATTRS = new Set(['d', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'width', 'height', 'points', 'transform', 'fill', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'opacity']);
   /** Only plain shapes are kept from a fetched file: no scripts, links or styles. */
   function cleanSvg(text) {
-    const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+    const doc = new DOMParser().parseFromString(trusted(text), 'image/svg+xml');
     const out = [];
     const walk = (n) => {
       for (const c of n.children) {
@@ -713,8 +737,8 @@
     changed() { this.render(); }
     render() {
       const name = this.getAttribute('name') || '';
-      this.shadowRoot.innerHTML = svgRaw(name);
-      if (!ICONS[name] && name) Sav.loadIcon(name).then((svg) => { if (svg && this.getAttribute('name') === name) this.shadowRoot.innerHTML = svgRaw(name); });
+      setHTML(this.shadowRoot, svgRaw(name));
+      if (!ICONS[name] && name) Sav.loadIcon(name).then((svg) => { if (svg && this.getAttribute('name') === name) setHTML(this.shadowRoot, svgRaw(name)); });
       const label = this.getAttribute('label');
       if (label) { this.setAttribute('role', 'img'); this.setAttribute('aria-label', label); }
       else { this.removeAttribute('role'); this.setAttribute('aria-hidden', 'true'); }
@@ -828,7 +852,7 @@
       const tag = this.href ? 'a' : 'button';
       const ic = this.getAttribute('icon'), ice = this.getAttribute('icon-end');
       [ic, ice].forEach((n) => n && !ICONS[n] && Sav.loadIcon(n).then((svg) => svg && this.isConnected && this.render()));
-      this.shadowRoot.innerHTML = `<${tag} part="base" class="btn">${ic ? svgIcon(ic, 'ic') : ''}<slot name="prefix"></slot><span part="label" class="label"><slot></slot></span><slot name="suffix"></slot>${ice ? svgIcon(ice, 'ic') : ''}${this.caret ? svgIcon('chevron-down', 'caret') : ''}<sav-spinner class="spin" part="spinner" variant="current" aria-hidden="true"></sav-spinner></${tag}>`;
+      setHTML(this.shadowRoot, `<${tag} part="base" class="btn">${ic ? svgIcon(ic, 'ic') : ''}<slot name="prefix"></slot><span part="label" class="label"><slot></slot></span><slot name="suffix"></slot>${ice ? svgIcon(ice, 'ic') : ''}${this.caret ? svgIcon('chevron-down', 'caret') : ''}<sav-spinner class="spin" part="spinner" variant="current" aria-hidden="true"></sav-spinner></${tag}>`);
       this.$('slot:not([name])').addEventListener('slotchange', () => this.syncLabel());
       tiltWatch(this.$('.btn'));
       this.sync();
@@ -878,7 +902,7 @@
   class SavButtonGroup extends SavElement {
     static styles = `:host { display: inline-flex; vertical-align: middle; } .g { display: inline-flex; }`;
     connectedCallback() {
-      this.shadowRoot.innerHTML = '<div class="g" part="base" role="group"><slot></slot></div>';
+      setHTML(this.shadowRoot, '<div class="g" part="base" role="group"><slot></slot></div>');
       this.$('slot').addEventListener('slotchange', () => this.sync());
       const label = this.getAttribute('label');
       if (label) this.$('.g').setAttribute('aria-label', label);
@@ -977,7 +1001,7 @@
       /* forced colors: the background is gone, so the label gets a line; a dot is filled with the text colour */
       @media (forced-colors: active) { .b::before { border: 1px solid CanvasText; } :host([dot]) .b::before { forced-color-adjust: none; background: CanvasText; } }
     `];
-    connectedCallback() { if (!this.shadowRoot.firstChild) { this.shadowRoot.innerHTML = '<span class="b" part="base"><slot></slot></span>'; tiltWatch(this.$('.b')); } }
+    connectedCallback() { if (!this.shadowRoot.firstChild) { setHTML(this.shadowRoot, '<span class="b" part="base"><slot></slot></span>'); tiltWatch(this.$('.b')); } }
   }
   props(SavBadge, { variant: String, appearance: String, pill: Boolean, pulse: Boolean, dot: Boolean });
   define('sav-badge', SavBadge);
@@ -1028,7 +1052,7 @@
     static get observedAttributes() { return ['until', 'seen-key']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<span class="b" part="base">${svgIcon('sparkles', 'ic')}<span class="t" part="label"><slot>${esc(T(this, 'New'))}</slot></span></span>`;
+        setHTML(this.shadowRoot, `<span class="b" part="base">${svgIcon('sparkles', 'ic')}<span class="t" part="label"><slot>${esc(T(this, 'New'))}</slot></span></span>`);
         tiltWatch(this.$('.b'));
       }
       this.check();
@@ -1084,7 +1108,7 @@
     connectedCallback() { if (!this.shadowRoot.firstChild) this.render(); }
     changed(n) { if (n === 'removable') this.render(); }
     render() {
-      this.shadowRoot.innerHTML = `<span class="t" part="base"><slot name="prefix"></slot><span part="content"><slot></slot></span>${this.removable ? `<button class="x" part="remove-button" aria-label="${esc(this.getAttribute('remove-label') || T(this, 'Remove'))}">${svgIcon('x')}</button>` : ''}</span>`;
+      setHTML(this.shadowRoot, `<span class="t" part="base"><slot name="prefix"></slot><span part="content"><slot></slot></span>${this.removable ? `<button class="x" part="remove-button" aria-label="${esc(this.getAttribute('remove-label') || T(this, 'Remove'))}">${svgIcon('x')}</button>` : ''}</span>`);
       this.$('.x')?.addEventListener('click', () => { if (this.emit('sav-remove', {}, true)) this.remove(); });
       tiltWatch(this.$('.t'));
     }
@@ -1154,11 +1178,11 @@
     render() {
       const variant = this.variant || 'primary';
       const role = variant === 'danger' || variant === 'warning' ? 'alert' : 'status';
-      this.shadowRoot.innerHTML = `<div class="a" part="base" role="${role}">
+      setHTML(this.shadowRoot, `<div class="a" part="base" role="${role}">
         <span class="ic" part="icon"><slot name="icon">${svgIcon(VARIANT_ICON[variant] || 'info')}</slot></span>
         <div class="body" part="message"><div class="msg"><div class="h" part="heading"><slot name="heading"></slot><span class="ht"></span></div><slot></slot></div><div class="act" part="actions"><slot name="actions"></slot></div></div>
         ${this.closable ? `<button class="x" part="close-button" aria-label="${esc(this.getAttribute('close-label') || T(this, 'Close'))}">${svgIcon('x')}</button>` : ''}
-      </div>`;
+      </div>`);
       const heading = this.getAttribute('heading');
       this.$('.ht').textContent = heading || '';
       this.$('.a').classList.toggle('has-heading', !!heading || this.hasSlot('heading'));
@@ -1265,7 +1289,7 @@
       }
     `;
     connectedCallback() {
-      this.shadowRoot.innerHTML = '<slot></slot>';
+      setHTML(this.shadowRoot, '<slot></slot>');
       if (supportsPopover) { this.setAttribute('popover', 'manual'); }
     }
   }
@@ -1340,7 +1364,7 @@
     `;
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<div class="back" part="back"></div><div class="c" part="base"><div class="media" part="media"><slot name="media"></slot></div><div class="head" part="header"><slot name="header"></slot></div><div class="body" part="body"><slot></slot></div><div class="foot" part="footer"><slot name="footer"></slot></div></div>`;
+      setHTML(this.shadowRoot, `<div class="back" part="back"></div><div class="c" part="base"><div class="media" part="media"><slot name="media"></slot></div><div class="head" part="header"><slot name="header"></slot></div><div class="body" part="body"><slot></slot></div><div class="foot" part="footer"><slot name="footer"></slot></div></div>`);
       const sync = () => {
         const c = this.$('.c');
         c.classList.toggle('has-media', this.hasSlot('media'));
@@ -1403,12 +1427,12 @@
       const href = this.getAttribute('href');
       if (href !== null) {
         const target = this.getAttribute('target');
-        this.shadowRoot.innerHTML = `<a class="a" part="base" href="${esc(href)}"${target ? ` target="${esc(target)}"${target === '_blank' ? ' rel="noopener"' : ''}` : ''}><span class="sr">${name}</span><span class="in" aria-hidden="true">${inner}</span></a>`;
+        setHTML(this.shadowRoot, `<a class="a" part="base" href="${esc(href)}"${target ? ` target="${esc(target)}"${target === '_blank' ? ' rel="noopener"' : ''}` : ''}><span class="sr">${name}</span><span class="in" aria-hidden="true">${inner}</span></a>`);
       } else if (this.hasAttribute('button')) {
-        this.shadowRoot.innerHTML = `<button type="button" class="a" part="base"><span class="sr">${name}</span><span class="in" aria-hidden="true">${inner}</span></button>`;
-      } else this.shadowRoot.innerHTML = `<span class="a" part="base" role="img" aria-label="${name}">${inner}</span>`;
+        setHTML(this.shadowRoot, `<button type="button" class="a" part="base"><span class="sr">${name}</span><span class="in" aria-hidden="true">${inner}</span></button>`);
+      } else setHTML(this.shadowRoot, `<span class="a" part="base" role="img" aria-label="${name}">${inner}</span>`);
       const img = this.$('img');
-      if (img) img.onerror = () => { this.$('.ph').replaceWith(document.createRange().createContextualFragment(fallback)); };
+      if (img) img.onerror = () => { this.$('.ph').replaceWith(htmlFrag(fallback)); };
     }
   }
   props(SavAvatar, { image: String, label: String, initials: String, shape: String, size: String, variant: String, href: String, target: String, button: Boolean });
@@ -1445,10 +1469,10 @@
       if (this.shadowRoot.firstChild) return;
       this.setAttribute('role', 'progressbar');
       if (!this.hasAttribute('aria-label')) this.setAttribute('aria-label', this.getAttribute('label') || T(this, 'Loading'));
-      this.shadowRoot.innerHTML = `<span class="b" part="base">`
+      setHTML(this.shadowRoot, `<span class="b" part="base">`
         + `<svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><rect class="tr" x="2.5" y="2.5" width="19" height="19" rx="9.5"/><rect class="in" x="2.5" y="2.5" width="19" height="19" rx="9.5" pathLength="80"/></svg>`
         + `<svg class="tiles" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(10 12 12)"><rect class="t1" x="3.8" y="3.8" width="7.8" height="7.8"/><rect class="t2" x="13.2" y="3" width="7.8" height="7.8"/>`
-        + `<rect class="t3" x="12.4" y="12.4" width="7.8" height="7.8"/><rect class="t4" x="3.8" y="12.4" width="7.8" height="7.8"/></g></svg></span>`;
+        + `<rect class="t3" x="12.4" y="12.4" width="7.8" height="7.8"/><rect class="t4" x="3.8" y="12.4" width="7.8" height="7.8"/></g></svg></span>`);
     }
   }
   props(SavSpinner, { variant: String });
@@ -1477,7 +1501,7 @@
       @media (forced-colors: active) { .t { border: 1px solid CanvasText; } .i { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
     `];
     connectedCallback() {
-      if (!this.shadowRoot.firstChild) this.shadowRoot.innerHTML = `<div class="w"><div class="head" part="label"><span class="l"></span><span class="v"></span></div><div class="t" part="base" role="progressbar"><div class="i" part="indicator"><slot></slot></div></div></div>`;
+      if (!this.shadowRoot.firstChild) setHTML(this.shadowRoot, `<div class="w"><div class="head" part="label"><span class="l"></span><span class="v"></span></div><div class="t" part="base" role="progressbar"><div class="i" part="indicator"><slot></slot></div></div></div>`);
       this.sync();
     }
     changed() { this.sync(); }
@@ -1514,7 +1538,7 @@
       .lab { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: calc(var(--size) * .24); font-weight: var(--sav-font-weight-bold); font-variant-numeric: tabular-nums; color: var(--sav-color-text); }
     `];
     connectedCallback() {
-      if (!this.shadowRoot.firstChild) this.shadowRoot.innerHTML = `<svg viewBox="0 0 100 100" part="base" role="progressbar"><rect class="tr" x="8" y="8" width="84" height="84" rx="42"/><rect class="in" x="8" y="8" width="84" height="84" rx="42" pathLength="100"/></svg><span class="lab" part="label"><slot></slot></span>`;
+      if (!this.shadowRoot.firstChild) setHTML(this.shadowRoot, `<svg viewBox="0 0 100 100" part="base" role="progressbar"><rect class="tr" x="8" y="8" width="84" height="84" rx="42"/><rect class="in" x="8" y="8" width="84" height="84" rx="42" pathLength="100"/></svg><span class="lab" part="label"><slot></slot></span>`);
       this.sync();
     }
     changed() { this.sync(); }
@@ -1546,7 +1570,7 @@
       if (this.shadowRoot.firstChild) return;
       this.setAttribute('role', 'separator');
       if (this.vertical) this.setAttribute('aria-orientation', 'vertical');
-      this.shadowRoot.innerHTML = '<div class="d" part="base"><slot></slot></div>';
+      setHTML(this.shadowRoot, '<div class="d" part="base"><slot></slot></div>');
       this.$('.d').classList.toggle('has-label', this.hasSlot());
     }
   }
@@ -1569,7 +1593,7 @@
       @keyframes sav-pulse-o { 50% { opacity: .45; } }
       @media (prefers-reduced-motion: reduce) { .s { animation: none !important; } }
     `;
-    connectedCallback() { if (!this.shadowRoot.firstChild) { this.shadowRoot.innerHTML = '<div class="s" part="base"></div>'; this.setAttribute('aria-hidden', 'true'); } }
+    connectedCallback() { if (!this.shadowRoot.firstChild) { setHTML(this.shadowRoot, '<div class="s" part="base"></div>'); this.setAttribute('aria-hidden', 'true'); } }
   }
   props(SavSkeleton, { shape: String, effect: String });
   define('sav-skeleton', SavSkeleton);
@@ -1587,7 +1611,7 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('in');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control">
+      setHTML(this.shadowRoot, `<div class="w" part="form-control">
         <label class="lbl" part="label" for="${id}"><slot name="label"></slot><span class="lbl-text"></span></label>
         <div class="box" part="base"><slot name="prefix"></slot>
           <input class="ctl" part="input" id="${id}">
@@ -1595,7 +1619,7 @@
           <button type="button" class="ibtn eye" part="password-toggle-button" aria-label="${esc(T(this, 'Show password'))}">${svgIcon('eye')}</button>
           <slot name="suffix"></slot></div>
         <div class="help" part="help-text" id="${id}-h"><slot name="help"></slot><span class="help-text"></span></div>
-      </div>`;
+      </div>`);
       const input = (this.native = this.$('input'));
       this._default = this.getAttribute('value') ?? '';
       input.value = this._default;
@@ -1611,7 +1635,7 @@
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
         const b = this.$('.eye');
-        b.innerHTML = svgIcon(show ? 'eye-off' : 'eye');
+        setHTML(b, svgIcon(show ? 'eye-off' : 'eye'));
         b.setAttribute('aria-label', show ? T(this, 'Hide password') : T(this, 'Show password'));
       });
       this.$$('slot').forEach((s) => s.addEventListener('slotchange', () => this.syncLabels(this.$('.w'))));
@@ -1709,7 +1733,7 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('nu');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control">
+      setHTML(this.shadowRoot, `<div class="w" part="form-control">
         <label class="lbl" part="label" for="${id}"><slot name="label"></slot><span class="lbl-text"></span></label>
         <div class="box" part="base">
           <button type="button" class="step minus" part="button decrease-button" tabindex="-1" aria-controls="${id}">${svgIcon('minus')}</button>
@@ -1719,7 +1743,7 @@
           <button type="button" class="step plus" part="button increase-button" tabindex="-1" aria-controls="${id}">${svgIcon('plus')}</button>
         </div>
         <div class="help" part="help-text" id="${id}-h"><slot name="help"></slot><span class="help-text"></span><span class="limits" part="limits" aria-live="polite"></span></div>
-      </div>`;
+      </div>`);
       const input = (this.native = this.$('input'));
       this._default = this.getAttribute('value') ?? '';
       input.value = this._default;
@@ -1971,7 +1995,7 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('co');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control">
+      setHTML(this.shadowRoot, `<div class="w" part="form-control">
         <label class="lbl" part="label" for="${id}"><slot name="label"></slot><span class="lbl-text"></span></label>
         <div class="box" part="base">
           <span class="sw" part="swatch"><input class="pick" type="color" tabindex="-1"><button type="button" class="swb" aria-haspopup="dialog" aria-expanded="false" aria-controls="${id}-p"></button></span>
@@ -1992,7 +2016,7 @@
           <div class="sws psw" role="group" aria-label="${esc(T(this, 'Suggested colours'))}"></div>
           <span class="sr" aria-live="polite"></span>
         </div>
-      </div>`;
+      </div>`);
       const text = (this.native = this.$('.ctl')), pick = this.$('.pick');
       this._default = this.norm(this.getAttribute('value')) || '';
       this._v = this._default;
@@ -2050,9 +2074,9 @@
       text.setAttribute('aria-describedby', this.$('.help').id);
       const list = (this.getAttribute('swatches') || '').split(/[\s,]+/).map((c) => this.norm(c)).filter(Boolean);
       const sw = list.map((c) => `<button type="button" data-c="${c}" style="--_v:${c}" aria-label="${c}" title="${c}" ${off ? 'disabled' : ''}></button>`).join('');
-      this.$('.sws').innerHTML = sw;
+      setHTML(this.$('.sws'), sw);
       // in the panel the suggestions show only when the field and its own are out of sight (compact, or the panel as a sheet)
-      this.$('.psw').innerHTML = sw;
+      setHTML(this.$('.psw'), sw);
       // the eyedropper: the browser's own (Chrome, Edge); where there is none, on Apple devices the system colour picker has one (Safari, Firefox)
       const eye = this.$('.eye'), own = typeof window.EyeDropper === 'function';
       const apple = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -2240,11 +2264,11 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('ta');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control">
+      setHTML(this.shadowRoot, `<div class="w" part="form-control">
         <label class="lbl" part="label" for="${id}"><slot name="label"></slot><span class="lbl-text"></span></label>
         <div class="box" part="base"><textarea class="ctl" part="textarea" id="${id}"></textarea></div>
         <div class="foot"><div class="help" part="help-text" id="${id}-h"><slot name="help"></slot><span class="help-text"></span></div><div class="count" part="counter" aria-live="polite"></div></div>
-      </div>`;
+      </div>`);
       const ta = (this.native = this.$('textarea'));
       this._default = this.getAttribute('value') ?? this.textContent.trim();
       ta.value = this._default;
@@ -2426,7 +2450,7 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('pk');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control">
+      setHTML(this.shadowRoot, `<div class="w" part="form-control">
         <label class="lbl" part="label" id="${id}-l"><slot name="label"></slot><span class="lbl-text"></span></label>
         <div class="box" part="base"><slot name="prefix"></slot>
           <button class="trigger" part="trigger" type="button" aria-haspopup="${this.constructor.popupRole}" aria-expanded="false" aria-labelledby="${id}-l ${id}-v"><span class="val" id="${id}-v"></span></button>
@@ -2435,7 +2459,7 @@
         </div>
         <div class="help" part="help-text"><slot name="help"></slot><span class="help-text"></span></div>
         <div class="pop float" part="popup" ${supportsPopover ? 'popover="auto"' : ''}><div class="sheet-head" part="sheet-header"><span class="sheet-title"></span><button class="done" type="button">${esc(T(this, 'Done'))}</button></div><div class="body" part="body"></div></div>
-      </div>`;
+      </div>`);
       this.native = this.$('.native');
       this.trigger = this.$('.trigger');
       this.pop = this.$('.pop');
@@ -2493,8 +2517,8 @@
     refresh() {
       const text = this.displayHtml();
       const v = this.$('.val');
-      if (text) v.innerHTML = text;
-      else v.innerHTML = `<span class="ph">${esc(this.getAttribute('placeholder') || '')}</span>`;
+      if (text) setHTML(v, text);
+      else setHTML(v, `<span class="ph">${esc(this.getAttribute('placeholder') || '')}</span>`);
       this.$('.box').classList.toggle('has-value', !!text);
       this.internals.setFormValue(this.formValue());
       if (this.required && !this.serialize()) this.internals.setValidity({ valueMissing: true }, T(this, 'Please choose a value.'), this.trigger);
@@ -2677,7 +2701,7 @@
       });
       html += `</div><div class="empty" hidden>${esc(this.getAttribute('empty-text') || T(this, 'No results'))}</div>`;
       const body = this.$('.body');
-      body.innerHTML = html;
+      setHTML(body, html);
       body.querySelectorAll('.opt').forEach((el) => tiltWatch(el));
       const list = body.querySelector('.list');
       list.addEventListener('click', (e) => { const el = e.target.closest('.opt'); if (el) this.pick(Number(el.dataset.i)); });
@@ -2740,7 +2764,7 @@
     syncAll() {
       const b = this.$('.all'); if (!b) return;
       const can = this.opts.filter((o) => !o.disabled).map((o) => o.value), all = can.length && can.every((v) => this._values.includes(v));
-      b.innerHTML = `${svgIcon(all ? 'x' : 'check')}<span>${esc(all ? this.getAttribute('clear-all-label') || T(this, 'Clear all') : this.getAttribute('select-all-label') || T(this, 'Select all'))}</span>`;
+      setHTML(b, `${svgIcon(all ? 'x' : 'check')}<span>${esc(all ? this.getAttribute('clear-all-label') || T(this, 'Clear all') : this.getAttribute('select-all-label') || T(this, 'Select all'))}</span>`);
     }
     pick(i) {
       const o = this.opts[i];
@@ -2787,7 +2811,7 @@
     syncNative() {
       const n = this.native; if (!n) return;
       n.multiple = this.multiple;
-      n.innerHTML = (this.multiple ? '' : `<option value="">${esc(this.getAttribute('placeholder') || '')}</option>`) + this.opts.map((o) => `<option value="${esc(o.value)}" ${o.disabled ? 'disabled' : ''}>${esc(o.label)}</option>`).join('');
+      setHTML(n, (this.multiple ? '' : `<option value="">${esc(this.getAttribute('placeholder') || '')}</option>`) + this.opts.map((o) => `<option value="${esc(o.value)}" ${o.disabled ? 'disabled' : ''}>${esc(o.label)}</option>`).join(''));
       this.toNative();
     }
     toNative() { if (this.native) for (const o of this.native.options) o.selected = this._values.includes(o.value); }
@@ -2834,7 +2858,7 @@
     connectedCallback() { this.render(); } changed() { this.render(); }
     render() {
       const code = (this.getAttribute('code') || '').toLowerCase(), label = this.getAttribute('label');
-      this.shadowRoot.innerHTML = flagUrl(code) ? `<img part="image" src="${flagUrl(code)}" alt="${esc(label ?? '')}" loading="lazy" decoding="async">` : '';
+      setHTML(this.shadowRoot, flagUrl(code) ? `<img part="image" src="${flagUrl(code)}" alt="${esc(label ?? '')}" loading="lazy" decoding="async">` : '');
       if (!label) this.setAttribute('aria-hidden', 'true'); else this.removeAttribute('aria-hidden');
     }
   }
@@ -3039,10 +3063,10 @@
       // datetime: hours and minutes under the calendar; choosing a day keeps the panel open, Done closes it
       const [hh, mi] = (this.time || this.nowTime()).split(':');
       const time = dt ? `<div class="tm"><span class="tm-l" id="tm-l">${esc(T(this, 'Time'))}</span><input class="hh" inputmode="numeric" maxlength="2" value="${hh}" aria-label="${esc(T(this, 'Hours'))}" aria-describedby="tm-l"><span class="colon" aria-hidden="true">:</span><input class="mi" inputmode="numeric" maxlength="2" value="${mi}" aria-label="${esc(T(this, 'Minutes'))}" aria-describedby="tm-l"></div>` : '';
-      this.$('.body').innerHTML = `<div class="cal-head"><button type="button" class="nav" data-nav="-1" aria-label="${esc(T(this, 'Previous'))}">${svgIcon('chevron-left')}</button>
+      setHTML(this.$('.body'), `<div class="cal-head"><button type="button" class="nav" data-nav="-1" aria-label="${esc(T(this, 'Previous'))}">${svgIcon('chevron-left')}</button>
         <button type="button" class="cal-title" ${this.view === 'years' ? 'disabled' : ''} aria-live="polite">${esc(title)}</button>
         <button type="button" class="nav" data-nav="1" aria-label="${esc(T(this, 'Next'))}">${svgIcon('chevron-right')}</button></div>${grid}${time}
-        <div class="foot"><button type="button" class="lnk" data-act="today">${esc(todayLabel)}</button>${this.hasAttribute('clearable') || !this.required ? `<button type="button" class="lnk" data-act="clear">${esc(T(this, 'Clear'))}</button>` : ''}${dt ? `<button type="button" class="lnk done" data-act="done">${esc(T(this, 'Done'))}</button>` : ''}</div>`;
+        <div class="foot"><button type="button" class="lnk" data-act="today">${esc(todayLabel)}</button>${this.hasAttribute('clearable') || !this.required ? `<button type="button" class="lnk" data-act="clear">${esc(T(this, 'Clear'))}</button>` : ''}${dt ? `<button type="button" class="lnk done" data-act="done">${esc(T(this, 'Done'))}</button>` : ''}</div>`);
       // the chosen one, else the day, month or year the calendar is on (not the first of the page)
       const focus = this.$('.cell.sel:not(:disabled)') || this.$(`.cell[data-k="${this.key(this.cur.y, this.cur.m, this.cur.d)}"]:not(:disabled)`)
         || this.$(`.cell[data-month="${this.cur.m}"]:not(:disabled)`) || this.$(`.cell[data-year="${this.cur.y}"]:not(:disabled)`) || this.$('.cell:not(.out):not(:disabled)');
@@ -3329,10 +3353,10 @@
       const hh = hours.map((x) => opt(!!this._v && hourOf(x) === h, `data-h="${hourOf(x)}"`, this.h12 ? x : pad(x), !this.hourMeetsRange(hourOf(x)))).join('');
       const mm = Array.from({ length: Math.ceil(60 / step) }, (_, i) => i * step).map((x) => opt(!!this._v && x === m, `data-m="${x}"`, pad(x), !!this._v && !this.inRange(`${pad(h)}:${pad(x)}`))).join('');
       const ap = this.h12 ? col(T(this, 'Morning or afternoon'), ['AM', 'PM'].map((x, i) => opt((i === 1) === pm, `data-ap="${i}"`, x)).join('')) : '';
-      this.$('.body').innerHTML = `<div class="cols-h" aria-hidden="true">${head(T(this, 'Hour'))}${head(T(this, 'Min'))}${this.h12 ? head(T(this, 'AM/PM')) : ''}</div>
+      setHTML(this.$('.body'), `<div class="cols-h" aria-hidden="true">${head(T(this, 'Hour'))}${head(T(this, 'Min'))}${this.h12 ? head(T(this, 'AM/PM')) : ''}</div>
         <div class="cols">${col(T(this, 'Hours'), hh)}${col(T(this, 'Minutes'), mm)}${ap}</div>
         ${this.hasAttribute('time-zone-select') ? `<div class="tzrow"><sav-select class="tzs" size="sm" searchable label="${esc(T(this, 'Time zone'))}" value="${esc(this.timeZone)}">${this.zoneOptions()}</sav-select></div>` : ''}
-        <div class="foot"><button type="button" class="lnk" data-act="now">${esc(T(this, 'Now'))}</button><button type="button" class="lnk" data-act="done">${esc(T(this, 'Done'))}</button></div>`;
+        <div class="foot"><button type="button" class="lnk" data-act="now">${esc(T(this, 'Now'))}</button><button type="button" class="lnk" data-act="done">${esc(T(this, 'Done'))}</button></div>`);
       // one Tab stop per column: its chosen time, else its first
       this.$$('.col').forEach((c) => { const t = c.querySelector('.t.sel:not(:disabled)') || c.querySelector('.t:not(:disabled)'); if (t) t.tabIndex = 0; });
       requestAnimationFrame(() => this.$$('.col .t.sel').forEach((b) => b.scrollIntoView({ block: 'center' })));
@@ -3480,7 +3504,7 @@
     static ROLE = 'checkbox';
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = this.template();
+      setHTML(this.shadowRoot, this.template());
       const input = (this.native = this.$('input'));
       this._default = this.hasAttribute('checked');
       input.checked = this._default;
@@ -3624,7 +3648,7 @@
     `];
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = '<span class="cb" part="back"></span><div class="row" part="base"><span class="media" part="media"><slot name="media"></slot></span><span class="dot" part="control"></span><span class="lb" part="label"><slot></slot><span class="desc" part="description"><slot name="description"></slot></span></span></div>';
+        setHTML(this.shadowRoot, '<span class="cb" part="back"></span><div class="row" part="base"><span class="media" part="media"><slot name="media"></slot></span><span class="dot" part="control"></span><span class="lb" part="label"><slot></slot><span class="desc" part="description"><slot name="description"></slot></span></span></div>');
         // cards: the picture and the line under the name show only when they are given
         const row = this.$('.row'), parts = () => { row.classList.toggle('has-media', this.hasSlot('media')); row.classList.toggle('has-desc', this.hasSlot('description')); };
         this.$$('slot[name]').forEach((sl) => sl.addEventListener('slotchange', parts));
@@ -3667,12 +3691,12 @@
     static get observedAttributes() { return [...FC, 'label', 'help', 'value', 'appearance', 'size', 'auto-text', 'mark', 'columns']; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<fieldset class="w" part="form-control" role="radiogroup">
+      setHTML(this.shadowRoot, `<fieldset class="w" part="form-control" role="radiogroup">
         <legend class="lbl" part="label"><slot name="label"></slot><span class="lbl-text"></span></legend>
         <div class="items" part="base"><slot></slot></div>
         <div class="help" part="help-text"><slot name="help"></slot><span class="help-text"></span></div>
         <input class="native" tabindex="-1" aria-hidden="true">
-      </fieldset>`;
+      </fieldset>`);
       this.native = this.$('.native');
       this._default = this.getAttribute('value') ?? '';
       this._value = this._default;
@@ -3795,12 +3819,12 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('rg');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control">
+      setHTML(this.shadowRoot, `<div class="w" part="form-control">
         <div class="head"><label class="lbl" part="label" for="${id}"><slot name="label"></slot><span class="lbl-text"></span></label><output class="out" part="value" for="${id}"></output></div>
         <div class="track" part="base"><input type="range" part="input" id="${id}"></div>
         <div class="ticks" part="labels"></div>
         <div class="help" part="help-text"><slot name="help"></slot><span class="help-text"></span></div>
-      </div>`;
+      </div>`);
       const i = (this.native = this.$('input'));
       i.addEventListener('input', () => this.onValue());
       i.addEventListener('change', () => this.emit('change'));
@@ -3819,7 +3843,7 @@
       i.disabled = this.isDisabled;
       this.syncLabels(this.$('.w'));
       const labels = this.getAttribute('labels');
-      this.$('.ticks').innerHTML = labels ? labels.split(',').map((l) => `<span>${esc(l.trim())}</span>`).join('') : '';
+      setHTML(this.$('.ticks'), labels ? labels.split(',').map((l) => `<span>${esc(l.trim())}</span>`).join('') : '');
       this.onValue();
     }
     onValue() {
@@ -3877,13 +3901,13 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('rd');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control" role="group" aria-labelledby="${id}-l">
+      setHTML(this.shadowRoot, `<div class="w" part="form-control" role="group" aria-labelledby="${id}-l">
         <div class="head"><label class="lbl" part="label" id="${id}-l" for="${id}-a"><slot name="label"></slot><span class="lbl-text"></span></label><output class="out" part="value"></output></div>
         <div class="track" part="base"><div class="rail" part="track"><div class="fill" part="fill"></div></div>
           <input type="range" class="a" part="input input-start" id="${id}-a" aria-describedby="${id}-h"><input type="range" class="b" part="input input-end" aria-describedby="${id}-h"></div>
         <div class="ticks" part="labels"></div>
         <div class="help" part="help-text" id="${id}-h"><slot name="help"></slot><span class="help-text"></span></div>
-      </div>`;
+      </div>`);
       const a = (this._a = this.$('.a')), b = (this._b = this.$('.b'));
       this.native = a;
       for (const [el, other] of [[a, b], [b, a]]) {
@@ -3937,7 +3961,7 @@
       b.setAttribute('aria-label', this.getAttribute('end-label') || T(this, 'End'));
       this.syncLabels(this.$('.w'));
       const labels = this.getAttribute('labels');
-      this.$('.ticks').innerHTML = labels ? labels.split(',').map((l) => `<span>${esc(l.trim())}</span>`).join('') : '';
+      setHTML(this.$('.ticks'), labels ? labels.split(',').map((l) => `<span>${esc(l.trim())}</span>`).join('') : '');
       this.onValue();
     }
     get gap() { return Math.max(0, Number(this.getAttribute('min-gap')) || 0); }
@@ -4027,9 +4051,9 @@
     static get observedAttributes() { return [...FC, 'label', 'aria-label', 'help', 'value', 'max', 'readonly']; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control"><div class="lbl" part="label"><slot name="label"></slot><span class="lbl-text"></span></div>
+      setHTML(this.shadowRoot, `<div class="w" part="form-control"><div class="lbl" part="label"><slot name="label"></slot><span class="lbl-text"></span></div>
         <div class="stars" part="base" role="slider" tabindex="0"></div>
-        <div class="help" part="help-text"><slot name="help"></slot><span class="help-text"></span></div></div>`;
+        <div class="help" part="help-text"><slot name="help"></slot><span class="help-text"></span></div></div>`);
       this._value = Number(this.getAttribute('value')) || 0;
       this._default = this._value;
       const stars = this.$('.stars');
@@ -4051,7 +4075,7 @@
     sync() {
       const stars = this.$('.stars'); if (!stars) return;
       const max = this.max || 5, icon = this.getAttribute('icon') || 'star';
-      stars.innerHTML = Array.from({ length: max }, (_, k) => `<span class="s" data-i="${k + 1}">${svgIcon(icon)}${svgIcon(icon, 'full')}</span>`).join('');
+      setHTML(stars, Array.from({ length: max }, (_, k) => `<span class="s" data-i="${k + 1}">${svgIcon(icon)}${svgIcon(icon, 'full')}</span>`).join(''));
       stars.tabIndex = this.isDisabled ? -1 : 0;
       stars.setAttribute('aria-valuemin', '0'); stars.setAttribute('aria-valuemax', String(max));
       // label shows a caption above the stars; aria-label only names them for screen readers (a rating next to a title, in a card…)
@@ -4112,7 +4136,7 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('tip');
-      this.shadowRoot.innerHTML = `<slot class="anchor"></slot><div class="tip float" part="body" role="tooltip" id="${id}" ${supportsPopover ? 'popover="manual"' : ''}><slot name="content"></slot><span class="txt"></span></div>`;
+      setHTML(this.shadowRoot, `<slot class="anchor"></slot><div class="tip float" part="body" role="tooltip" id="${id}" ${supportsPopover ? 'popover="manual"' : ''}><slot name="content"></slot><span class="txt"></span></div>`);
       this.sync();
       // already open (the pointer came back from the tooltip to the element, or the other way): it only stays open
       const show = () => { clearTimeout(this._h); if (this.open) return; clearTimeout(this._s); this._s = setTimeout(() => this.show(), this.delay ?? 150); };
@@ -4189,12 +4213,12 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('dlg');
-      this.shadowRoot.innerHTML = `<dialog part="panel" aria-labelledby="${id}"><span class="grab" part="handle" aria-hidden="true"></span>
+      setHTML(this.shadowRoot, `<dialog part="panel" aria-labelledby="${id}"><span class="grab" part="handle" aria-hidden="true"></span>
         <header class="head" part="header"><h2 class="title" part="title" id="${id}"><slot name="label"></slot><span class="lt"></span></h2><slot name="header-actions"></slot>
           <button class="x" part="close-button" aria-label="${esc(T(this, 'Close'))}">${svgIcon('x')}</button></header>
         <div class="body" part="body"><slot></slot></div>
         <footer class="foot" part="footer"><slot name="footer"></slot></footer>
-      </dialog>`;
+      </dialog>`);
       const d = (this.dlg = this.$('dialog'));
       tiltWatch(d);
       this.$('.x').addEventListener('click', () => this.requestClose('close-button'));
@@ -4372,7 +4396,7 @@
       super.connectedCallback();
       if (!first) return;
       const foot = this.$('.foot');
-      foot.insertAdjacentHTML('beforeend', '<sav-button class="cancel" part="cancel-button" appearance="outline" variant="neutral" block></sav-button>');
+      insertHTML(foot, 'beforeend', '<sav-button class="cancel" part="cancel-button" appearance="outline" variant="neutral" block></sav-button>');
       this.$('.cancel').addEventListener('click', () => this.requestClose('cancel'));
       const body = this.$('.body');
       body.addEventListener('scroll', () => this.$('.head').classList.toggle('scrolled', body.scrollTop > 2), { passive: true });
@@ -4396,7 +4420,7 @@
       if (style === 'text') { x.textContent = this.getAttribute('close-label') || T(this, 'Done'); x.removeAttribute('aria-label'); }
       else {
         const name = this.getAttribute('close-icon');
-        x.innerHTML = name && name !== 'x' ? `<sav-icon name="${esc(name)}"></sav-icon>` : svgIcon('x');
+        setHTML(x, name && name !== 'x' ? `<sav-icon name="${esc(name)}"></sav-icon>` : svgIcon('x'));
         x.setAttribute('aria-label', this.getAttribute('close-label') || T(this, 'Close'));
       }
       cancel.textContent = this.getAttribute('cancel-label') || T(this, 'Cancel');
@@ -4545,7 +4569,7 @@
     static styles = `:host { display: block; } :host(:not([active])) { display: none; } .p { padding: var(--sav-tab-padding, 1rem 0); }
       :host(:focus-visible) { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 2px; border-radius: var(--sav-radius-sm); }`;
     connectedCallback() {
-      if (!this.shadowRoot.firstChild) this.shadowRoot.innerHTML = '<div class="p" part="base"><slot></slot></div>';
+      if (!this.shadowRoot.firstChild) setHTML(this.shadowRoot, '<div class="p" part="base"><slot></slot></div>');
       this.setAttribute('role', 'tabpanel');
       if (!this.id) this.id = nextId('tabpanel');
       // Tab from the tabs reaches the panel, also when nothing inside it takes the focus (WAI-ARIA tabs pattern)
@@ -4698,7 +4722,7 @@
     connectedCallback() {
       this.syncVertical();
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = '<div class="wrap"><div class="rail" part="rail"><div class="nav" part="nav" role="tablist"></div><button type="button" class="fold" part="collapse-button"></button></div><div class="panels" part="panels"><slot></slot></div></div>';
+      setHTML(this.shadowRoot, '<div class="wrap"><div class="rail" part="rail"><div class="nav" part="nav" role="tablist"></div><button type="button" class="fold" part="collapse-button"></button></div><div class="panels" part="panels"><slot></slot></div></div>');
       this.$('.fold').addEventListener('click', () => (this.collapsed ? this.expand() : this.collapse()));
       this.$('slot').addEventListener('slotchange', () => this.build());
       this.$('.nav').addEventListener('keydown', (e) => this.onKey(e));
@@ -4723,7 +4747,7 @@
       const c = this.collapsed && this.vertical, end = this.end;
       const text = c ? this.getAttribute('expand-label') || T(this, 'Expand') : this.getAttribute('collapse-label') || T(this, 'Collapse');
       const edge = this.getAttribute('collapse-button') !== 'row'; // the handle on the border is the default; "row" puts a row at the bottom
-      b.innerHTML = `${svgIcon(edge ? ((c !== end) ? 'chevrons-right' : 'chevrons-left') : `panel-${end ? 'right' : 'left'}-${c ? 'open' : 'close'}`)}<span class="fold-t">${esc(text)}</span><span class="tip" aria-hidden="true">${esc(text)}</span>`;
+      setHTML(b, `${svgIcon(edge ? ((c !== end) ? 'chevrons-right' : 'chevrons-left') : `panel-${end ? 'right' : 'left'}-${c ? 'open' : 'close'}`)}<span class="fold-t">${esc(text)}</span><span class="tip" aria-hidden="true">${esc(text)}</span>`);
       b.setAttribute('aria-label', text);
       b.setAttribute('aria-expanded', String(!c));
     }
@@ -4749,7 +4773,7 @@
         const extra = `${A(t, 'level') === 'sub' ? '<span class="sd" aria-hidden="true"></span>' : ''}<span class="tip" aria-hidden="true">${esc(label)}</span>`; // collapsed: a dot for sub tabs, the name as tooltip
         return (place(t) === 'start' ? ini + ic + tx : ini + tx + ic) + extra;
       };
-      nav.innerHTML = tabs.map((t, i) => `<button class="tab${A(t, 'level') === 'sub' ? ' sub' : ''}${A(t, 'icon') ? ` icon-${place(t)}` : ''}" part="tab${A(t, 'level') === 'sub' ? ' sub-tab' : ''}" role="tab" type="button" id="${esc(t.id)}-t" data-i="${i}" ${t.hasAttribute('disabled') ? 'disabled' : ''}>${inner(t, i)}</button>`).join('') + '<span class="ink" part="indicator"></span>';
+      setHTML(nav, tabs.map((t, i) => `<button class="tab${A(t, 'level') === 'sub' ? ' sub' : ''}${A(t, 'icon') ? ` icon-${place(t)}` : ''}" part="tab${A(t, 'level') === 'sub' ? ' sub-tab' : ''}" role="tab" type="button" id="${esc(t.id)}-t" data-i="${i}" ${t.hasAttribute('disabled') ? 'disabled' : ''}>${inner(t, i)}</button>`).join('') + '<span class="ink" part="indicator"></span>');
       nav.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => this.select(tabs[b.dataset.i])));
       nav.querySelectorAll('.tab').forEach((b) => tiltWatch(b));
       /* An id cannot point across the shadow boundary: the tab reaches its panel through element reflection
@@ -4845,8 +4869,8 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('det');
-      this.shadowRoot.innerHTML = `<div class="d" part="base"><button class="sum" part="header" aria-controls="${id}" type="button"><slot name="prefix"></slot><span class="st" part="summary"><slot name="summary"></slot><span class="stx"></span></span>${svgIcon('chevron-down', 'chev')}</button>
-        <div class="rg" id="${id}" role="region"><div><div class="c" part="content"><slot></slot></div></div></div></div>`;
+      setHTML(this.shadowRoot, `<div class="d" part="base"><button class="sum" part="header" aria-controls="${id}" type="button"><slot name="prefix"></slot><span class="st" part="summary"><slot name="summary"></slot><span class="stx"></span></span>${svgIcon('chevron-down', 'chev')}</button>
+        <div class="rg" id="${id}" role="region"><div><div class="c" part="content"><slot></slot></div></div></div></div>`);
       this.$('.sum').addEventListener('click', () => { if (!this.disabled) this.open = !this.open; });
       this.$('.rg').addEventListener('transitionend', () => { if (!this.open) this.$('.rg').classList.remove('vis'); });
       this.sync();
@@ -4875,7 +4899,7 @@
     static styles = `:host { display: flex; flex-direction: column; gap: var(--gap, .5rem); } :host([appearance="plain"]) { gap: 0; }`;
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = '<slot></slot>';
+      setHTML(this.shadowRoot, '<slot></slot>');
       const app = this.getAttribute('appearance');
       if (app) this.querySelectorAll(':scope > sav-details').forEach((d) => d.hasAttribute('appearance') || d.setAttribute('appearance', app));
       this.addEventListener('keydown', (e) => this.key(e));
@@ -4953,7 +4977,7 @@
     static get observedAttributes() { return ['open', 'data-rail', 'disabled', 'checked', 'type', 'href', 'icon-collapsed', 'icon-expanded']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<div class="i" part="base">${svgIcon('check', 'chk')}<slot name="prefix"></slot><span class="lab" part="label"><slot></slot></span><slot name="suffix"></slot>${svgIcon('chevron-right', 'arr')}</div><div class="sub" part="submenu"><slot name="submenu"></slot></div>`;
+        setHTML(this.shadowRoot, `<div class="i" part="base">${svgIcon('check', 'chk')}<slot name="prefix"></slot><span class="lab" part="label"><slot></slot></span><slot name="suffix"></slot>${svgIcon('chevron-right', 'arr')}</div><div class="sub" part="submenu"><slot name="submenu"></slot></div>`);
         this.$('slot[name="submenu"]').addEventListener('slotchange', () => this.sync());
         // href: the item is a link. The menu still fires sav-select first, then the page goes there (Enter does the same,
         // the menus click the item); ⌘/Ctrl or the middle button open it in a new tab, like a link
@@ -4995,7 +5019,7 @@
       const arr = this.shadowRoot.querySelector('.arr'), want = own ? (this.open ? ie || 'chevron-down' : ic || 'chevron-right') : 'chevron-right';
       if (arr && (arr.dataset.icon || 'chevron-right') !== want) {
         const t = document.createElement('template');
-        t.innerHTML = svgIcon(want, 'arr');
+        setHTML(t, svgIcon(want, 'arr'));
         const n = t.content.firstElementChild;
         n.dataset.icon = want;
         arr.replaceWith(n);
@@ -5012,7 +5036,7 @@
 
   class SavMenuLabel extends SavElement {
     static styles = `:host { display: block; padding: .55rem 1.05rem .25rem; font-size: .72rem; font-weight: var(--sav-font-weight-bold); text-transform: uppercase; letter-spacing: .06em; color: var(--sav-color-text-muted); }`;
-    connectedCallback() { if (!this.shadowRoot.firstChild) this.shadowRoot.innerHTML = '<slot></slot>'; }
+    connectedCallback() { if (!this.shadowRoot.firstChild) setHTML(this.shadowRoot, '<slot></slot>'); }
   }
   define('sav-menu-label', SavMenuLabel);
 
@@ -5032,7 +5056,7 @@
     `];
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<slot name="trigger" part="trigger"></slot><div class="menu float" part="panel" ${supportsPopover ? 'popover="auto"' : ''}><div class="items" role="menu"><slot></slot></div></div>`;
+      setHTML(this.shadowRoot, `<slot name="trigger" part="trigger"></slot><div class="menu float" part="panel" ${supportsPopover ? 'popover="auto"' : ''}><div class="items" role="menu"><slot></slot></div></div>`);
       const menu = (this.menu = this.$('.menu'));
       tiltWatch(menu);
       this.initSheet();
@@ -5156,7 +5180,7 @@
     `];
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<slot name="target" part="target"></slot><div class="menu float" part="panel" ${supportsPopover ? 'popover="manual"' : ''}><div class="items" role="menu"><slot></slot></div></div>`;
+        setHTML(this.shadowRoot, `<slot name="target" part="target"></slot><div class="menu float" part="panel" ${supportsPopover ? 'popover="manual"' : ''}><div class="items" role="menu"><slot></slot></div></div>`);
         const menu = (this.menu = this.$('.menu'));
         tiltWatch(menu);
         this.initSheet();
@@ -5491,8 +5515,8 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('info');
-      this.shadowRoot.innerHTML = `<button class="tr" part="trigger" type="button" aria-expanded="false" aria-controls="${id}"><slot name="trigger"></slot><span class="lab"></span></button>
-        <div class="tip float" part="body" id="${id}" role="dialog" ${supportsPopover ? 'popover="auto"' : ''}><div class="head"><div class="h" part="heading"></div><button class="x" type="button" aria-label="${esc(T(this, 'Close'))}">${svgIcon('x')}</button></div><div class="content"><slot></slot><span class="txt"></span></div><span class="arr" aria-hidden="true"></span></div>`;
+      setHTML(this.shadowRoot, `<button class="tr" part="trigger" type="button" aria-expanded="false" aria-controls="${id}"><slot name="trigger"></slot><span class="lab"></span></button>
+        <div class="tip float" part="body" id="${id}" role="dialog" ${supportsPopover ? 'popover="auto"' : ''}><div class="head"><div class="h" part="heading"></div><button class="x" type="button" aria-label="${esc(T(this, 'Close'))}">${svgIcon('x')}</button></div><div class="content"><slot></slot><span class="txt"></span></div><span class="arr" aria-hidden="true"></span></div>`);
       // inside a <label> a click must not toggle the control it belongs to
       this.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
       this.$('.tr').addEventListener('click', () => (Date.now() - (this._closedAt || 0) < 150 ? 0 : this.open ? this.hide() : this.show()));
@@ -5508,8 +5532,8 @@
       const hasTrigger = this.hasSlot('trigger');
       const icon = this.getAttribute('icon') || 'help-circle';
       tr.querySelector('svg')?.remove();
-      if (!hasTrigger) tr.insertAdjacentHTML('afterbegin', svgIcon(icon));
-      if (!hasTrigger && !ICONS[icon]) Sav.loadIcon(icon).then(() => this.isConnected && (tr.querySelector('svg').outerHTML = svgIcon(icon)));
+      if (!hasTrigger) insertHTML(tr, 'afterbegin', svgIcon(icon));
+      if (!hasTrigger && !ICONS[icon]) Sav.loadIcon(icon).then(() => this.isConnected && (setOuter(tr.querySelector('svg'), svgIcon(icon))));
       this.$('.lab').textContent = this.getAttribute('label') || '';
       tr.setAttribute('aria-label', this.getAttribute('label') || this.getAttribute('heading') || T(this, 'More information'));
       this.$('.h').textContent = this.getAttribute('heading') || '';
@@ -5567,7 +5591,7 @@
       :host([appearance="surface"]) .c::after { content: ""; display: var(--sav-card-back, none); position: absolute; inset: 0; z-index: -2; border-radius: var(--sav-radius-lg);
              background: color-mix(in oklab, var(--sav-color-primary) 14%, transparent); transform: rotate(calc(${PANEL_TILT} * -2.2)); }
     `;
-    connectedCallback() { if (!this.shadowRoot.firstChild) { this.shadowRoot.innerHTML = '<div class="c" part="base"><slot></slot></div>'; tiltWatch(this.$('.c')); } }
+    connectedCallback() { if (!this.shadowRoot.firstChild) { setHTML(this.shadowRoot, '<div class="c" part="base"><slot></slot></div>'); tiltWatch(this.$('.c')); } }
   }
   props(SavContainer, { size: String, padding: String, appearance: String });
   define('sav-container', SavContainer);
@@ -5595,7 +5619,7 @@
       :host(:is([appearance="outline"], [appearance="plain"])) { --_eb: var(--sav-color-bg); }
       :host([auto-text]) .l { color: ${AUTO_TEXT}; }
     `];
-    connectedCallback() { if (!this.shadowRoot.firstChild) { this.shadowRoot.innerHTML = '<span class="l" part="base"><slot name="prefix"></slot><slot></slot></span>'; tiltWatch(this.$('.l')); } }
+    connectedCallback() { if (!this.shadowRoot.firstChild) { setHTML(this.shadowRoot, '<span class="l" part="base"><slot name="prefix"></slot><slot></slot></span>'); tiltWatch(this.$('.l')); } }
   }
   props(SavLabel, { variant: String, appearance: String });
   define('sav-label', SavLabel);
@@ -5631,7 +5655,7 @@
     `];
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<button type="button" part="base"><span class="ck" aria-hidden="true">${svgIcon('check')}</span><slot name="prefix"></slot><span part="label"><slot></slot></span><span class="x" part="remove-button" role="button" aria-label="${esc(this.getAttribute('remove-label') || T(this, 'Remove'))}">${svgIcon('x')}</span></button>`;
+      setHTML(this.shadowRoot, `<button type="button" part="base"><span class="ck" aria-hidden="true">${svgIcon('check')}</span><slot name="prefix"></slot><span part="label"><slot></slot></span><span class="x" part="remove-button" role="button" aria-label="${esc(this.getAttribute('remove-label') || T(this, 'Remove'))}">${svgIcon('x')}</span></button>`);
       const b = this.$('button');
       tiltWatch(b);
       b.addEventListener('click', (e) => {
@@ -5665,7 +5689,7 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('chips');
-      this.shadowRoot.innerHTML = `<span class="lbl" id="${id}"></span><div class="g" part="base" role="group" aria-labelledby="${id}"><slot></slot></div>`;
+      setHTML(this.shadowRoot, `<span class="lbl" id="${id}"></span><div class="g" part="base" role="group" aria-labelledby="${id}"><slot></slot></div>`);
       this.$('.lbl').textContent = this.getAttribute('label') || '';
       this.$('slot').addEventListener('slotchange', () => { passAutoText(this, this.chips); this.rove(); });
       passAutoText(this, this.chips);
@@ -5739,9 +5763,9 @@
     render() {
       const lvl = Math.min(6, Math.max(1, Number(this.getAttribute('level')) || 2));
       const size = Math.min(6, Math.max(1, Number(this.getAttribute('size')) || lvl));
-      this.shadowRoot.innerHTML = `<span class="eb" part="eyebrow"></span><h${lvl} class="h s${size}" part="base"><span class="mk" aria-hidden="true"></span><span><slot></slot></span></h${lvl}><span class="sub" part="subtitle"></span>`;
+      setHTML(this.shadowRoot, `<span class="eb" part="eyebrow"></span><h${lvl} class="h s${size}" part="base"><span class="mk" aria-hidden="true"></span><span><slot></slot></span></h${lvl}><span class="sub" part="subtitle"></span>`);
       const eb = this.$('.eb');
-      if (this.getAttribute('eyebrow')) { eb.innerHTML = '<sav-label></sav-label>'; eb.firstChild.textContent = this.getAttribute('eyebrow'); }
+      if (this.getAttribute('eyebrow')) { setHTML(eb, '<sav-label></sav-label>'); eb.firstChild.textContent = this.getAttribute('eyebrow'); }
       this.$('.sub').textContent = this.getAttribute('subtitle') || '';
     }
   }
@@ -5759,7 +5783,7 @@
       @media (max-width: 640px) { :host([columns]:not([keep])) { grid-template-columns: repeat(min(var(--_cols), var(--mobile-columns, 1)), minmax(0, 1fr)); } }
     `;
     static get observedAttributes() { return ['columns', 'min', 'gap']; }
-    connectedCallback() { if (!this.shadowRoot.firstChild) this.shadowRoot.innerHTML = '<slot></slot>'; this.sync(); }
+    connectedCallback() { if (!this.shadowRoot.firstChild) setHTML(this.shadowRoot, '<slot></slot>'); this.sync(); }
     changed() { this.sync(); }
     sync() {
       const c = this.getAttribute('columns'); c ? this.style.setProperty('--_cols', c) : this.style.removeProperty('--_cols');
@@ -5781,7 +5805,7 @@
     `;
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = '<div class="w" part="base"><slot></slot></div>';
+      setHTML(this.shadowRoot, '<div class="w" part="base"><slot></slot></div>');
       injectTableCss();
       // the frame is a stop of the Tab key only while the table is wider than it (so the keyboard can scroll it); otherwise it is just a frame
       this._ro = new ResizeObserver(() => this.scrollable());
@@ -5806,7 +5830,7 @@
         if (th.dataset.savSort || th.hasAttribute('data-no-sort')) return;
         th.dataset.savSort = '1';
         const txt = th.innerHTML;
-        th.innerHTML = `<button type="button" class="sav-th-sort">${txt}<span class="sav-th-ar" aria-hidden="true"></span></button>`;
+        setHTML(th, `<button type="button" class="sav-th-sort">${txt}<span class="sav-th-ar" aria-hidden="true"></span></button>`);
         th.setAttribute('aria-sort', 'none');
         th.querySelector('button').addEventListener('click', () => this.sort(i));
       });
@@ -5843,7 +5867,8 @@
       sav-table .sav-th-ar { width: .5em; height: .5em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: .35; transform: rotate(45deg); }
       sav-table th[aria-sort="ascending"] .sav-th-ar { opacity: 1; transform: rotate(-135deg) translate(-2px, -2px); }
       sav-table th[aria-sort="descending"] .sav-th-ar { opacity: 1; }`;
-    const s = document.createElement('style'); s.dataset.sav = 'table'; s.textContent = css; document.head.append(s);
+    // a constructed sheet, not a <style> element: a strict style-src blocks those
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet(css)];
   }
   define('sav-table', SavTable);
 
@@ -5870,7 +5895,7 @@
     static get observedAttributes() { return ['src', 'alt', 'ratio', 'fit', 'caption', 'srcset', 'sizes']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<figure part="base"><div class="f"><div class="fr" part="frame"><img part="image" loading="lazy" decoding="async"></div></div><figcaption part="caption"><slot name="caption"></slot><span class="cap"></span></figcaption></figure><dialog part="zoom"><img alt=""></dialog>`;
+        setHTML(this.shadowRoot, `<figure part="base"><div class="f"><div class="fr" part="frame"><img part="image" loading="lazy" decoding="async"></div></div><figcaption part="caption"><slot name="caption"></slot><span class="cap"></span></figcaption></figure><dialog part="zoom"><img alt=""></dialog>`);
         this.$('.fr').addEventListener('click', () => this.openZoom());
         this.$('.fr').addEventListener('keydown', (e) => { if (this.zoom && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this.openZoom(); } });
         this.$('dialog').addEventListener('click', () => this.$('dialog').close());
@@ -5912,7 +5937,7 @@
       ::slotted(sav-list-item:not(:last-child)) { border-bottom: var(--sav-border-width) solid var(--sav-color-border); }
       :host([appearance="plain"]) ::slotted(sav-list-item) { border-bottom: 0 !important; }
     `;
-    connectedCallback() { if (!this.shadowRoot.firstChild) { this.shadowRoot.innerHTML = '<div class="l" part="base" role="list"><slot></slot></div>'; } }
+    connectedCallback() { if (!this.shadowRoot.firstChild) { setHTML(this.shadowRoot, '<div class="l" part="base" role="list"><slot></slot></div>'); } }
   }
   define('sav-list', SavList);
 
@@ -5939,7 +5964,7 @@
     render() {
       const href = this.getAttribute('href');
       const tag = href ? 'a' : this.hasAttribute('button') ? 'button' : 'div';
-      this.shadowRoot.innerHTML = `<${tag} class="i" part="base" ${href ? `href="${esc(href)}"` : ''} ${tag === 'button' ? 'type="button"' : ''}><slot name="prefix"></slot><span class="t"><span class="tt" part="title"><slot></slot></span><span class="d" part="description"></span></span><slot name="suffix"></slot>${svgIcon('chevron-right', 'ch')}</${tag}>`;
+      setHTML(this.shadowRoot, `<${tag} class="i" part="base" ${href ? `href="${esc(href)}"` : ''} ${tag === 'button' ? 'type="button"' : ''}><slot name="prefix"></slot><span class="t"><span class="tt" part="title"><slot></slot></span><span class="d" part="description"></span></span><slot name="suffix"></slot>${svgIcon('chevron-right', 'ch')}</${tag}>`);
       this.$('.d').textContent = this.getAttribute('description') || '';
       const i = this.$('.i'); if (tag !== 'div') tiltWatch(i);
     }
@@ -5976,8 +6001,8 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('otp');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control"><span class="lbl" part="label" id="${id}-l"><slot name="label"></slot><span class="lbl-text"></span></span>
-        <div class="cells" part="base" role="group" aria-labelledby="${id}-l"></div><div class="help" part="help-text"><slot name="help"></slot><span class="help-text"></span></div></div>`;
+      setHTML(this.shadowRoot, `<div class="w" part="form-control"><span class="lbl" part="label" id="${id}-l"><slot name="label"></slot><span class="lbl-text"></span></span>
+        <div class="cells" part="base" role="group" aria-labelledby="${id}-l"></div><div class="help" part="help-text"><slot name="help"></slot><span class="help-text"></span></div></div>`);
       this._default = this.getAttribute('value') || '';
       this.build();
     }
@@ -5995,7 +6020,7 @@
         html += `<span class="cell" part="cell"><input part="input" type="${this.hasAttribute('mask') ? 'password' : 'text'}" maxlength="1" inputmode="${k === 'numeric' ? 'numeric' : 'text'}"
           ${i === 0 ? 'autocomplete="one-time-code"' : 'autocomplete="off"'} aria-label="${esc(T(this, 'Character {i} of {n}', { i: i + 1, n }))}" ${this.isDisabled ? 'disabled' : ''}></span>`;
       }
-      box.innerHTML = html;
+      setHTML(box, html);
       this.$$('.cell input').forEach((inp, i) => {
         tiltWatch(inp.parentElement);
         inp.addEventListener('input', () => {
@@ -6083,10 +6108,10 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('pw');
-      this.shadowRoot.innerHTML = `<sav-input part="input" type="password" password-toggle autocomplete="${esc(this.getAttribute('autocomplete') || 'new-password')}" aria-describedby="${id}"></sav-input>
+      setHTML(this.shadowRoot, `<sav-input part="input" type="password" password-toggle autocomplete="${esc(this.getAttribute('autocomplete') || 'new-password')}" aria-describedby="${id}"></sav-input>
         <div class="meter" part="meter" aria-hidden="true"><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></div>
         <div class="row" part="strength"><span class="word" id="${id}" aria-live="polite"></span></div>
-        <ul class="rules" part="rules"></ul>`;
+        <ul class="rules" part="rules"></ul>`);
       const inp = this.$('sav-input');
       for (const a of ['label', 'help', 'placeholder', 'size', 'required', 'disabled']) if (this.hasAttribute(a)) inp.setAttribute(a, this.getAttribute(a));
       inp.addEventListener('input', () => this.onValue(true));
@@ -6106,7 +6131,7 @@
       this.style.setProperty('--_sc', colors[score]);
       this.$$('.seg').forEach((s, i) => s.classList.toggle('on', pw && i < Math.max(1, score)));
       this.$('.word').textContent = pw ? T(this, 'Strength: {word}', { word: words[score] }) : '';
-      this.$('.rules').innerHTML = this.rules.map(([, min, text], i) => `<li class="${passed[i] ? 'ok' : ''}">${svgIcon('check', 'ck')}${svgIcon('x', 'no')}<span>${esc(text(min))}<span class="sr">${passed[i] ? ' — ' + esc(T(this, 'done')) : ''}</span></span></li>`).join('');
+      setHTML(this.$('.rules'), this.rules.map(([, min, text], i) => `<li class="${passed[i] ? 'ok' : ''}">${svgIcon('check', 'ck')}${svgIcon('x', 'no')}<span>${esc(text(min))}<span class="sr">${passed[i] ? ' — ' + esc(T(this, 'done')) : ''}</span></span></li>`).join(''));
       this.internals.setFormValue(pw, '');
       const need = Number(this.getAttribute('min-strength')) || 0;
       if (this.required && !pw) this.internals.setValidity({ valueMissing: true }, T(this, 'Enter a password.'), this.$('sav-input'));
@@ -6148,7 +6173,7 @@
     render() {
       const v = this.value;
       if (this.getAttribute('appearance') === 'buttons') {
-        this.shadowRoot.innerHTML = `<div class="seg" role="radiogroup" part="base" aria-label="${esc(this.getAttribute('label') || T(this, 'Theme'))}">${this.themes.map(([k, l, ic]) => `<button type="button" role="radio" data-v="${k}" aria-checked="${k === v}" tabindex="${k === v ? 0 : -1}" title="${esc(T(this, l))}"><sav-icon name="${ic}"></sav-icon><span class="t">${esc(T(this, l))}</span></button>`).join('')}</div>`;
+        setHTML(this.shadowRoot, `<div class="seg" role="radiogroup" part="base" aria-label="${esc(this.getAttribute('label') || T(this, 'Theme'))}">${this.themes.map(([k, l, ic]) => `<button type="button" role="radio" data-v="${k}" aria-checked="${k === v}" tabindex="${k === v ? 0 : -1}" title="${esc(T(this, l))}"><sav-icon name="${ic}"></sav-icon><span class="t">${esc(T(this, l))}</span></button>`).join('')}</div>`);
         this.$$('.seg button').forEach((b) => { tiltWatch(b); b.addEventListener('click', () => this.pick(b.dataset.v)); });
         this.$('.seg').addEventListener('keydown', (e) => {
           const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
@@ -6156,9 +6181,9 @@
         });
       } else {
         // a menu (sheet-on-mobile: an action sheet on phones); a choice updates it in place and closes it
-        this.shadowRoot.innerHTML = `<sav-dropdown part="base" label="${esc(this.getAttribute('label') || T(this, 'Theme'))}" ${this.hasAttribute('sheet-on-mobile') ? 'sheet-on-mobile' : ''}>
+        setHTML(this.shadowRoot, `<sav-dropdown part="base" label="${esc(this.getAttribute('label') || T(this, 'Theme'))}" ${this.hasAttribute('sheet-on-mobile') ? 'sheet-on-mobile' : ''}>
           <sav-button slot="trigger" size="${esc(this.getAttribute('size') || 'md')}" appearance="outline" variant="neutral"></sav-button>
-          ${this.themes.map(([k, l, ic]) => `<sav-menu-item type="checkbox" value="${k}"><sav-icon slot="prefix" name="${ic}"></sav-icon>${esc(T(this, l))}</sav-menu-item>`).join('')}</sav-dropdown>`;
+          ${this.themes.map(([k, l, ic]) => `<sav-menu-item type="checkbox" value="${k}"><sav-icon slot="prefix" name="${ic}"></sav-icon>${esc(T(this, l))}</sav-menu-item>`).join('')}</sav-dropdown>`);
         const dd = this.$('sav-dropdown');
         // the menu's own change (a list of ticked items) stays inside: the theme choice sends its own, with the theme
         dd.addEventListener('change', (e) => { if (e.target === dd) e.stopPropagation(); });
@@ -6178,7 +6203,7 @@
       if (!dd) { this.render(); return; }
       const v = this.value, cur = this.themes.find(([k]) => k === v) || this.themes[this.themes.length - 1], icons = this.hasAttribute('icons-only');
       const tr = dd.querySelector('[slot="trigger"]');
-      tr.innerHTML = `<sav-icon slot="prefix" name="${cur[2]}"></sav-icon>${icons ? '' : esc(T(this, cur[1]))}<sav-icon slot="suffix" name="chevron-down"></sav-icon>`;
+      setHTML(tr, `<sav-icon slot="prefix" name="${cur[2]}"></sav-icon>${icons ? '' : esc(T(this, cur[1]))}<sav-icon slot="suffix" name="chevron-down"></sav-icon>`);
       icons ? tr.setAttribute('label', T(this, 'Theme: {name}', { name: T(this, cur[1]) })) : tr.removeAttribute('label');
       dd.querySelectorAll('sav-menu-item').forEach((i) => i.toggleAttribute('checked', i.value === cur[0]));
     }
@@ -6269,7 +6294,7 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('srch');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control">
+      setHTML(this.shadowRoot, `<div class="w" part="form-control">
         <label class="lbl" part="label" for="${id}"><slot name="label"></slot><span class="lbl-text"></span></label>
         <div class="box" part="base">${svgIcon('search', 'ic')}
           <div class="flow"><span class="terms" part="terms" role="list"></span>
@@ -6280,7 +6305,7 @@
         <div class="help" part="help-text"><slot name="help"></slot><span class="help-text"></span></div>
         <span class="sr" aria-live="polite"></span>
         <div class="pop float" part="popup" ${supportsPopover ? 'popover="manual"' : ''}><div class="list" id="${id}-l" role="listbox"></div></div>
-      </div>`;
+      </div>`);
       const i = (this.native = this.$('input'));
       this.$('.pop').id = `${id}-p`;
       tiltWatch(this.$('.pop'));
@@ -6384,7 +6409,7 @@
     renderTerms() {
       const box = this.$('.terms'); if (!box) return;
       const list = this.multiple ? this._terms || [] : [];
-      box.innerHTML = list.map((t, n) => `<span class="term" part="term" role="listitem"><span class="tt" title="${esc(t)}">${esc(t)}</span><button type="button" class="rm" part="term-remove" data-i="${n}" aria-label="${esc(T(this, 'Remove {name}', { name: t }))}">${svgIcon('x')}</button></span>`).join('');
+      setHTML(box, list.map((t, n) => `<span class="term" part="term" role="listitem"><span class="tt" title="${esc(t)}">${esc(t)}</span><button type="button" class="rm" part="term-remove" data-i="${n}" aria-label="${esc(T(this, 'Remove {name}', { name: t }))}">${svgIcon('x')}</button></span>`).join(''));
       box.querySelectorAll('.term').forEach((el) => tiltWatch(el));
     }
     /** what is typed holds a separator (typed on a phone keyboard, or pasted): the parts before it become terms */
@@ -6449,7 +6474,7 @@
         html += `<div class="opt" role="option" id="${this.native.id}-o${n}" data-i="${n}" aria-selected="false">${it.icon ? `<sav-icon name="${esc(it.icon)}"></sav-icon>` : ''}<span class="ol"><span>${hl(it.label)}</span><span class="od">${esc(it.description || '')}</span></span></div>`;
       });
       if (!items.length) html = `<div class="empty">${esc(this.getAttribute('empty-label') || T(this, 'No results'))}</div>`;
-      list.innerHTML = html;
+      setHTML(list, html);
       this._active = -1;
       list.querySelectorAll('.opt').forEach((o) => tiltWatch(o));
       this.open();
@@ -6565,7 +6590,7 @@
       super.renderTerms();
       if (this.getAttribute('kind') !== 'color') return;
       const list = this._terms || [];
-      this.$$('.term').forEach((el, n) => el.insertAdjacentHTML('afterbegin', `<span class="dot" style="--_v:${esc(list[n] || 'transparent')}" aria-hidden="true"></span>`));
+      this.$$('.term').forEach((el, n) => insertHTML(el, 'afterbegin', `<span class="dot" style="--_v:${esc(list[n] || 'transparent')}" aria-hidden="true"></span>`));
     }
     sync() {
       super.sync();
@@ -6618,10 +6643,10 @@
       if (this.shadowRoot.firstChild) return;
       this.setAttribute('role', 'region'); this.setAttribute('aria-roledescription', T(this, 'carousel'));
       if (!this.hasAttribute('aria-label')) this.setAttribute('aria-label', this.getAttribute('label') || T(this, 'Carousel'));
-      this.shadowRoot.innerHTML = `<div class="vp" part="viewport" tabindex="0"><slot></slot></div>
+      setHTML(this.shadowRoot, `<div class="vp" part="viewport" tabindex="0"><slot></slot></div>
         <button type="button" class="nav prev" part="previous" aria-label="${esc(T(this, 'Previous slide'))}">${svgIcon('chevron-left')}</button>
         <button type="button" class="nav next" part="next" aria-label="${esc(T(this, 'Next slide'))}">${svgIcon('chevron-right')}</button>
-        <div class="hint" part="hint" aria-hidden="true"></div><div class="dots" part="dots"></div><div class="live" aria-live="polite"></div>`;
+        <div class="hint" part="hint" aria-hidden="true"></div><div class="dots" part="dots"></div><div class="live" aria-live="polite"></div>`);
       const vp = (this.vp = this.$('.vp'));
       this.$('.prev').addEventListener('click', () => this.go(this.index - 1));
       this.$('.next').addEventListener('click', () => this.go(this.index + 1));
@@ -6693,7 +6718,7 @@
     build() {
       const n = this.slides.length, per = this.perView;
       this.slides.forEach((s, i) => { s.setAttribute('role', 'group'); s.setAttribute('aria-roledescription', T(this, 'slide')); s.setAttribute('aria-label', T(this, '{i} of {n}', { i: i + 1, n })); });
-      this.$('.dots').innerHTML = Array.from({ length: this.positions }, (_, i) => `<button type="button" class="dot" aria-label="${esc(per > 1 ? T(this, 'Slides {a} to {b}', { a: i + 1, b: Math.min(n, i + per) }) : T(this, 'Slide {i}', { i: i + 1 }))}" data-i="${i}"></button>`).join('');
+      setHTML(this.$('.dots'), Array.from({ length: this.positions }, (_, i) => `<button type="button" class="dot" aria-label="${esc(per > 1 ? T(this, 'Slides {a} to {b}', { a: i + 1, b: Math.min(n, i + per) }) : T(this, 'Slide {i}', { i: i + 1 }))}" data-i="${i}"></button>`).join(''));
       this.$$('.dot').forEach((d) => d.addEventListener('click', () => this.go(Number(d.dataset.i))));
       this.index = Math.min(this.index || 0, this.positions - 1); this.syncIndex();
     }
@@ -6744,7 +6769,7 @@
     static get observedAttributes() { return ['src', 'alt', 'heading', 'text', 'ratio']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = '<div class="s" part="base"><img part="image" loading="lazy" draggable="false"><div class="t" part="text"><span class="h"></span><span class="p"></span><slot></slot></div></div>';
+        setHTML(this.shadowRoot, '<div class="s" part="base"><img part="image" loading="lazy" draggable="false"><div class="t" part="text"><span class="h"></span><span class="p"></span><slot></slot></div></div>');
         this.$('slot').addEventListener('slotchange', () => this.sync());
       }
       this.sync();
@@ -6936,7 +6961,7 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const ic = (n) => `<sav-icon name="${n}"></sav-icon>`;
-      this.shadowRoot.innerHTML = `<figure part="base"><div class="fr" part="frame" tabindex="-1"><video part="video" preload="metadata" playsinline><slot></slot></video>
+      setHTML(this.shadowRoot, `<figure part="base"><div class="fr" part="frame" tabindex="-1"><video part="video" preload="metadata" playsinline><slot></slot></video>
         <button type="button" class="play" part="play-button">${svgIcon('play')}</button><span class="wait" part="loading" role="status" aria-label="${esc(T(this, 'Loading'))}" aria-hidden="true"><sav-spinner variant="current" aria-hidden="true"></sav-spinner></span><span class="again" part="replay-label" aria-hidden="true"></span>
         <div class="bar" part="controls">
           <button type="button" class="pp" aria-label="${esc(T(this, 'Play'))}">${svgIcon('play')}</button>
@@ -6953,7 +6978,7 @@
           <button type="button" class="fs" aria-label="${esc(T(this, 'Full screen'))}">${svgIcon('maximize')}</button>
           <button type="button" class="more" aria-label="${esc(T(this, 'More controls'))}" aria-haspopup="true" aria-expanded="false" hidden>${svgIcon('more-horizontal')}</button>
         </div><div class="mm float" part="more-menu" role="group" aria-label="${esc(T(this, 'More controls'))}" ${supportsPopover ? 'popover="manual"' : ''}></div>
-        <div class="vp float" part="volume-popup" role="group" aria-label="${esc(T(this, 'Volume'))}" ${supportsPopover ? 'popover="manual"' : ''}><button type="button" class="vmute" aria-label="${esc(T(this, 'Mute'))}" aria-pressed="false">${ic('volume-2')}</button></div></div><figcaption part="caption"></figcaption></figure>`;
+        <div class="vp float" part="volume-popup" role="group" aria-label="${esc(T(this, 'Volume'))}" ${supportsPopover ? 'popover="manual"' : ''}><button type="button" class="vmute" aria-label="${esc(T(this, 'Mute'))}" aria-pressed="false">${ic('volume-2')}</button></div></div><figcaption part="caption"></figcaption></figure>`);
       const v = (this.video = this.$('video')), fr = this.$('.fr'), $ = (q) => this.$(q);
       for (const a of ['autoplay', 'muted', 'loop']) if (this.hasAttribute(a)) v[a] = true;
       mediaLoop(this, v, this.$('.loop'));
@@ -6979,15 +7004,15 @@
         if (!fr.requestFullscreen && v.webkitEnterFullscreen) { v.webkitEnterFullscreen(); return; }
         (document.fullscreenElement ? document.exitFullscreen() : fr.requestFullscreen?.())?.catch?.(() => {});
       });
-      this._fs = () => { const on = document.fullscreenElement === fr; $('.fs').innerHTML = svgIcon(on ? 'minimize' : 'maximize'); $('.fs').setAttribute('aria-label', on ? T(this, 'Exit full screen') : T(this, 'Full screen')); };
+      this._fs = () => { const on = document.fullscreenElement === fr; setHTML($('.fs'), svgIcon(on ? 'minimize' : 'maximize')); $('.fs').setAttribute('aria-label', on ? T(this, 'Exit full screen') : T(this, 'Full screen')); };
       document.addEventListener('fullscreenchange', this._fs);
       const paint = () => {
         const playing = !v.paused && !v.ended, again = v.ended;
-        $('.pp').innerHTML = again ? '<sav-icon name="rotate-ccw"></sav-icon>' : svgIcon(playing ? 'pause' : 'play'); $('.pp').setAttribute('aria-label', again ? this.replayLabel : playing ? T(this, 'Pause') : T(this, T(this, 'Play')));
+        setHTML($('.pp'), again ? '<sav-icon name="rotate-ccw"></sav-icon>' : svgIcon(playing ? 'pause' : 'play')); $('.pp').setAttribute('aria-label', again ? this.replayLabel : playing ? T(this, 'Pause') : T(this, T(this, 'Play')));
         const pop = this.hasAttribute('data-vol-pop'), icon = ic(v.muted || v.volume === 0 ? 'volume-x' : 'volume-2');
-        $('.mute').innerHTML = icon; $('.mute').setAttribute('aria-label', pop ? 'Volume' : v.muted ? T(this, 'Unmute') : T(this, 'Mute'));
+        setHTML($('.mute'), icon); $('.mute').setAttribute('aria-label', pop ? 'Volume' : v.muted ? T(this, 'Unmute') : T(this, 'Mute'));
         pop ? ($('.mute').removeAttribute('aria-pressed'), $('.mute').setAttribute('aria-haspopup', 'true')) : ($('.mute').setAttribute('aria-pressed', String(v.muted)), $('.mute').removeAttribute('aria-haspopup'), $('.mute').removeAttribute('aria-expanded'));
-        $('.vmute').innerHTML = icon; $('.vmute').setAttribute('aria-pressed', String(v.muted)); $('.vmute').setAttribute('aria-label', v.muted ? T(this, 'Unmute') : T(this, 'Mute'));
+        setHTML($('.vmute'), icon); $('.vmute').setAttribute('aria-pressed', String(v.muted)); $('.vmute').setAttribute('aria-label', v.muted ? T(this, 'Unmute') : T(this, 'Mute'));
         if (!this._seeking) vol.value = v.muted ? 0 : v.volume;
         mediaFill(vol);
       };
@@ -6998,9 +7023,9 @@
         if (v.loop) return;
         // the end screen with its Replay button (loop starts again by itself; not with native controls or without controls)
         if (this.hasAttribute('data-bare') || this.hasAttribute('native-controls')) return;
-        fr.classList.add('done'); $('.play').innerHTML = '<sav-icon name="rotate-ccw"></sav-icon>'; $('.play').setAttribute('aria-label', this.replayLabel); $('.again').textContent = this.replayLabel;
+        fr.classList.add('done'); setHTML($('.play'), '<sav-icon name="rotate-ccw"></sav-icon>'); $('.play').setAttribute('aria-label', this.replayLabel); $('.again').textContent = this.replayLabel;
       });
-      v.addEventListener('play', () => { if (fr.classList.contains('done')) { fr.classList.remove('done'); $('.play').innerHTML = svgIcon('play'); this.sync(); } });
+      v.addEventListener('play', () => { if (fr.classList.contains('done')) { fr.classList.remove('done'); setHTML($('.play'), svgIcon('play')); this.sync(); } });
       v.addEventListener('volumechange', paint);
       // waiting for data: the spinner shows (until the video plays again, is paused, ends or fails)
       const wait = (on) => { fr.classList.toggle('waiting', on); $('.wait').setAttribute('aria-hidden', String(!on)); };
@@ -7147,7 +7172,7 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const ic = (n) => `<sav-icon name="${n}"></sav-icon>`;
-      this.shadowRoot.innerHTML = `<div class="p" part="base" role="group" aria-label="${esc(T(this, 'Audio player'))}"><img class="cv" part="cover" alt="">
+      setHTML(this.shadowRoot, `<div class="p" part="base" role="group" aria-label="${esc(T(this, 'Audio player'))}"><img class="cv" part="cover" alt="">
         <button type="button" class="pp" part="play-button" aria-label="${esc(T(this, 'Play'))}">${svgIcon('play')}</button>
         <div class="head"><span class="ti" part="title"></span><span class="ar" part="artist"></span></div>
         <div class="bar" part="controls"><button type="button" class="ib skip back" aria-label="${esc(T(this, 'Back 10 seconds'))}">${svgIcon('rewind')}<span class="sn" aria-hidden="true">10</span></button>
@@ -7158,7 +7183,7 @@
           <button type="button" class="ib more" aria-label="${esc(T(this, 'More controls'))}" aria-haspopup="true" aria-expanded="false" hidden>${svgIcon('more-horizontal')}</button></div>
         <div class="mm float" part="more-menu" role="group" aria-label="${esc(T(this, 'More controls'))}" ${supportsPopover ? 'popover="manual"' : ''}></div>
         <div class="vp float" part="volume-popup" role="group" aria-label="${esc(T(this, 'Volume'))}" ${supportsPopover ? 'popover="manual"' : ''}><button type="button" class="vmute" aria-label="${esc(T(this, 'Mute'))}" aria-pressed="false">${ic('volume-2')}</button></div>
-      </div><audio part="audio" preload="metadata"><slot></slot></audio>`;
+      </div><audio part="audio" preload="metadata"><slot></slot></audio>`);
       const a = (this.audio = this.$('audio')), $ = (q) => this.$(q), pp = $('.pp'), seek = $('.seek'), vol = $('.vol');
       tiltWatch($('.p'));
       const toggle = () => (a.paused || a.ended ? a.play() : a.pause());
@@ -7175,11 +7200,11 @@
       const paint = () => {
         const playing = !a.paused && !a.ended;
         const again = a.ended;
-        pp.innerHTML = again ? '<sav-icon name="rotate-ccw"></sav-icon>' : svgIcon(playing ? 'pause' : 'play'); pp.setAttribute('aria-label', again ? (this.getAttribute('replay-label') || T(this, 'Replay')) : playing ? T(this, 'Pause') : T(this, 'Play'));
+        setHTML(pp, again ? '<sav-icon name="rotate-ccw"></sav-icon>' : svgIcon(playing ? 'pause' : 'play')); pp.setAttribute('aria-label', again ? (this.getAttribute('replay-label') || T(this, 'Replay')) : playing ? T(this, 'Pause') : T(this, 'Play'));
         const pop = this.hasAttribute('data-vol-pop'), icon = ic(a.muted || a.volume === 0 ? 'volume-x' : 'volume-2');
-        $('.mute').innerHTML = icon; $('.mute').setAttribute('aria-label', pop ? 'Volume' : a.muted ? T(this, 'Unmute') : T(this, 'Mute'));
+        setHTML($('.mute'), icon); $('.mute').setAttribute('aria-label', pop ? 'Volume' : a.muted ? T(this, 'Unmute') : T(this, 'Mute'));
         pop ? ($('.mute').removeAttribute('aria-pressed'), $('.mute').setAttribute('aria-haspopup', 'true')) : ($('.mute').setAttribute('aria-pressed', String(a.muted)), $('.mute').removeAttribute('aria-haspopup'), $('.mute').removeAttribute('aria-expanded'));
-        $('.vmute').innerHTML = icon; $('.vmute').setAttribute('aria-pressed', String(a.muted)); $('.vmute').setAttribute('aria-label', a.muted ? T(this, 'Unmute') : T(this, 'Mute'));
+        setHTML($('.vmute'), icon); $('.vmute').setAttribute('aria-pressed', String(a.muted)); $('.vmute').setAttribute('aria-label', a.muted ? T(this, 'Unmute') : T(this, 'Mute'));
         vol.value = a.muted ? 0 : a.volume; mediaFill(vol);
       };
       a.addEventListener('play', () => { paint(); this.emit('play'); });
@@ -7279,7 +7304,7 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       // the role is on an inner box (display: contents) so that the fold button, in the same frame, is not inside the menu
-      this.shadowRoot.innerHTML = `<div class="m" part="base"><div class="mi" role="${this.slot === 'submenu' ? 'menu' : this.getAttribute('orientation') === 'horizontal' ? 'menubar' : 'menu'}"><slot></slot></div><button type="button" class="tog" part="collapse-button" aria-label="${esc(T(this, 'Fold the menu'))}">${svgIcon('chevrons-left')}<span>${esc(T(this, 'Fold'))}</span></button></div>`;
+      setHTML(this.shadowRoot, `<div class="m" part="base"><div class="mi" role="${this.slot === 'submenu' ? 'menu' : this.getAttribute('orientation') === 'horizontal' ? 'menubar' : 'menu'}"><slot></slot></div><button type="button" class="tog" part="collapse-button" aria-label="${esc(T(this, 'Fold the menu'))}">${svgIcon('chevrons-left')}<span>${esc(T(this, 'Fold'))}</span></button></div>`);
       if (this.getAttribute('label')) this.$('.mi').setAttribute('aria-label', this.getAttribute('label'));
       this.$('.mi').setAttribute('aria-orientation', this.horizontal ? 'horizontal' : 'vertical');
       this.$('.tog').addEventListener('click', () => { this.toggleAttribute('collapsed'); this.emit('sav-toggle', { collapsed: this.hasAttribute('collapsed') }); });
@@ -7368,8 +7393,8 @@
     `;
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<nav part="base" aria-label="${esc(this.getAttribute('label') || T(this, 'Main'))}"><slot></slot>`
-        + `<sav-bottom-nav-item class="more" part="more" icon="more-horizontal" data-more hidden></sav-bottom-nav-item></nav>`;
+      setHTML(this.shadowRoot, `<nav part="base" aria-label="${esc(this.getAttribute('label') || T(this, 'Main'))}"><slot></slot>`
+        + `<sav-bottom-nav-item class="more" part="more" icon="more-horizontal" data-more hidden></sav-bottom-nav-item></nav>`);
       this.addEventListener('click', (e) => {
         const it = e.target.closest('sav-bottom-nav-item'); if (!it) return;
         if (!it.hasAttribute('href')) { this.querySelectorAll('sav-bottom-nav-item').forEach((x) => x.toggleAttribute('current', x === it)); }
@@ -7453,8 +7478,8 @@
       const badge = this.getAttribute('badge');
       // More (made by the bar) opens a sheet: a button that says so
       const more = this.hasAttribute('data-more') ? 'aria-haspopup="dialog" aria-expanded="false"' : '';
-      this.shadowRoot.innerHTML = `<${tag} class="i" part="base" ${href ? `href="${esc(href)}"` : 'type="button"'} ${this.hasAttribute('current') ? 'aria-current="page"' : ''} ${more}>
-        <span class="ic"><sav-icon name="${esc(this.getAttribute('icon') || 'circle')}"></sav-icon>${badge ? `<sav-badge class="b" pill size="sm">${esc(badge)}</sav-badge>` : this.hasAttribute('data-dot') ? '<sav-badge class="b" dot></sav-badge>' : ''}</span><span class="l">${esc(this.getAttribute('label') || '')}</span></${tag}>`;
+      setHTML(this.shadowRoot, `<${tag} class="i" part="base" ${href ? `href="${esc(href)}"` : 'type="button"'} ${this.hasAttribute('current') ? 'aria-current="page"' : ''} ${more}>
+        <span class="ic"><sav-icon name="${esc(this.getAttribute('icon') || 'circle')}"></sav-icon>${badge ? `<sav-badge class="b" pill size="sm">${esc(badge)}</sav-badge>` : this.hasAttribute('data-dot') ? '<sav-badge class="b" dot></sav-badge>' : ''}</span><span class="l">${esc(this.getAttribute('label') || '')}</span></${tag}>`);
     }
   }
   define('sav-bottom-nav-item', SavBottomNavItem);
@@ -7525,14 +7550,14 @@
     static get observedAttributes() { return ['breakpoint', 'search-collapse', 'label']; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<header class="bar" part="base">
+      setHTML(this.shadowRoot, `<header class="bar" part="base">
           <button type="button" class="ib burger" part="menu-button" aria-label="${esc(T(this, 'Open the menu'))}" aria-expanded="false" aria-controls="nav">${svgIcon('menu')}</button>
           <div class="logo" part="logo"><slot name="logo"></slot></div>
           <nav class="nav" id="nav" part="nav" aria-label="${esc(this.getAttribute('label') || T(this, 'Main'))}"><slot></slot></nav>
           <div class="search" part="search" role="search"><slot name="search"></slot><button type="button" class="ib close" part="search-close" aria-label="${esc(T(this, 'Close the search'))}">${svgIcon('x')}</button></div>
           <button type="button" class="ib search-btn" part="search-button" aria-label="${esc(T(this, 'Search'))}" aria-expanded="false">${svgIcon('search')}</button>
           <div class="actions" part="actions"><slot name="actions"></slot></div>
-        </header>`;
+        </header>`);
       tiltWatch(this.$('.bar'));
       this.$$('slot').forEach((sl) => sl.addEventListener('slotchange', () => this.sync()));
       this.$('.burger').addEventListener('click', () => this.toggleMenu());
@@ -7625,7 +7650,7 @@
     `;
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = '<slot></slot>';
+      setHTML(this.shadowRoot, '<slot></slot>');
       this.setAttribute('role', 'list');
       const prep = () => { this.items.forEach((el) => { el.setAttribute('role', 'listitem'); if (!el.hasAttribute('tabindex')) el.tabIndex = 0; el.setAttribute('aria-roledescription', T(this, 'sortable item')); el.setAttribute('aria-describedby', ''); }); this.grips(); };
       this.$('slot').addEventListener('slotchange', prep); prep(); this.columns();
@@ -7644,7 +7669,7 @@
       for (const el of [...this.children]) {
         let g = el.querySelector(':scope > [data-sav-grip]');
         if (!want || el.hasAttribute('data-no-drag')) { g?.remove(); continue; }
-        if (!g) { g = document.createElement('span'); g.setAttribute('data-sav-grip', ''); g.setAttribute('aria-hidden', 'true'); g.innerHTML = svgIcon('grip-vertical'); }
+        if (!g) { g = document.createElement('span'); g.setAttribute('data-sav-grip', ''); g.setAttribute('aria-hidden', 'true'); setHTML(g, svgIcon('grip-vertical')); }
         g.style.cssText = `display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle;color:var(--sav-color-text-muted);cursor:${only ? 'grab' : 'inherit'};touch-action:none;`
           + `${end ? 'margin-inline-start:auto;padding-inline-start:.5rem' : 'margin-inline-end:.5rem'};`;
         const svg = g.querySelector('svg'); if (svg) svg.style.cssText = `width:1.1em;height:1.1em;${horiz ? 'transform:rotate(90deg)' : ''}`;
@@ -7743,8 +7768,8 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       this.files = [];
-      this.shadowRoot.innerHTML = `<div class="z" part="base" role="button" tabindex="0"><sav-icon name="upload"></sav-icon><span class="t"></span><span class="h"></span></div>
-        <input type="file"><div class="err" role="alert"></div><ul part="files"></ul>`;
+      setHTML(this.shadowRoot, `<div class="z" part="base" role="button" tabindex="0"><sav-icon name="upload"></sav-icon><span class="t"></span><span class="h"></span></div>
+        <input type="file"><div class="err" role="alert"></div><ul part="files"></ul>`);
       const z = this.$('.z'), inp = this.$('input');
       tiltWatch(z);
       z.addEventListener('click', () => { if (this.kind !== 'data') inp.click(); });
@@ -7803,8 +7828,8 @@
     }
     update(fire) {
       this.dropped ||= [];
-      this.$('ul').innerHTML = this.files.map((f, i) => `<li><sav-icon name="file"></sav-icon><span>${esc(f.name)}</span><small>${fmtSize(f.size)}</small><button type="button" data-i="${i}" aria-label="${esc(T(this, 'Remove {name}', { name: f.name }))}">${svgIcon('x')}</button></li>`).join('')
-        + this.dropped.map((d, i) => `<li><sav-icon name="${d.kind === 'url' ? 'link' : 'type'}"></sav-icon><span>${esc(d.kind === 'url' ? d.url : d.text)}</span><small>${d.kind === 'url' ? T(this, 'link') : T(this, 'text')}</small><button type="button" data-d="${i}" aria-label="${esc(T(this, 'Remove'))}">${svgIcon('x')}</button></li>`).join('');
+      setHTML(this.$('ul'), this.files.map((f, i) => `<li><sav-icon name="file"></sav-icon><span>${esc(f.name)}</span><small>${fmtSize(f.size)}</small><button type="button" data-i="${i}" aria-label="${esc(T(this, 'Remove {name}', { name: f.name }))}">${svgIcon('x')}</button></li>`).join('')
+        + this.dropped.map((d, i) => `<li><sav-icon name="${d.kind === 'url' ? 'link' : 'type'}"></sav-icon><span>${esc(d.kind === 'url' ? d.url : d.text)}</span><small>${d.kind === 'url' ? T(this, 'link') : T(this, 'text')}</small><button type="button" data-d="${i}" aria-label="${esc(T(this, 'Remove'))}">${svgIcon('x')}</button></li>`).join(''));
       const fd = new FormData(); const name = this.getAttribute('name') || 'files';
       this.files.forEach((f) => fd.append(name, f));
       this.dropped.forEach((d) => fd.append(name, d.kind === 'url' ? d.url : d.text));
@@ -7874,11 +7899,11 @@
       const deskHtml = desks.map((u, i) => `<div class="desk"><img part="desktop" src="${esc(u)}" alt="${esc(dAlt[i] || '')}" loading="lazy"></div>`).join('');
       const phoneHtml = phones.map((u, i) => `<div class="phone"><img part="mobile" src="${esc(u)}" alt="${esc(mAlt[i] || '')}" loading="lazy"></div>`).join('');
       const cls = desks.length ? `${phones.length ? 'with-desk' : 'only-desk'} d${desks.length}` : `only-phones p${phones.length}`;
-      this.shadowRoot.innerHTML = `<section class="s" part="base"><div class="media ${cls}" part="media" style="--n:${phones.length}">${desks.length ? `<div class="desks ${desks.length === 2 ? 'd2' : ''}">${deskHtml}</div>` : ''}${phones.length ? `<div class="phones">${phoneHtml}</div>` : ''}</div>
-        <div class="txt" part="text"><span class="ey"></span><h2 class="h"></h2><p class="p"></p><slot></slot><div class="act"><slot name="actions"></slot></div></div></section>`;
+      setHTML(this.shadowRoot, `<section class="s" part="base"><div class="media ${cls}" part="media" style="--n:${phones.length}">${desks.length ? `<div class="desks ${desks.length === 2 ? 'd2' : ''}">${deskHtml}</div>` : ''}${phones.length ? `<div class="phones">${phoneHtml}</div>` : ''}</div>
+        <div class="txt" part="text"><span class="ey"></span><h2 class="h"></h2><p class="p"></p><slot></slot><div class="act"><slot name="actions"></slot></div></div></section>`);
       if (!desks.length && !phones.length) this.$('.media').hidden = true;
       this.$('.h').textContent = this.getAttribute('heading') || ''; this.$('.p').textContent = this.getAttribute('text') || '';
-      if (this.getAttribute('eyebrow')) { this.$('.ey').innerHTML = '<sav-label></sav-label>'; this.$('.ey sav-label').textContent = this.getAttribute('eyebrow'); }
+      if (this.getAttribute('eyebrow')) { setHTML(this.$('.ey'), '<sav-label></sav-label>'); this.$('.ey sav-label').textContent = this.getAttribute('eyebrow'); }
     }
   }
   define('sav-showcase', SavShowcase);
@@ -7970,7 +7995,7 @@
     defaultData() { return { labels: [], series: [] }; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<div class="w" part="base"><div class="svg"></div><div class="tip" aria-hidden="true"></div></div><div class="legend" part="legend"></div><table class="sr"></table>`;
+        setHTML(this.shadowRoot, `<div class="w" part="base"><div class="svg"></div><div class="tip" aria-hidden="true"></div></div><div class="legend" part="legend"></div><table class="sr"></table>`);
         this._ro = new ResizeObserver(() => { const w = Math.round(this.getBoundingClientRect().width); if (w && w !== this._w) { this._w = w; this.draw(); } });
         this._ro.observe(this);
         this.$('.svg').addEventListener('pointermove', (e) => { const t = e.target.closest('[data-t]'); const tip = this.$('.tip'); if (!t) { tip.classList.remove('on'); return; } const r = this.$('.w').getBoundingClientRect(); tip.textContent = t.dataset.t; tip.style.left = `${e.clientX - r.left}px`; tip.style.top = `${e.clientY - r.top}px`; tip.classList.add('on'); });
@@ -8013,7 +8038,7 @@
       const box = this.$('.svg');
       box.tabIndex = 0;
       box.setAttribute('role', 'group');
-      this.$('.w').insertAdjacentHTML('beforeend', '<span class="sr live" aria-live="polite"></span>');
+      insertHTML(this.$('.w'), 'beforeend', '<span class="sr live" aria-live="polite"></span>');
       box.addEventListener('keydown', (e) => this.pointKey(e));
       // only from the keyboard: a click on the chart does not light a value by itself
       box.addEventListener('focus', () => { if (box.matches(':focus-visible')) this.goPoint(this.pointAt(this._kp?.i ?? 0, this._kp?.s ?? 0) || this.points()[0]); });
@@ -8074,7 +8099,7 @@
       let svg = this.render();
       const box = this.$('.svg');
       if (this.patterned && !this.lineLike) svg = svg.replace(/^<svg([^>]*)>/, (m) => m + this.patDefs());
-      box.innerHTML = svg;
+      setHTML(box, svg);
       // the first drawing and new data animate in; a redraw for a new width does not
       if (this._enter !== false) {
         this._enter = false;
@@ -8083,9 +8108,9 @@
         this._et = setTimeout(() => box.classList.remove('enter'), 900 * motion(this) + 50);
       }
       const s = this.$('svg'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', (this.getAttribute('label') || T(this, 'Chart')) + '. ' + this.summary());
-      this.$('.legend').innerHTML = this.legendItems().map(([n, c], i) => `<span>${this.swatch(i, c)}${esc(n)}</span>`).join('');
+      setHTML(this.$('.legend'), this.legendItems().map(([n, c], i) => `<span>${this.swatch(i, c)}${esc(n)}</span>`).join(''));
       this.$('.legend').setAttribute('aria-hidden', 'true');
-      this.$('table').innerHTML = this.tableHtml();
+      setHTML(this.$('table'), this.tableHtml());
       if (this._pk) {
         this.$('.svg').setAttribute('aria-label', `${this.getAttribute('label') || T(this, 'Chart')}. ${T(this, 'Arrow keys move between the values.')}`);
         // a new drawing (new width, new data) keeps the value the keyboard was on
@@ -8299,7 +8324,7 @@
         g += `<rect data-t="${new Intl.DateTimeFormat(loc, { dateStyle: 'medium' }).format(d.date)}: ${d.value}" x="${left + w * step}" y="${top + r * step}" width="${cell}" height="${cell}" style="fill:${fill};rx:${rad};stroke:var(--sav-color-border);stroke-width:${k ? 0 : 1}"/>`;
       });
       const scale = Array.from({ length: lv + 1 }, (_, k) => `<i style="width:${cell}px;height:${cell}px;display:inline-block;border-radius:2px;background:${k ? `color-mix(in oklab, var(--sav-chart-1) ${Math.round(20 + (80 * k) / lv)}%, var(--sav-color-surface-2))` : 'var(--sav-color-surface-2)'}"></i>`).join('');
-      queueMicrotask(() => { this.$('.legend').innerHTML = `<span>Less ${scale} More</span>`; });
+      queueMicrotask(() => { setHTML(this.$('.legend'), `<span>Less ${scale} More</span>`); });
       return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:${W}px">${g}</svg>`;
     }
   }
@@ -8376,7 +8401,7 @@
       const box = this.$('.svg');
       box.tabIndex = 0;
       box.setAttribute('role', 'group');
-      this.$('.w').insertAdjacentHTML('beforeend', '<span class="sr live" aria-live="polite"></span>');
+      insertHTML(this.$('.w'), 'beforeend', '<span class="sr live" aria-live="polite"></span>');
       box.addEventListener('keydown', (e) => this.mapKey(e));
       // only from the keyboard: a click on the map does not light an area by itself
       box.addEventListener('focus', () => { if (box.matches(':focus-visible')) this.goArea(this._ka?.isConnected ? this._ka : this.byName()[0]); });
@@ -8502,7 +8527,7 @@
         if (nums.length) { const xs = nums.filter((_, i) => i % 2 === 0), ys = nums.filter((_, i) => i % 2 === 1); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = Math.max(x1 - x0, y1 - y0) * 0.15 + 4; box = [x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2]; }
       }
       const scale = Object.keys(vals).length ? Array.from({ length: lv }, (_, k) => `<i style="width:1.4rem;height:.6rem;display:inline-block;background:color-mix(in oklab, var(--sav-chart-1) ${Math.round(18 + (82 * (k + 1)) / lv)}%, var(--sav-color-surface-2))"></i>`).join('') : '';
-      queueMicrotask(() => { this.$('.legend').innerHTML = scale ? `<span>0 ${scale} ${nfmt(max)}</span>` : ''; });
+      queueMicrotask(() => { setHTML(this.$('.legend'), scale ? `<span>0 ${scale} ${nfmt(max)}</span>` : ''); });
       return `<svg viewBox="${box.map((n) => n.toFixed(1)).join(' ')}" preserveAspectRatio="xMidYMid meet" style="overflow:hidden;max-height:${Number(this.getAttribute('height')) || 480}px">${g}</svg>`;
     }
   }
@@ -8544,7 +8569,7 @@
       const last = this.hasAttribute('data-last');
       const sep = this.parentElement?.getAttribute('separator');
       const tag = this.href && !last ? 'a' : 'span';
-      this.shadowRoot.innerHTML = `<${tag} class="i" part="label" ${tag === 'a' ? `href="${esc(this.href)}"` : ''} ${last ? 'aria-current="page"' : ''}><slot name="prefix"></slot><span class="t"><slot></slot></span></${tag}><span class="sep" part="separator" aria-hidden="true">${sep ? esc(sep) : svgIcon('chevron-right')}</span>`;
+      setHTML(this.shadowRoot, `<${tag} class="i" part="label" ${tag === 'a' ? `href="${esc(this.href)}"` : ''} ${last ? 'aria-current="page"' : ''}><slot name="prefix"></slot><span class="t"><slot></slot></span></${tag}><span class="sep" part="separator" aria-hidden="true">${sep ? esc(sep) : svgIcon('chevron-right')}</span>`);
       tiltWatch(this.$('.i'));
     }
   }
@@ -8568,7 +8593,7 @@
     static get observedAttributes() { return ['max-items', 'separator', 'auto-text']; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<nav part="base" aria-label="${esc(this.getAttribute('label') || T(this, 'Breadcrumb'))}"><slot name="first"></slot><button type="button" class="more" part="more" aria-label="${esc(T(this, 'Show the whole path'))}" hidden>…</button><span class="sep" aria-hidden="true" hidden>${svgIcon('chevron-right')}</span><slot></slot></nav>`;
+      setHTML(this.shadowRoot, `<nav part="base" aria-label="${esc(this.getAttribute('label') || T(this, 'Breadcrumb'))}"><slot name="first"></slot><button type="button" class="more" part="more" aria-label="${esc(T(this, 'Show the whole path'))}" hidden>…</button><span class="sep" aria-hidden="true" hidden>${svgIcon('chevron-right')}</span><slot></slot></nav>`);
       this.$('slot:not([name])').addEventListener('slotchange', () => this.sync());
       this.$('.more').addEventListener('click', () => { this._expanded = true; this.sync(); });
       tiltWatch(this.$('nav'));
@@ -8625,7 +8650,7 @@
     `];
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<button part="button" type="button" aria-label="${esc(this.getAttribute('copy-label') || T(this, 'Copy'))}"><span class="ic">${svgIcon('copy')}</span><span class="txt"><slot></slot></span><span class="sr" aria-live="polite"></span></button>`;
+      setHTML(this.shadowRoot, `<button part="button" type="button" aria-label="${esc(this.getAttribute('copy-label') || T(this, 'Copy'))}"><span class="ic">${svgIcon('copy')}</span><span class="txt"><slot></slot></span><span class="sr" aria-live="polite"></span></button>`);
       this.$('button').addEventListener('click', () => this.copy());
       tiltWatch(this.$('button'));
       const sync = () => {
@@ -8653,10 +8678,10 @@
       }
       clearTimeout(this._t);
       b.classList.toggle('ok', ok); b.classList.toggle('err', !ok);
-      ic.innerHTML = svgIcon(ok ? 'check' : 'x');
+      setHTML(ic, svgIcon(ok ? 'check' : 'x'));
       live.textContent = ok ? (this.getAttribute('success-label') || T(this, 'Copied')) : (this.getAttribute('error-label') || T(this, 'Copy failed'));
       this.emit(ok ? 'sav-copy' : 'sav-error', { value: text });
-      this._t = setTimeout(() => { b.classList.remove('ok', 'err'); ic.innerHTML = svgIcon('copy'); live.textContent = ''; }, 1600);
+      this._t = setTimeout(() => { b.classList.remove('ok', 'err'); setHTML(ic, svgIcon('copy')); live.textContent = ''; }, 1600);
     }
   }
   props(SavCopyButton, { value: String, from: String, size: String });
@@ -8706,7 +8731,7 @@
     get kind() { const i = this.getAttribute('icon'); return ['star', 'heart', 'bookmark'].includes(i) ? i : 'star'; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<button part="button" type="button"><span class="ic" part="icon"></span><span class="txt" part="label"><slot></slot></span></button>`;
+      setHTML(this.shadowRoot, `<button part="button" type="button"><span class="ic" part="icon"></span><span class="txt" part="label"><slot></slot></span></button>`);
       const b = this.$('button');
       b.addEventListener('click', () => this.toggle());
       b.addEventListener('animationend', () => b.classList.remove('pop'));
@@ -8719,7 +8744,7 @@
     changed() { this.sync(); }
     sync() {
       const b = this.$('button'); if (!b) return;
-      this.$('.ic').innerHTML = svgIcon(this.kind);
+      setHTML(this.$('.ic'), svgIcon(this.kind));
       b.setAttribute('aria-pressed', String(this.pressed));
       b.disabled = this.disabled;
       // the name stays the same, aria-pressed tells whether it is on (the label is only needed without visible text)
@@ -8846,11 +8871,11 @@
       code { padding: .12em .4em; border-radius: var(--sav-radius-sm); background: var(--sav-code-bg); color: var(--sav-code-text); box-decoration-break: clone; -webkit-box-decoration-break: clone; overflow-wrap: anywhere; }
     `];
     connectedCallback() {
-      if (!this.shadowRoot.firstChild) { this.shadowRoot.innerHTML = '<code part="base"></code>'; this._raw = this.textContent; }
+      if (!this.shadowRoot.firstChild) { setHTML(this.shadowRoot, '<code part="base"></code>'); this._raw = this.textContent; }
       this.render();
     }
     changed() { this.render(); }
-    render() { const c = this.$('code'); if (c) c.innerHTML = this.language ? Sav.highlight(this._raw, this.language) : esc(this._raw); }
+    render() { const c = this.$('code'); if (c) setHTML(c, this.language ? Sav.highlight(this._raw, this.language) : esc(this._raw)); }
   }
   props(SavCode, { language: String });
   define('sav-code', SavCode);
@@ -8890,9 +8915,9 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       if (this._code === undefined) this._code = dedent(this.textContent);
-      this.shadowRoot.innerHTML = `<div class="cb" part="base"><div class="head" part="header"><span class="lang"></span><span class="title"></span><span class="sp"></span>
+      setHTML(this.shadowRoot, `<div class="cb" part="base"><div class="head" part="header"><span class="lang"></span><span class="title"></span><span class="sp"></span>
         <button class="copy" part="copy-button" type="button">${svgIcon('copy')}<span class="ct">${esc(T(this, 'Copy'))}</span></button></div>
-        <div class="scroll" part="body"><pre><code></code></pre></div></div>`;
+        <div class="scroll" part="body"><pre><code></code></pre></div></div>`);
       this.$('.copy').addEventListener('click', () => this.copy());
       this.render();
     }
@@ -8906,7 +8931,7 @@
       const lang = LANG_ALIAS[raw] || raw;
       this.$('.lang').textContent = this.getAttribute('label') || LANG_NAME[raw] || LANG_NAME[lang] || raw;
       this.$('.title').textContent = this.getAttribute('filename') || '';
-      c.innerHTML = highlightLines(this._code, lang);
+      setHTML(c, highlightLines(this._code, lang));
       const n = this._code.split('\n').length;
       this.$('pre').style.setProperty('--_gw', String(n).length + 'ch');
       const hl = new Set();
@@ -8920,10 +8945,10 @@
       const b = this.$('.copy');
       try { await navigator.clipboard.writeText(this._code); }
       catch { const ta = Object.assign(document.createElement('textarea'), { value: this._code }); ta.style.cssText = 'position:fixed;opacity:0'; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
-      b.classList.add('ok'); b.querySelector('.ct').textContent = T(this, 'Copied'); b.querySelector('svg').outerHTML = svgIcon('check');
+      b.classList.add('ok'); b.querySelector('.ct').textContent = T(this, 'Copied'); setOuter(b.querySelector('svg'), svgIcon('check'));
       this.emit('sav-copy', { value: this._code });
       clearTimeout(this._t);
-      this._t = setTimeout(() => { b.classList.remove('ok'); b.querySelector('.ct').textContent = T(this, 'Copy'); b.querySelector('svg').outerHTML = svgIcon('copy'); }, 1600);
+      this._t = setTimeout(() => { b.classList.remove('ok'); b.querySelector('.ct').textContent = T(this, 'Copy'); setOuter(b.querySelector('svg'), svgIcon('copy')); }, 1600);
     }
   }
   define('sav-code-block', SavCodeBlock);
@@ -8961,7 +8986,7 @@
     static get observedAttributes() { return ['page', 'pages', 'total', 'page-size', 'siblings', 'href', 'appearance', 'label', 'labels']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<nav part="base"></nav>`;
+        setHTML(this.shadowRoot, `<nav part="base"></nav>`);
         this.$('nav').addEventListener('click', (e) => {
           const b = e.target.closest('[data-p]'); if (!b || b.disabled || b.hasAttribute('aria-current')) return;
           const n = Number(b.dataset.p);
@@ -8998,7 +9023,7 @@
       const mid = this.getAttribute('appearance') === 'simple'
         ? `<span class="of" part="summary" aria-live="polite">${cur} of ${n}</span>`
         : this.items().map((p) => (p === '…' ? '<span class="gap" aria-hidden="true">…</span>' : one(p, String(p), `aria-label="${esc(T(this, 'Page {n}', { n: p }))}" ${p === cur ? 'aria-current="page"' : ''}`))).join('');
-      nav.innerHTML = prev + mid + next;
+      setHTML(nav, prev + mid + next);
       this.$$('.p').forEach((b) => tiltWatch(b));
     }
   }
@@ -9018,7 +9043,7 @@
     static get observedAttributes() { return ['current', 'orientation', 'clickable', 'label', 'auto-text']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = '<ol part="base"><slot></slot></ol>';
+        setHTML(this.shadowRoot, '<ol part="base"><slot></slot></ol>');
         this.$('slot').addEventListener('slotchange', () => this.sync());
         this.addEventListener('click', (e) => {
           const st = e.target.closest('sav-step'); if (!st || !this.hasAttribute('clickable') || st.getAttribute('data-state') !== 'done') return;
@@ -9102,8 +9127,8 @@
       const mark = err ? svgIcon('x') : st === 'done' ? svgIcon('check') : icon ? svgIcon(icon) : esc(n);
       const tag = this.hasAttribute('data-clickable') ? 'button' : 'div';
       const state = T(this, err ? 'error' : st === 'done' ? 'done' : st === 'current' ? 'current step' : 'not done yet');
-      this.shadowRoot.innerHTML = `<${tag} class="s" part="base" ${tag === 'button' ? 'type="button"' : ''} ${st === 'current' ? 'aria-current="step"' : ''}><span class="m" part="marker" aria-hidden="true">${mark}</span>`
-        + `<span class="tx"><span class="l" part="label">${esc(this.getAttribute('label') || '')}<slot></slot></span><span class="d" part="description">${esc(this.getAttribute('description') || '')}</span><span class="sr">, ${state}</span></span></${tag}><span class="ln" part="line" aria-hidden="true"></span>`;
+      setHTML(this.shadowRoot, `<${tag} class="s" part="base" ${tag === 'button' ? 'type="button"' : ''} ${st === 'current' ? 'aria-current="step"' : ''}><span class="m" part="marker" aria-hidden="true">${mark}</span>`
+        + `<span class="tx"><span class="l" part="label">${esc(this.getAttribute('label') || '')}<slot></slot></span><span class="d" part="description">${esc(this.getAttribute('description') || '')}</span><span class="sr">, ${state}</span></span></${tag}><span class="ln" part="line" aria-hidden="true"></span>`);
     }
   }
   define('sav-step', SavStep);
@@ -9129,7 +9154,7 @@
     static get observedAttributes() { return ['current', 'open', 'wave', 'label', 'current-label', 'no-line']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = '<div class="w" part="base"><svg class="line" part="line" aria-hidden="true"><path class="way"/><path class="walked"/></svg><slot></slot></div>';
+        setHTML(this.shadowRoot, '<div class="w" part="base"><svg class="line" part="line" aria-hidden="true"><path class="way"/><path class="walked"/></svg><slot></slot></div>');
         this.$('slot').addEventListener('slotchange', () => this.sync());
         this.addEventListener('click', (e) => {
           const lv = e.target.closest?.('sav-level'); if (!lv || lv.parentElement !== this) return;
@@ -9284,9 +9309,9 @@
         ? `<a class="c" part="base" href="${esc(href)}"${target ? ` target="${esc(target)}"${target === '_blank' ? ' rel="noopener"' : ''}` : ''}`
         : `<button type="button" class="c" part="base"${locked ? ' aria-disabled="true"' : ''}`;
       const tag = open.startsWith('<a') ? 'a' : 'button';
-      this.shadowRoot.innerHTML = `${open} aria-label="${esc(name)}"${st === 'current' ? ' aria-current="step"' : ''}>`
+      setHTML(this.shadowRoot, `${open} aria-label="${esc(name)}"${st === 'current' ? ' aria-current="step"' : ''}>`
         + `<span class="n" part="node" aria-hidden="true">${st === 'current' && this.getAttribute('data-go') ? `<span class="go" part="bubble">${esc(this.getAttribute('data-go'))}</span>` : ''}${mark}</span> `
-        + `<span class="l" part="label" aria-hidden="true">${esc(label)}</span>${starHtml}</${tag}>`;
+        + `<span class="l" part="label" aria-hidden="true">${esc(label)}</span>${starHtml}</${tag}>`);
     }
   }
   define('sav-level', SavLevel);
@@ -9353,10 +9378,10 @@
       }
       const icon = A('icon');
       const said = `${A('label')}: ${A('prefix')}${A('value')}${A('unit') ? ' ' + A('unit') : ''}${ch ? ', ' + T(this, good === 'good' ? 'better by {n}' : good === 'bad' ? 'worse by {n}' : 'changed by {n}', { n: ch }) : ''}`;
-      this.shadowRoot.innerHTML = `<div class="c" part="base" role="group" aria-label="${esc(said)}">
+      setHTML(this.shadowRoot, `<div class="c" part="base" role="group" aria-label="${esc(said)}">
         <div class="top"><span part="label">${esc(A('label'))}</span><span class="ic" part="icon">${icon ? svgIcon(icon) : ''}</span></div>
         <div class="row"><div><div class="v" part="value">${esc(A('prefix'))}${esc(A('value'))}<span class="u">${esc(A('unit'))}</span></div>
-        <div class="meta"><span class="ch ${good}" part="change">${ch ? arrow + esc(ch) : ''}</span><span class="cap" part="caption">${esc(A('caption'))}</span></div></div>${spark}</div><slot></slot></div>`;
+        <div class="meta"><span class="ch ${good}" part="change">${ch ? arrow + esc(ch) : ''}</span><span class="cap" part="caption">${esc(A('caption'))}</span></div></div>${spark}</div><slot></slot></div>`);
       tiltWatch(this.$('.c'));
     }
   }
@@ -9396,8 +9421,8 @@
     connectedCallback() { this.render(); }
     changed() { this.render(); }
     render() {
-      this.shadowRoot.innerHTML = `<div class="e" part="base"><div class="art" part="image" aria-hidden="true"><slot name="image">${svgIcon(this.getAttribute('icon') || 'inbox')}</slot></div>
-        <p class="h" part="heading" role="heading" aria-level="${esc(this.getAttribute('level') || '3')}">${esc(this.getAttribute('heading') || '')}</p><p class="t" part="text">${esc(this.getAttribute('text') || '')}</p><slot name="text"></slot><div class="a" part="actions"><slot></slot></div></div>`;
+      setHTML(this.shadowRoot, `<div class="e" part="base"><div class="art" part="image" aria-hidden="true"><slot name="image">${svgIcon(this.getAttribute('icon') || 'inbox')}</slot></div>
+        <p class="h" part="heading" role="heading" aria-level="${esc(this.getAttribute('level') || '3')}">${esc(this.getAttribute('heading') || '')}</p><p class="t" part="text">${esc(this.getAttribute('text') || '')}</p><slot name="text"></slot><div class="a" part="actions"><slot></slot></div></div>`);
       // no actions: no empty row under the text
       const sl = this.$('.a slot'), fill = () => (this.$('.a').hidden = !sl.assignedNodes().some((n) => n.nodeType === 1 || n.textContent.trim()));
       sl.addEventListener('slotchange', fill); fill();
@@ -9433,8 +9458,8 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('pop');
-      this.shadowRoot.innerHTML = `<slot name="trigger"></slot><div class="pop float" part="body" id="${id}" role="dialog" ${supportsPopover ? 'popover="auto"' : ''}>`
-        + `<div class="head"><div class="h" part="heading"></div><button class="x" type="button" part="close-button" aria-label="${esc(T(this, 'Close'))}">${svgIcon('x')}</button></div><slot></slot></div>`;
+      setHTML(this.shadowRoot, `<slot name="trigger"></slot><div class="pop float" part="body" id="${id}" role="dialog" ${supportsPopover ? 'popover="auto"' : ''}>`
+        + `<div class="head"><div class="h" part="heading"></div><button class="x" type="button" part="close-button" aria-label="${esc(T(this, 'Close'))}">${svgIcon('x')}</button></div><slot></slot></div>`);
       this._id = id;
       const trig = this.$('slot[name="trigger"]');
       trig.addEventListener('click', () => (Date.now() - (this._closedAt || 0) < 150 ? 0 : this.open ? this.hide() : this.show()));
@@ -9499,7 +9524,7 @@
     static styles = `:host { display: block; } ol { margin: 0; padding: 0; list-style: none; }`;
     static get observedAttributes() { return ['label', 'auto-text']; }
     connectedCallback() {
-      if (!this.shadowRoot.firstChild) { this.shadowRoot.innerHTML = '<ol part="base"><slot></slot></ol>'; this.$('slot').addEventListener('slotchange', () => this.sync()); }
+      if (!this.shadowRoot.firstChild) { setHTML(this.shadowRoot, '<ol part="base"><slot></slot></ol>'); this.$('slot').addEventListener('slotchange', () => this.sync()); }
       this.sync();
     }
     changed() { this.sync(); }
@@ -9550,8 +9575,8 @@
     changed() { this.render(); }
     render() {
       const icon = this.getAttribute('icon'), dt = this.getAttribute('datetime');
-      this.shadowRoot.innerHTML = `<div class="rail" aria-hidden="true"><span class="dot" part="dot">${icon ? svgIcon(icon) : ''}</span></div><div class="body" part="base">`
-        + `<time class="time" part="time" ${dt ? `datetime="${esc(dt)}"` : ''}>${esc(this.getAttribute('time') || '')}</time><span class="h" part="heading">${esc(this.getAttribute('heading') || '')}</span><div class="c" part="content"><slot></slot></div></div>`;
+      setHTML(this.shadowRoot, `<div class="rail" aria-hidden="true"><span class="dot" part="dot">${icon ? svgIcon(icon) : ''}</span></div><div class="body" part="base">`
+        + `<time class="time" part="time" ${dt ? `datetime="${esc(dt)}"` : ''}>${esc(this.getAttribute('time') || '')}</time><span class="h" part="heading">${esc(this.getAttribute('heading') || '')}</span><div class="c" part="content"><slot></slot></div></div>`);
       const sl = this.$('.c slot'), fill = () => (this.$('.c').hidden = !sl.assignedNodes().some((n) => n.nodeType === 1 || n.textContent.trim()));
       sl.addEventListener('slotchange', fill); fill();
     }
@@ -9567,7 +9592,7 @@
     static get observedAttributes() { return ['label', 'selectable', 'auto-text']; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = '<div class="t" part="base" role="tree"><slot></slot></div>';
+      setHTML(this.shadowRoot, '<div class="t" part="base" role="tree"><slot></slot></div>');
       this.$('.t').setAttribute('aria-label', this.getAttribute('label') || T(this, 'Tree'));
       this.$('slot').addEventListener('slotchange', () => this.sync());
       this.addEventListener('keydown', (e) => this.key(e));
@@ -9659,7 +9684,7 @@
     static get observedAttributes() { return ['label', 'icon', 'icon-open', 'expanded', 'selected', 'disabled']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = '<div class="row" part="item"><span class="tw" part="toggle" aria-hidden="true"></span><span class="ic" part="icon"></span><span class="lb" part="label"></span></div><div class="kids" role="group" part="children"><slot></slot></div>';
+        setHTML(this.shadowRoot, '<div class="row" part="item"><span class="tw" part="toggle" aria-hidden="true"></span><span class="ic" part="icon"></span><span class="lb" part="label"></span></div><div class="kids" role="group" part="children"><slot></slot></div>');
         this.$('slot').addEventListener('slotchange', () => this.render());
       }
       this.setAttribute('role', 'treeitem');
@@ -9672,9 +9697,9 @@
     render() {
       if (!this.shadowRoot.firstChild) return;
       const kids = this.hasChildren, open = this.hasAttribute('expanded');
-      const tw = this.$('.tw'); tw.classList.toggle('leaf', !kids); tw.innerHTML = kids ? svgIcon('chevron-right') : '';
+      const tw = this.$('.tw'); tw.classList.toggle('leaf', !kids); setHTML(tw, kids ? svgIcon('chevron-right') : '');
       const ic = (open && this.getAttribute('icon-open')) || this.getAttribute('icon');
-      this.$('.ic').innerHTML = ic ? svgIcon(ic) : '';
+      setHTML(this.$('.ic'), ic ? svgIcon(ic) : '');
       this.$('.lb').textContent = this.getAttribute('label') || '';
       kids ? this.setAttribute('aria-expanded', String(open)) : this.removeAttribute('aria-expanded');
       this.setAttribute('aria-selected', String(this.hasAttribute('selected')));
@@ -9727,8 +9752,8 @@
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
         const id = nextId('cmd');
-        this.shadowRoot.innerHTML = `<dialog part="dialog" aria-label="${esc(T(this, 'Commands'))}"><div class="pnl" part="base"><div class="q">${svgIcon('search')}<input part="input" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" autocomplete="off" spellcheck="false"><button class="esc" type="button" part="close-button" aria-label="${esc(T(this, 'Close'))}">Esc</button></div>`
-          + `<div class="list" part="list" id="${id}" role="listbox"></div><div class="foot" aria-hidden="true"><span><b>↑↓</b> ${esc(T(this, 'move'))}</span><span><b>↵</b> ${esc(T(this, 'open'))}</span><span><b>Esc</b> ${esc(T(this, 'close'))}</span></div></div></dialog>`;
+        setHTML(this.shadowRoot, `<dialog part="dialog" aria-label="${esc(T(this, 'Commands'))}"><div class="pnl" part="base"><div class="q">${svgIcon('search')}<input part="input" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" autocomplete="off" spellcheck="false"><button class="esc" type="button" part="close-button" aria-label="${esc(T(this, 'Close'))}">Esc</button></div>`
+          + `<div class="list" part="list" id="${id}" role="listbox"></div><div class="foot" aria-hidden="true"><span><b>↑↓</b> ${esc(T(this, 'move'))}</span><span><b>↵</b> ${esc(T(this, 'open'))}</span><span><b>Esc</b> ${esc(T(this, 'close'))}</span></div></div></dialog>`);
         const dlg = this.$('dialog'), inp = this.$('input');
         inp.addEventListener('input', () => { this._a = 0; this.paint(); });
         inp.addEventListener('keydown', (e) => {
@@ -9786,7 +9811,7 @@
         if ((c.group || '') !== group) { group = c.group || ''; if (group) html += `<div class="grp" role="presentation">${esc(group)}</div>`; }
         html += `<div class="it" role="option" id="${this.$('.list').id}-${i}" data-i="${i}" aria-selected="${i === this._a}"><span class="i">${c.icon ? svgIcon(c.icon) : ''}</span><span class="t"><b>${hl(c.label)}</b><small>${esc(c.description || '')}</small></span>${keys(c.shortcut)}</div>`;
       });
-      this.$('.list').innerHTML = html || `<div class="none">${esc(this.getAttribute('empty-label') || T(this, 'Nothing found'))}</div>`;
+      setHTML(this.$('.list'), html || `<div class="none">${esc(this.getAttribute('empty-label') || T(this, 'Nothing found'))}</div>`);
       this.mark(false);
     }
     mark(scroll = true) {
@@ -9839,8 +9864,8 @@
       // "mod+K" is one shortcut; "mod+K, mod+P" or "G then I" are several
       const combos = raw.split(/\s*(?:,|\bthen\b)\s*/i).filter(Boolean);
       const cap = (k) => `<kbd class="c" part="key">${esc(keyName(k, this))}</kbd>`, then = T(this, 'then');
-      this.shadowRoot.innerHTML = `<span class="k" part="base" role="img" aria-label="${esc(combos.map((c) => c.split('+').map((k) => keySpoken(k, this)).join(' + ')).join(`, ${then} `))}">`
-        + combos.map((c) => c.split('+').filter(Boolean).map(cap).join('')).join(`<span class="p">${esc(then)}</span>`) + '</span>';
+      setHTML(this.shadowRoot, `<span class="k" part="base" role="img" aria-label="${esc(combos.map((c) => c.split('+').map((k) => keySpoken(k, this)).join(' + ')).join(`, ${then} `))}">`
+        + combos.map((c) => c.split('+').filter(Boolean).map(cap).join('')).join(`<span class="p">${esc(then)}</span>`) + '</span>');
     }
   }
   props(SavKbd, { size: String });
@@ -9877,8 +9902,8 @@
     static get observedAttributes() { return ['value', 'min', 'max', 'step', 'reset', 'for', 'label', 'reset-label', 'decrease-label', 'increase-label']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<div class="z" part="base" role="group"><button type="button" class="m" part="decrease">${svgIcon('minus')}</button><span class="s"></span>`
-          + `<button type="button" class="v" part="value"></button><span class="s"></span><button type="button" class="p" part="increase">${svgIcon('plus')}</button></div><span class="sr" aria-live="polite"></span>`;
+        setHTML(this.shadowRoot, `<div class="z" part="base" role="group"><button type="button" class="m" part="decrease">${svgIcon('minus')}</button><span class="s"></span>`
+          + `<button type="button" class="v" part="value"></button><span class="s"></span><button type="button" class="p" part="increase">${svgIcon('plus')}</button></div><span class="sr" aria-live="polite"></span>`);
         this.$('.m').addEventListener('click', () => this.stepBy(-1));
         this.$('.p').addEventListener('click', () => this.stepBy(1));
         this.$('.v').addEventListener('click', () => this.reset());
@@ -9948,7 +9973,7 @@
     get date() { const v = this.getAttribute('datetime'); if (!v) return new Date(); const d = /^-?\d+$/.test(v) ? new Date(Number(v)) : new Date(v); return isNaN(d) ? null : d; }
     render() {
       const d = this.date, loc = userLocale(this);
-      if (!d) { this.shadowRoot.innerHTML = `<time part="base">${esc(this.getAttribute('datetime') || '')}</time>`; return; }
+      if (!d) { setHTML(this.shadowRoot, `<time part="base">${esc(this.getAttribute('datetime') || '')}</time>`); return; }
       const fmt = this.getAttribute('format') || 'relative';
       const full = new Intl.DateTimeFormat(loc, { dateStyle: 'long', timeStyle: 'short' }).format(d);
       let text;
@@ -9960,7 +9985,7 @@
         const rtf = new Intl.RelativeTimeFormat(loc, { numeric: this.getAttribute('numeric') || 'auto' });
         text = u === 'second' && a < 10 ? rtf.format(0, 'second') : rtf.format(Math.round(n), u);
       }
-      this.shadowRoot.innerHTML = `<time part="base" datetime="${d.toISOString()}" title="${esc(full)}">${esc(text)}</time>`;
+      setHTML(this.shadowRoot, `<time part="base" datetime="${d.toISOString()}" title="${esc(full)}">${esc(text)}</time>`);
     }
   }
   define('sav-relative-time', SavRelativeTime);
@@ -9987,12 +10012,12 @@
     static get observedAttributes() { return ['threshold', 'mode', 'end-label', 'more-label', 'loading-label', 'error-label', 'retry-label']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<div part="base" class="items"><slot></slot></div><div class="end" part="footer">
+        setHTML(this.shadowRoot, `<div part="base" class="items"><slot></slot></div><div class="end" part="footer">
             <span class="ld" part="loading" hidden><sav-spinner aria-hidden="true"></sav-spinner><span class="ldt"></span></span>
             <sav-button class="more" part="more-button" appearance="outline" variant="neutral" hidden></sav-button>
             <span class="err" part="error" role="alert" hidden><span class="errt"></span><sav-button class="retry" size="sm" appearance="soft" variant="neutral"><sav-icon slot="prefix" name="refresh-cw"></sav-icon><span class="rt">${esc(T(this, 'Try again'))}</span></sav-button></span>
             <span class="line" part="end" hidden><span class="endt"></span></span>
-          </div><span class="sentinel" aria-hidden="true" style="display:block;height:1px"></span><span class="sr" aria-live="polite"></span>`;
+          </div><span class="sentinel" aria-hidden="true" style="display:block;height:1px"></span><span class="sr" aria-live="polite"></span>`);
         this.$('.more').addEventListener('click', () => this.load());
         this.$('.retry').addEventListener('click', () => this.load());
         this.$('slot').addEventListener('slotchange', () => this.roles());

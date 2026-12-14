@@ -17,6 +17,11 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
 
+/** A strict policy, as a careful site would send it: no inline scripts or styles, no eval, Trusted Types for every HTML sink
+    (the library brings its own "sav" policy; "test" is the one tests/csp.test.js uses to put the markup in) */
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; "
+  + "require-trusted-types-for 'script'; trusted-types sav test";
+
 /** Serves files of the repository, read-only; paths that leave it are refused */
 function serve() {
   const server = http.createServer((req, res) => {
@@ -26,7 +31,9 @@ function serve() {
     if (req.method !== 'GET' || (file !== ROOT && !file.startsWith(ROOT + path.sep))) { res.writeHead(403).end(); return; }
     fs.readFile(file, (err, body) => {
       if (err) { res.writeHead(404).end(); return; }
-      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(body);
+      const head = { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' };
+      if (rel === '/tests/csp.html') head['Content-Security-Policy'] = CSP;
+      res.writeHead(200, head).end(body);
     });
   });
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
@@ -36,6 +43,8 @@ function serve() {
 function tools(page, base) {
   const t = {
     page,
+    /** the address of the local server (http://127.0.0.1:port) */
+    base,
     assert,
     eq: (actual, expected, msg) => assert.deepEqual(actual, expected, msg),
     wait: (ms = 50) => page.waitForTimeout(ms),

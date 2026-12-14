@@ -84,8 +84,8 @@ module.exports = [
         <sav-chart-radar id="r" patterns data='{"labels":["A","B","C"],${series}}'></sav-chart-radar>
         <sav-chart-bar id="plain" data='{"labels":["A","B","C"],${series}}'></sav-chart-bar>`, { settle: 300 });
       const info = (id) => page.$eval(id, (el) => { const r = el.shadowRoot; return {
-        patterns: r.querySelectorAll('pattern').length, textured: r.querySelectorAll('svg:not(.sw) [style*="url(#"]').length,
-        dashed: r.querySelectorAll('svg:not(.sw) [style*="dasharray:"]').length, shapes: new Set([...r.querySelectorAll('svg:not(.sw) :is(circle, rect, polygon)[style*="fill:var(--sav-chart"]')].map((e) => e.localName + (e.getAttribute('points')?.split(' ').length || ''))).size,
+        patterns: r.querySelectorAll('pattern').length, textured: r.querySelectorAll('svg:not(.sw) [style*="url("]').length,
+        dashed: r.querySelectorAll('svg:not(.sw) [style*="dasharray:"]').length, shapes: new Set([...r.querySelectorAll('svg:not(.sw) :is(circle, rect, polygon):is([style*="fill:var(--sav-chart"], [style*="fill: var(--sav-chart"])')].map((e) => e.localName + (e.getAttribute('points')?.split(' ').length || ''))).size,
         legend: r.querySelectorAll('.legend svg.sw').length }; });
       const bar = await info('#b'); eq([bar.patterns, bar.textured, bar.legend], [2, 6, 3], 'bars: 2 textures (the first series stays plain) on 6 bars');
       const pie = await info('#p'); eq([pie.patterns, pie.textured, pie.legend], [2, 2, 3], 'pie');
