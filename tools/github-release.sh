@@ -1,6 +1,6 @@
 #!/bin/sh
 # SavComponents — publishes every released version (v/<version>/) as a GitHub release: the tag v<version>, a zip of the library
-# (sav.css, sav.js, LICENSE, NOTICE, README.md) and the notes of that version from CHANGELOG.md. A version that already has a release is
+# (sav.css, sav.js, their minified copies when the release has them, LICENSE, NOTICE, README.md) and the notes of that version from CHANGELOG.md. A version that already has a release is
 # skipped, so it can run again and again. The tag and the zip use the last commit that changed v/<version>/: the files as the
 # site serves them (some early versions were fixed after their first commit), not the newest commit of the repository.
 #   sh tools/github-release.sh            run by .github/workflows/release.yml after every push to main that touches v/
@@ -27,6 +27,8 @@ for VERSION in $VERSIONS; do
   mkdir -p "$DIR"
   git show "$COMMIT:v/$VERSION/sav.css" > "$DIR/sav.css"
   git show "$COMMIT:v/$VERSION/sav.js" > "$DIR/sav.js"
+  # the minified copies, in the releases that have them (1.3.16 and later)
+  for F in sav.min.css sav.min.js; do git show "$COMMIT:v/$VERSION/$F" > "$DIR/$F" 2>/dev/null || rm -f "$DIR/$F"; done
   cp LICENSE NOTICE README.md "$DIR/"
   ZIP="$OUT/savcomponents-$VERSION.zip"
   (cd "$OUT" && zip -qr "savcomponents-$VERSION.zip" "savcomponents-$VERSION")
@@ -39,6 +41,8 @@ for VERSION in $VERSIONS; do
   JS_SRI=$(printf '%s' "$SRI" | sed -n 's/.*"sav.js": *"\([^"]*\)".*/\1/p')
   [ -n "$CSS_SRI" ] && CSS_INT=" integrity=\"$CSS_SRI\" crossorigin=\"anonymous\""
   [ -n "$JS_SRI" ] && JS_INT=" integrity=\"$JS_SRI\" crossorigin=\"anonymous\""
+  MIN_JS_SRI=$(printf '%s' "$SRI" | sed -n 's/.*"sav.min.js": *"\([^"]*\)".*/\1/p')
+  MIN_CSS_SRI=$(printf '%s' "$SRI" | sed -n 's/.*"sav.min.css": *"\([^"]*\)".*/\1/p')
 
   # the notes: the section "## <version> — <date>" of CHANGELOG.md, then how to use it
   NOTES="$OUT/notes-$VERSION.md"
@@ -55,9 +59,21 @@ From the site (this address never changes):
 <script src="$SITE/v/$VERSION/sav.js" defer$JS_INT></script>
 \`\`\`
 
-Or host the two files of \`savcomponents-$VERSION.zip\` yourself. Icons, flags and maps still come from savcomponents.com,
+Or host the files of \`savcomponents-$VERSION.zip\` yourself. Icons, flags and maps still come from savcomponents.com,
 unless the script tag sets \`data-icon-base\`.
 EOF
+
+  if [ -n "$MIN_JS_SRI" ] && [ -n "$MIN_CSS_SRI" ]; then
+    cat >> "$NOTES" <<EOF
+
+Smaller, the same code minified:
+
+\`\`\`html
+<link rel="stylesheet" href="$SITE/v/$VERSION/sav.min.css" integrity="$MIN_CSS_SRI" crossorigin="anonymous">
+<script src="$SITE/v/$VERSION/sav.min.js" defer integrity="$MIN_JS_SRI" crossorigin="anonymous"></script>
+\`\`\`
+EOF
+  fi
 
   if [ "$VERSION" = "$NEWEST" ]; then LATEST='--latest'; else LATEST='--latest=false'; fi
   if [ -n "$DRY_RUN" ]; then

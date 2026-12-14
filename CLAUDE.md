@@ -6,7 +6,8 @@
   - bump `Sav.version` in `dist/sav.js` and the header comments of both files, and add the `## x.y.z — YYYY-MM-DD` section to
     `CHANGELOG.md`; then push to main.
   - `.github/workflows/release.yml` runs `tools/auto-release.sh`: when `Sav.version` is newer than every `v/<version>/`, it does
-    what `tools/release.sh` does (copies only those two files into `v/<Sav.version>/`, the version menu, llms.txt, sitemap.xml)
+    what `tools/release.sh` does (copies those two files into `v/<Sav.version>/` with their minified copies `sav.min.js` and
+    `sav.min.css` made by esbuild through npx, and `integrity.json` with the SRI hashes of all four; the version menu, llms.txt, sitemap.xml)
     and commits it on main as `github-actions[bot]`. Without the changelog section or the headers it stops and says why.
   - Then `tools/github-release.sh` makes the GitHub release (tag `v<version>`, a zip, the notes from `CHANGELOG.md`).
     `DRY_RUN=1` before either script shows what it would do.
@@ -39,6 +40,9 @@
   Chromium, installed outside the repository when missing). They run in `.github/workflows/release.yml` before every
   release (a failing test stops it) and in `.github/workflows/tests.yml` on pull requests and other branches.
 - A new keyboard behaviour, accessibility fix or component option gets a test there.
+- `tests/csp.test.js` runs every demo under a strict Content-Security-Policy with Trusted Types: the components write HTML
+  only through `setHTML` / `insertHTML` / `htmlFrag` / `setOuter` in `dist/sav.js`, never straight into `innerHTML`.
+- `tests/forced.test.js` checks Windows high contrast (forced colors); `tests/min.test.js` the minified build.
 - `tests/axe.test.js` runs axe-core on every demo of `docs/components.js`: a new demo must pass it (labels, names, contrast).
 - `tests/visual.test.js` draws every demo with the newest released `v/<version>/` and with `dist/` and compares them:
   when a component is meant to look different in the new version, add its id under that version in

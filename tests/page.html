@@ -8,11 +8,13 @@
   <base href="/">
   <title>SavComponents tests</title>
   <script>
-    // the library under test: dist/, or ?lib=v/x.y.z, a released version (the visual test compares the two)
+    // the library under test: dist/, or ?lib=v/x.y.z, a released version (the visual test compares the two);
+    // &min=1 loads sav.min.css and sav.min.js (v/0.0.0 is the minified build of tests/min.test.js, see tests/run.js)
     (() => {
-      const q = new URLSearchParams(location.search).get('lib') || '';
-      const lib = /^v\/\d+\.\d+\.\d+$/.test(q) ? q : 'dist';
-      document.write(`<link rel="stylesheet" href="/${lib}/sav.css"><script src="/${lib}/sav.js"><\/script>`);
+      const q = new URLSearchParams(location.search);
+      const lib = /^v\/\d+\.\d+\.\d+$/.test(q.get('lib') || '') ? q.get('lib') : 'dist';
+      const ext = q.get('min') === '1' ? '.min' : '';
+      document.write(`<link rel="stylesheet" href="/${lib}/sav${ext}.css"><script src="/${lib}/sav${ext}.js"><\/script>`);
     })();
   </script>
   <style>

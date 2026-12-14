@@ -27,6 +27,8 @@ function serve() {
   const server = http.createServer((req, res) => {
     let rel;
     try { rel = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
+    // v/0.0.0/ is the minified build of tests/min.test.js (tests/output/min/): served like a release, so it finds the icons
+    if (rel.startsWith('/v/0.0.0/')) rel = '/tests/output/min/' + rel.slice('/v/0.0.0/'.length);
     const file = path.resolve(ROOT, '.' + rel);
     if (req.method !== 'GET' || (file !== ROOT && !file.startsWith(ROOT + path.sep))) { res.writeHead(403).end(); return; }
     fs.readFile(file, (err, body) => {
@@ -49,11 +51,11 @@ function tools(page, base) {
     eq: (actual, expected, msg) => assert.deepEqual(actual, expected, msg),
     wait: (ms = 50) => page.waitForTimeout(ms),
     /** Puts the markup in a fresh copy of tests/page.html; options: lang, dir, reducedMotion, forcedColors ('active'), theme ('light' | 'dark'),
-        style ('tilt'…), lib ('v/x.y.z') */
+        style ('tilt'…), lib ('v/x.y.z'), min (true: the .min files of lib) */
     async mount(html, o = {}) {
       if (o.reducedMotion) await page.emulateMedia({ reducedMotion: o.reducedMotion });
       if (o.forcedColors) await page.emulateMedia({ forcedColors: o.forcedColors });
-      await page.goto(`${base}/tests/page.html${o.lib ? `?lib=${encodeURIComponent(o.lib)}` : ''}`);
+      await page.goto(`${base}/tests/page.html${o.lib ? `?lib=${encodeURIComponent(o.lib)}${o.min ? '&min=1' : ''}` : ''}`);
       await page.evaluate(({ html, lang, dir, theme, style }) => {
         if (lang) document.documentElement.lang = lang;
         if (theme) document.documentElement.classList.add(`sav-theme-${theme}`);
