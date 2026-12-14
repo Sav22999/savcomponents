@@ -7534,6 +7534,10 @@
       :host([data-compact]:not([data-open])) .nav { display: none; }
       :host([data-compact]) ::slotted(a) { padding: .7rem .8rem; }
       :host([data-compact]) .logo { margin-right: auto; } /* logo on the left, the buttons on the right */
+      /* folded and still too narrow for every action on one row: the actions wrap onto more rows, and when even that is too
+         wide the bar wraps too, instead of leaving the page (WCAG 1.4.10 reflow) */
+      :host([data-compact]) .bar { flex-wrap: wrap; justify-content: flex-end; row-gap: .3rem; padding-block: .3rem; }
+      :host([data-compact]) .actions { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; }
       /* folded search: a button; open, the field covers the whole header, with an X */
       :host([data-search-folded][data-has-search]) .search-btn { display: grid; }
       :host([data-search-folded]:not([data-searching])) .search { display: none; }
@@ -8245,7 +8249,11 @@
           g += this.patterned ? markShape(j, p[0], p[1], 4.5, dot, t) : `<circle ${t} cx="${p[0]}" cy="${p[1]}" r="4" style="${dot}"/>`;
         });
       });
-      return `<svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" style="max-width:${S}px;margin:0 auto">${g}</svg>`;
+      // room for the axis labels on the sides (about 6.5 units a character): in a narrow box the whole chart scales down,
+      // labels included, instead of the labels spilling out of the page (WCAG 1.4.10 reflow)
+      const side = labels.map((l, i) => (Math.abs(pt(i, R + 16)[0] - cx) < 4 ? 0 : String(l).length * 6.5)).reduce((a, b) => Math.max(a, b), 0);
+      const pad = Math.max(0, Math.ceil(side - (S / 2 - R - 16) + 4)), VW = S + pad * 2;
+      return `<svg viewBox="${-pad} 0 ${VW} ${S}" width="${VW}" height="${S}" style="max-width:${VW}px;margin:0 auto">${g}</svg>`;
     }
   }
   define('sav-chart-radar', SavChartRadar);

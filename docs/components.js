@@ -1859,7 +1859,7 @@ document.getElementById('demo-ctx-files').addEventListener('sav-select', e => Sa
     id: 'chart-radar', name: 'Radar chart', tag: 'sav-chart-radar', group: 'Charts', icon: 'radar',
     desc: 'A spider web: one axis per label, one shape per series — to compare profiles on several qualities at once.',
     demos: [
-      { title: 'Two profiles', html: `<sav-chart-radar label="Skills" max="10" style="width: 22rem" data='{"labels":["Speed","Design","Code","Tests","Docs","Support"],"series":[{"name":"Team A","values":[8,6,9,5,7,6]},{"name":"Team B","values":[5,9,6,8,6,9]}]}'></sav-chart-radar>` },
+      { title: 'Two profiles', html: `<sav-chart-radar label="Skills" max="10" style="max-width: 22rem" data='{"labels":["Speed","Design","Code","Tests","Docs","Support"],"series":[{"name":"Team A","values":[8,6,9,5,7,6]},{"name":"Team B","values":[5,9,6,8,6,9]}]}'></sav-chart-radar>` },
     ],
     attrs: [['data', 'JSON', '{ labels: [axes], series: [{ name, values }] }'], ['max', 'number', ''], ['levels', 'number', 'Rings of the web (default 4).'], ['no-fill', 'boolean', 'Lines only.'], ['patterns', 'boolean', 'Every series after the first gets a dashed outline and its own point shape (square, triangle, diamond…) (WCAG 1.4.1): the series can be told apart without seeing colours. The legend shows the same marks.'], ['height', 'px', 'Size (default 320).'], ['label', 'string', 'The name of the chart (screen readers, and the table under it).']],
   },
