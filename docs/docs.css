@@ -1,9 +1,7 @@
 /* SavComponents documentation site. Built on the library tokens, so the customiser re-themes the docs too. */
 
-/* Stack Sans Notch is the signature of Saverio Morelli: only .credit-name uses it */
 /* Inter, only for the name SavComponents: the same typeface as the logo files (docs/brand) */
 @font-face { font-family: Inter; src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Stack Sans Notch"; src: url("../fonts/stack-sans-notch.ttf") format("truetype"); font-weight: 200 700; font-display: swap; }
 
 :root {
   /* the site follows the chosen style: only Tilt leans the shapes (--lean), radius and borders come from the style */
@@ -338,9 +336,6 @@ html.sav-style-glass body { background: radial-gradient(circle at 8% 8%, color-m
 
 /* footer */
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 4rem; padding: 1.5rem 0 2rem; border-top: 1px solid var(--sav-color-border); color: var(--sav-color-text-muted); font-size: .85rem; }
-.credit { display: inline-flex; align-items: baseline; gap: .35rem; color: var(--sav-color-text-muted); text-decoration: none; }
-.credit:hover { color: var(--sav-color-text); }
-.credit-name { font-family: "Stack Sans Notch", var(--sav-font); font-size: 1.05rem; color: var(--sav-color-text); }
 
 /* ---------- responsive */
 @media (max-width: 1080px) {

@@ -78,7 +78,7 @@
 
   const footer = () => `<footer class="foot">
     <span>SavComponents ${Sav.version} · MIT licence · no dependencies · <a href="logos.html">Logos</a></span>
-    <a class="credit" href="https://www.saveriomorelli.com/" target="_blank" rel="noopener"><span>Made by</span> <span class="credit-name">Saverio Morelli</span></a>
+    <a class="sm-credit" href="https://www.saveriomorelli.com/" target="_blank" rel="noopener">Developed by Saverio Morelli</a>
   </footer>`;
 
   function pageHome() {
