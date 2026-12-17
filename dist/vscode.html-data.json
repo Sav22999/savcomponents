@@ -1215,7 +1215,7 @@
         },
         {
           "name": "swatches",
-          "description": "Suggested colours, separated by commas: #ef4444,#22c55e…"
+          "description": "Suggested colours, separated by commas: #ef4444,#22c55e… After them a rainbow button opens the picker for any other colour; it is the pressed one when the value is none of them."
         },
         {
           "name": "clearable",

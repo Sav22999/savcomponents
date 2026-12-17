@@ -1,12 +1,12 @@
 /*!
- * SavComponents v1.3.17 — web components, no dependencies
+ * SavComponents v1.3.18 — web components, no dependencies
  * Load dist/sav.css first: every component reads its --sav-* custom properties.
  */
 (() => {
   'use strict';
   if (window.Sav && window.Sav.version) return;
 
-  const Sav = (window.Sav = { version: '1.3.17' });
+  const Sav = (window.Sav = { version: '1.3.18' });
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -64,7 +64,7 @@
     'Show password': 'Mostra la password', 'Hide password': 'Nascondi la password', 'Decrease': 'Diminuisci', 'Increase': 'Aumenta', 'Enter a number.': 'Inserisci un numero.',
     'The smallest value is {n}.': 'Il valore minimo è {n}.', 'The largest value is {n}.': 'Il valore massimo è {n}.',
     'Use steps of {step}: for example {a} or {b}.': 'Usa passi di {step}: per esempio {a} o {b}.', 'From {a} to {b}.': 'Da {a} a {b}.', 'At least {n}.': 'Almeno {n}.',
-    'At most {n}.': 'Al massimo {n}.', 'No colour': 'Nessun colore', 'Suggested colours': 'Colori suggeriti', 'Choose a colour': 'Scegli un colore',
+    'At most {n}.': 'Al massimo {n}.', 'No colour': 'Nessun colore', 'Suggested colours': 'Colori suggeriti', 'Another colour': 'Un altro colore', 'Choose a colour': 'Scegli un colore',
     '{name}: choose a colour': '{name}: scegli un colore', 'Saturation and brightness': 'Saturazione e luminosità', 'Saturation {s}%, brightness {v}%': 'Saturazione {s}%, luminosità {v}%',
     'Hue': 'Tonalità', 'Opacity': 'Opacità', 'Colour code': 'Codice del colore', 'Pick a colour from the screen': 'Prendi un colore dallo schermo',
     'Pick a colour from the screen, with the eyedropper of the system colour picker': 'Prendi un colore dallo schermo, con il contagocce del selettore di sistema', 'Colour': 'Colore',
@@ -1951,6 +1951,8 @@
             box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sav-color-text) 20%, transparent); transform: rotate(var(--sav-knob-tilt, 0deg)); transition: transform calc(.15s * var(--sav-motion, 1)) var(--sav-easing); }
       .sws button:hover { transform: rotate(var(--sav-knob-tilt, 0deg)) scale(1.12); }
       .sws button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sav-color-bg), 0 0 0 4px var(--sav-color-text); }
+      /* the last one, a rainbow: any other colour, from the panel */
+      .sws .any { background: conic-gradient(from 90deg, #e5484d, #f5a524, #30a46c, #0091ff, #8e4ec6, #e5484d); }
       /* forced colors: the colours themselves are the content here, so they keep them */
       @media (forced-colors: active) { :is(.sw, .sws button, .sv, .hue, .al, .th, .pv) { forced-color-adjust: none; } .sws button[aria-pressed="true"] { outline: 2px solid CanvasText; outline-offset: 2px; } }
       .sws button:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 2px; }
@@ -2051,7 +2053,7 @@
       this._v = this._default;
       // typing: the colour changes as soon as the code is a real colour; leaving the field puts back the last good one
       text.addEventListener('input', (e) => { e.stopPropagation(); const h = this.norm(text.value); if (h) this.set(h, 'input'); });
-      text.addEventListener('change', (e) => { e.stopPropagation(); const h = this.norm(text.value); if (h || (text.value.trim() === '' && this.hasAttribute('clearable'))) this.set(h || '', 'change'); else this.show(); });
+      text.addEventListener('change', (e) => { e.stopPropagation(); const h = this.norm(text.value); if (h || (text.value.trim() === '' && this.hasAttribute('clearable'))) this.set(h || '', 'change'); else this.set(this._v, 'change'); });
       text.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowDown' && (e.altKey || this.custom) && !this.isOpen) { e.preventDefault(); this.open(true); return; }
         if (e.key === 'Enter' && this.form && !e.isComposing) { e.preventDefault(); this.form.requestSubmit(); }
@@ -2063,7 +2065,9 @@
       this.$('.swb').addEventListener('click', () => (this.isOpen ? this.close(true) : this.open(true)));
       this.panel();
       this.$('.x').addEventListener('click', () => { this.set('', 'change'); text.focus(); });
-      this.shadowRoot.addEventListener('click', (e) => { const b = e.target.closest('.sws button[data-c]'); if (b && !this.isDisabled) { this.set(b.dataset.c, 'change'); } });
+      this.shadowRoot.addEventListener('click', (e) => { const b = e.target.closest('.sws button[data-c]'); if (b && !this.isDisabled) { this.set(b.dataset.c, 'change'); } else if (e.target.closest('.sws .any')) this.isOpen ? this.close(true) : this.open(true); });
+      // the press keeps the focus in the open panel: losing it would close the panel, and the click would open it again
+      this.$('.sws').addEventListener('mousedown', (e) => { if (this.isOpen && e.target.closest('.any')) e.preventDefault(); });
       this.$$('slot').forEach((sl) => sl.addEventListener('slotchange', () => this.syncLabels(this.$('.w'))));
       this.sync();
       this.show();
@@ -2103,7 +2107,8 @@
       text.setAttribute('aria-describedby', this.$('.help').id);
       const list = (this.getAttribute('swatches') || '').split(/[\s,]+/).map((c) => this.norm(c)).filter(Boolean);
       const sw = list.map((c) => `<button type="button" data-c="${c}" style="--_v:${c}" aria-label="${c}" title="${c}" ${off ? 'disabled' : ''}></button>`).join('');
-      setHTML(this.$('.sws'), sw);
+      const any = esc(T(this, 'Another colour'));
+      setHTML(this.$('.sws'), sw && `${sw}<button type="button" class="any" aria-label="${any}" title="${any}" ${off ? 'disabled' : ''}></button>`);
       // in the panel the suggestions show only when the field and its own are out of sight (compact, or the panel as a sheet)
       setHTML(this.$('.psw'), sw);
       // the eyedropper: the browser's own (Chrome, Edge); where there is none, on Apple devices the system colour picker has one (Safari, Firefox)
@@ -2123,7 +2128,8 @@
       if (this.shadowRoot.activeElement !== text || this.norm(text.value) !== v) text.value = v;
       const sw = this.$('.sw'); sw.style.setProperty('--_v', v || 'transparent'); sw.classList.toggle('none', !v);
       this.$('.pick').value = (v || '#000000').slice(0, 7);
-      this.$$('.sws button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c === v)));
+      const known = [...this.$$('.sws button')].some((b) => b.dataset.c === v);
+      this.$$('.sws button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c ? b.dataset.c === v : !!v && !known)));
       this.$('.w').classList.toggle('has-value', !!v);
       this.internals.setFormValue(v);
       if (this.required && !v) this.internals.setValidity({ valueMissing: true }, T(this, 'Choose a colour.'), text); else this.internals.setValidity({});
@@ -2254,15 +2260,20 @@
       const sheet = this._sheet;
       hidePop(cp); this.$('.swb').setAttribute('aria-expanded', 'false'); this.removeAttribute('open'); this._sheet = false;
       document.removeEventListener('pointerdown', this._outside, true); removeEventListener('scroll', this._reflow, true); removeEventListener('resize', this._reflow);
-      if (this._v !== this._at) { this._at = this._v; this.markTouched(); this.emit('change', { value: this._v }); }
+      // the change of a code typed in the panel is this one: not again when its field loses the focus
+      if (this._v !== this._at) { this._at = this._v; this._typed = false; this.markTouched(); this.emit('change', { value: this._v }); }
       this.emit('sav-hide');
       // after the sheet the focus goes to the swatch, not to the code: on a phone the keyboard would come up
       if (focusBack) (this.hasAttribute('compact') || sheet ? this.$('.swb') : this.native)?.focus({ preventScroll: true });
     }
     set(v, ev) {
       const h = v ? this.norm(v) : '';
-      if (h === null || h === this._v) { if (ev === 'change' && h === this._v) this.show(); return; }
+      if (h === null) return;
+      // a code typed: input at every key already set the value, change comes when the field is left (or Enter)
+      const typed = ev === 'change' && h === this._v && this._typed;
+      if (h === this._v && !typed) { if (ev === 'change') this.show(); return; }
       this._v = h; this.show();
+      this._typed = ev === 'input' && !this._fromPanel;
       if (ev === 'change') { this._at = h; this.markTouched(); }
       this.emit(ev, { value: h });
     }

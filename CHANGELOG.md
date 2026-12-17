@@ -2,6 +2,14 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.18 — 2026-12-17
+
+- Colour picker: with `swatches`, a last rainbow button after the suggested colours ("Another colour", in Italian "Un altro
+  colore") opens the panel, or the system picker where that is the one in use. It is the pressed one (`aria-pressed`) when the
+  value is none of the suggested colours. The suggestions inside the panel do not have it.
+- Colour picker: a code typed by hand now gives `change` when the field is left or Enter is pressed. It gave only `input`,
+  as the value was already set while typing; the same happened with the system picker.
+
 ## 1.3.17 — 2026-12-14
 
 - Readable text by default: `auto-text` is now on in every component that has it, with nothing to write, and it no longer

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "readme": "SavComponents 1.3.17: generated from dist/sav.js and docs/components.js by tests/types.test.js.",
+  "readme": "SavComponents 1.3.18: generated from dist/sav.js and docs/components.js by tests/types.test.js.",
   "modules": [
     {
       "kind": "javascript-module",
@@ -2525,7 +2525,7 @@
             },
             {
               "name": "swatches",
-              "description": "Suggested colours, separated by commas: #ef4444,#22c55e…",
+              "description": "Suggested colours, separated by commas: #ef4444,#22c55e… After them a rainbow button opens the picker for any other colour; it is the pressed one when the value is none of them.",
               "type": {
                 "text": "string"
               },
@@ -2680,7 +2680,7 @@
             },
             {
               "name": "change",
-              "description": "The colour is chosen (a drag or a key in the panel ends, the panel closes, a code is typed): detail.value (\"\" when cleared)."
+              "description": "The colour is chosen (a drag or a key in the panel ends, the panel closes, the field is left or Enter is pressed after typing a code): detail.value (\"\" when cleared)."
             },
             {
               "name": "sav-show · sav-hide",
