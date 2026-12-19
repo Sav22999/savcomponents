@@ -1,12 +1,12 @@
 /*!
- * SavComponents v1.3.18 — web components, no dependencies
+ * SavComponents v1.3.19 — web components, no dependencies
  * Load dist/sav.css first: every component reads its --sav-* custom properties.
  */
 (() => {
   'use strict';
   if (window.Sav && window.Sav.version) return;
 
-  const Sav = (window.Sav = { version: '1.3.18' });
+  const Sav = (window.Sav = { version: '1.3.19' });
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -23,6 +23,12 @@
 
   let uid = 0;
   const nextId = (p = 'sav') => `${p}-${++uid}`;
+
+  /* How the person moves now: the last pointer press or key. A focus that a component moves by itself (a dialog, a menu that
+     opens) shows its ring only after a key, as :focus-visible does for the person's own focus. */
+  let byPointer = false;
+  addEventListener('pointerdown', () => { byPointer = true; }, true);
+  addEventListener('keydown', (e) => { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) byPointer = false; }, true);
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /** An address the components go to by themselves (search suggestions, commands): relative, http(s), mailto or tel; '' for
@@ -891,11 +897,23 @@
     }
     /** No text: no empty label box (so no gap), and a button with only an icon becomes square */
     syncLabel() {
-      const hasText = [...this.childNodes].some((n) => (n.nodeType === 3 && n.textContent.trim()) || (n.nodeType === 1 && !n.slot && n.localName !== 'sav-icon' && n.localName !== 'svg'));
+      // a label in an element that the page hides (<span class="lbl"> shown only on wide screens) counts as no text: those
+      // elements are watched, so the button turns square when it is hidden and back when it shows again
+      const els = [...this.children].filter((n) => !n.slot && n.localName !== 'sav-icon' && n.localName !== 'svg');
+      const shown = (n) => { try { return getComputedStyle(n).display !== 'none'; } catch { return true; } };
+      if (els.length && window.ResizeObserver) {
+        this._lro ||= new ResizeObserver(() => this.syncLabel());
+        this._lrw ||= new WeakSet();
+        for (const n of els) if (!this._lrw.has(n)) { this._lrw.add(n); this._lro.observe(n); }
+      }
+      const hasText = [...this.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || els.some(shown);
       // square only with exactly one icon: an icon plus an arrow (or two icons) needs a wider button
       const icons = (this.hasAttribute('icon') ? 1 : 0) + (this.hasAttribute('icon-end') ? 1 : 0) + this.querySelectorAll(':scope > sav-icon, :scope > svg, :scope > [slot="prefix"], :scope > [slot="suffix"]').length;
       const onlyIcon = !hasText && icons === 1;
       this.$('.label').hidden = !this.hasSlot();
+      // with its label hidden the box of the label takes no room (no gap beside the icon); its element still lays out, so the
+      // watcher sees it come back
+      this.$('.label').style.display = !hasText && els.length && !this.querySelector(':scope > sav-icon:not([slot]), :scope > svg:not([slot])') ? 'contents' : '';
       this.toggleAttribute('data-icon-only', !!onlyIcon && !this.caret);
     }
     sync() {
@@ -3372,7 +3390,7 @@
       if (!this._v) return '';
       const [h, m] = this._v.split(':').map(Number);
       const zone = this.showsZone ? `<span class="tz">${esc(this.zoneName())}</span>` : '';
-      try { return esc(new Intl.DateTimeFormat(userLocale(this), { hour: 'numeric', minute: '2-digit', hourCycle: this.h12 ? 'h12' : 'h23', timeZone: 'UTC' }).format(Date.UTC(2000, 0, 1, h, m))) + zone; } catch { return this._v + zone; }
+      try { return esc(new Intl.DateTimeFormat(userLocale(this), { hour: this.h12 ? 'numeric' : '2-digit', minute: '2-digit', hourCycle: this.h12 ? 'h12' : 'h23', timeZone: 'UTC' }).format(Date.UTC(2000, 0, 1, h, m))) + zone; } catch { return this._v + zone; }
     }
     inRange(t) { const min = this.getAttribute('min'), max = this.getAttribute('max'); return !(min && t < min) && !(max && t > max); }
     /** True when some time of the hour H is in range (min and max may both fall inside it, e.g. 09:10–09:40). */
@@ -4235,12 +4253,14 @@
              font-family: var(--sav-font); box-shadow: var(--sav-shadow-lg); overflow: hidden; border: var(--sav-border-width) solid var(--sav-color-border);
              -webkit-backdrop-filter: var(--sav-backdrop, none); backdrop-filter: var(--sav-backdrop, none); }
     dialog[open] { display: flex; flex-direction: column; }
+    dialog:focus { outline: none; }
     dialog::backdrop { background: var(--sav-color-overlay); backdrop-filter: blur(2px); }
     .head { display: flex; align-items: center; gap: .75rem; padding: 1.1rem 1.25rem .4rem; }
     .title { flex: 1; margin: 0; font-size: var(--sav-font-size-lg); font-weight: var(--sav-font-weight-bold); line-height: 1.3; }
     :host([no-header]) .head { display: none; }
     .x { display: inline-flex; padding: .35rem; margin: -.35rem -.5rem -.35rem 0; border: 0; border-radius: var(--sav-radius-sm); background: none; color: var(--sav-color-text-muted); cursor: pointer; }
     .x:hover { color: var(--sav-color-text); background: var(--sav-color-surface-2); }
+    .x[hidden] { display: none; } /* no-close: its display above would draw it anyway */
     .x svg { width: 1.2rem; height: 1.2rem; }
     /* min-height: 0 — older Safari did not shrink a flex item inside a box with only a max-height: the body ran out of the dialog, cut */
     .head, .foot { flex: none; }
@@ -4302,6 +4322,9 @@
       document.documentElement.style.overflow = 'hidden';
       const auto = this.querySelector('[autofocus]');
       if (auto) auto.focus();
+      // opened with a click or a tap: the window itself takes the focus, not its first button (the browser would ring the X);
+      // Tab still goes to the first button. Opened from the keyboard the first button keeps it, with its ring
+      else if (byPointer) { this.dlg.tabIndex = -1; this.dlg.focus({ preventScroll: true }); }
       await this.dlg.animate(this.enterFrames(), { duration: 220 * motion(this), easing: 'cubic-bezier(.2,.7,.3,1)' }).finished.catch(() => {});
       this.emit('sav-after-show');
     }
@@ -4973,8 +4996,9 @@
     static styles = `
       :host { display: block; position: relative; outline: none; }
       .i { position: relative; isolation: isolate; display: flex; align-items: center; gap: .6rem; padding: var(--sav-menu-item-padding, .5rem .75rem); margin: 0 .3rem; border-radius: calc(var(--sav-radius) - 2px); color: var(--sav-color-text); font-size: var(--sav-font-size-md); cursor: pointer; user-select: none; white-space: nowrap; }
-      :host(:focus-visible) .i, .i:hover { background: var(--sav-color-surface-2); }
-      :host(:focus-visible) .i { box-shadow: inset 0 0 0 2px var(--sav-color-focus); }
+      /* data-pf: the menu gave it the focus after a click (the first item of a menu just opened): no ring, as :focus-visible */
+      :host(:focus-visible:not([data-pf])) .i, .i:hover { background: var(--sav-color-surface-2); }
+      :host(:focus-visible:not([data-pf])) .i { box-shadow: inset 0 0 0 2px var(--sav-color-focus); }
       /* the current item: the same highlight as the breadcrumb and the header (tint, tile, underline, inked block, glass, by style) */
       :host([current]) > .i { --_txt: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text))); color: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)));
         background: var(--sav-breadcrumb-current-bg, color-mix(in oklab, var(--sav-color-primary) 12%, transparent)); box-shadow: var(--sav-breadcrumb-current-shadow, none); font-weight: var(--sav-font-weight-semibold); }
@@ -4982,7 +5006,7 @@
       @media (forced-colors: active) { :host([current]) > .i { forced-color-adjust: none; background: Highlight; color: HighlightText; } :host([current]) > .i * { color: inherit; } }
       :host([data-has-current]:not([open])) > .i { font-weight: var(--sav-font-weight-semibold); }
       :host([variant="danger"]) .i { --_txt: var(--sav-color-danger); color: var(--sav-color-danger); }
-      :host([variant="danger"]) .i:hover, :host([variant="danger"]:focus-visible) .i { background: color-mix(in oklab, var(--sav-color-danger) 12%, transparent); }
+      :host([variant="danger"]) .i:hover, :host([variant="danger"]:focus-visible:not([data-pf])) .i { background: color-mix(in oklab, var(--sav-color-danger) 12%, transparent); }
       :host([disabled]) .i { opacity: .45; cursor: not-allowed; background: none; }
       .lab { flex: 1; }
       ::slotted([slot="prefix"]), ::slotted([slot="suffix"]) { color: var(--sav-color-text-muted); }
@@ -5020,6 +5044,7 @@
     static get observedAttributes() { return ['open', 'data-rail', 'disabled', 'checked', 'type', 'href', 'icon-collapsed', 'icon-expanded']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
+        this.addEventListener('focus', () => this.toggleAttribute('data-pf', byPointer));
         setHTML(this.shadowRoot, `<div class="i" part="base">${svgIcon('check', 'chk')}<slot name="prefix"></slot><span class="lab" part="label"><slot></slot></span><slot name="suffix"></slot>${svgIcon('chevron-right', 'arr')}</div><div class="sub" part="submenu"><slot name="submenu"></slot></div>`);
         this.$('slot[name="submenu"]').addEventListener('slotchange', () => this.sync());
         // href: the item is a link. The menu still fires sav-select first, then the page goes there (Enter does the same,
@@ -5086,7 +5111,7 @@
   class SavDropdown extends SavElement {
     static styles = [FLOAT, `
       :host { display: inline-block; position: relative; }
-      .menu { min-width: var(--min-width, 12rem); max-height: min(var(--max-height, 22rem), calc(100vh - 2rem)); flex-direction: column; padding: 0; border: var(--sav-border-width) solid var(--sav-color-border);
+      .menu { min-width: var(--min-width, 12rem); max-height: min(var(--max-height, 36rem), calc(100vh - 2rem)); flex-direction: column; padding: 0; border: var(--sav-border-width) solid var(--sav-color-border);
               border-radius: var(--sav-radius); background: var(--sav-color-surface); color: var(--sav-color-text); box-shadow: var(--sav-shadow-lg); font-family: var(--sav-font);
               -webkit-backdrop-filter: var(--sav-backdrop, none); backdrop-filter: var(--sav-backdrop, none); }
       .menu:popover-open, .menu.open { display: flex; animation: sav-menu calc(.16s * var(--sav-motion, 1)) var(--sav-easing); }
@@ -5130,7 +5155,8 @@
       const items = this.$('.items');
       // several choices: the sheet closes with Done, there is nothing to cancel
       const many = this.multiple || this.hasAttribute('stay-open');
-      if (!this._sheet.open([items], { label, attrs: { 'no-cancel': many, 'close-style': many ? 'text' : null } })) return false;
+      // one way to close: Cancel at the bottom for one choice (no X too), Done at the top for several
+      if (!this._sheet.open([items], { label, attrs: { 'no-cancel': many, 'no-close': !many, 'close-style': many ? 'text' : null } })) return false;
       items.classList.add('in-sheet');
       label ? items.setAttribute('aria-label', label) : items.removeAttribute('aria-label');
       this._sheet.el.addEventListener('sav-after-hide', () => items.classList.remove('in-sheet'), { once: true });
@@ -8322,6 +8348,7 @@
       const low = Math.min(0, ...stack.flat()), lo = this.getAttribute('min') !== null ? Number(this.getAttribute('min')) : low < 0 ? -niceMax(-low) : 0;
       const W = this.W, H = this.H, pad = { l: 40, r: 10, t: 12, b: 28 }, iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
       const X = (i) => pad.l + (iw * i) / (n - 1), Y = (v) => pad.t + ih - (ih * (v - lo)) / (max - lo);
+      const floor = Math.min(Math.max(0, lo), max); // where an area starts: 0, or the bottom of the scale when min is above 0 (it went under the axis)
       const line = (pts) => { if (!smooth) return pts.map((p, i) => `${i ? 'L' : 'M'}${p[0]} ${p[1]}`).join(''); let d = `M${pts[0][0]} ${pts[0][1]}`; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const mx = (x0 + x1) / 2; d += `C${mx} ${y0} ${mx} ${y1} ${x1} ${y1}`; } return d; };
       let g = '<g class="grid axis">';
       for (let k = 0; k <= 4; k++) { const y = pad.t + ih - (ih * k) / 4; g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y}" y2="${y}"/><text x="${pad.l - 6}" y="${y + 4}" text-anchor="end">${nfmt(lo + ((max - lo) / 4) * k)}</text>`; }
@@ -8332,8 +8359,8 @@
       const order = stacked ? [...ss.keys()].reverse() : [...ss.keys()];
       order.forEach((j) => {
         const s = ss[j], c = s.color || col(j), pts = stack[j].map((v, i) => [X(i), Y(v)]);
-        const base = stacked && j > 0 ? stack[j - 1].map((v, i) => [X(i), Y(v)]).reverse() : [[X(n - 1), Y(0)], [X(0), Y(0)]];
-        if (area) g += `<path d="${line(pts)}${stacked && j > 0 ? 'L' + base.map((p) => p.join(' ')).join('L') : `L${X(n - 1)} ${Y(0)}L${X(0)} ${Y(0)}`}Z" style="fill:color-mix(in oklab, ${c} ${stacked ? 55 : 20}%, transparent)"/>`;
+        const base = stacked && j > 0 ? stack[j - 1].map((v, i) => [X(i), Y(v)]).reverse() : [[X(n - 1), Y(floor)], [X(0), Y(floor)]];
+        if (area) g += `<path d="${line(pts)}${stacked && j > 0 ? 'L' + base.map((p) => p.join(' ')).join('L') : `L${X(n - 1)} ${Y(floor)}L${X(0)} ${Y(floor)}`}Z" style="fill:color-mix(in oklab, ${c} ${stacked ? 55 : 20}%, transparent)"/>`;
         // a dashed line cannot use the drawing entrance (it uses the dashes itself)
         const dash = this.dashOf(j);
         g += `<path ${dash ? '' : 'class="draw" pathLength="1"'} d="${line(pts)}" style="fill:none;stroke:${c};stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round${dash ? `;stroke-dasharray:${dash}` : ''}"/>`;

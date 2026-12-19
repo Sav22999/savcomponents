@@ -2,6 +2,19 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.19 — 2026-12-19
+
+- Focus that a component moves by itself shows its ring only after a key, as `:focus-visible` does: a dialog opened with a
+  click or a tap focuses the window itself (Tab still goes to the first button), while from the keyboard the first button
+  keeps the focus and its ring. The first item of a menu opened with the mouse has no ring either; the arrow keys bring it back.
+- Dialog and sheet: `no-close` really hides the X (its own `display` drew it anyway).
+- Dropdown on phones: a menu of one choice shows only Cancel at the bottom, no X as well.
+- Button: a label inside an element that the page hides (a `<span>` shown only on wide screens) counts as no text, so the
+  button turns square with its icon and back when the label shows again; the hidden label leaves no gap.
+- Time picker: hours with two digits in 24-hour time («08:00», not «8:00»), as clocks of 24 hours write them.
+- Dropdown: menus can grow to 36rem before they scroll (they were 22rem).
+- Line chart: an area starts at the bottom of the scale when `min` is above 0 (it went under the axis).
+
 ## 1.3.18 — 2026-12-17
 
 - Colour picker: with `swatches`, a last rainbow button after the suggested colours ("Another colour", in Italian "Un altro
