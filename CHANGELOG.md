@@ -2,6 +2,12 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.21 — 2026-12-20
+
+- Alert: the icon keeps a contrast of 3:1 on its tinted box in the light theme. A light colour such as warning (yellow) is
+  drawn no lighter than a lightness of .6; the dark theme keeps the colour as it is.
+- Level: the earned stars keep 3:1 on the label in the light theme, in the same way.
+
 ## 1.3.20 — 2026-12-20
 
 - Tooltip: taken out of the page while it waited to open (the pointer had just reached it, and the app drew that part of

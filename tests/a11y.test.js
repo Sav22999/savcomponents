@@ -93,6 +93,33 @@ module.exports = [
     },
   },
   {
+    name: 'alert icon and level stars: 3:1 on what is behind them, in the light theme; the dark theme keeps the colour',
+    async run({ mount, page, assert }) {
+      // the colours as sRGB (painted on a canvas and read back) and their contrast (WCAG 1.4.11)
+      const measure = () => page.evaluate(() => {
+        const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        const rgb = (css) => { g.clearRect(0, 0, 1, 1); g.fillStyle = '#000'; g.fillStyle = css; g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+        const lum = (c) => c.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100; };
+        const al = document.querySelector('#al').shadowRoot, lv = document.querySelector('#lv').shadowRoot;
+        const probe = document.createElement('span'); probe.style.backgroundColor = 'var(--_ab)'; al.append(probe);
+        const icon = rgb(getComputedStyle(al.querySelector('.ic')).color), box = rgb(getComputedStyle(probe).backgroundColor);
+        probe.remove();
+        const star = rgb(getComputedStyle(lv.querySelector('.st .on')).color), label = rgb(getComputedStyle(lv.querySelector('.st')).backgroundColor);
+        return { icon: ratio(icon, box), star: ratio(star, label), warning: rgb(getComputedStyle(document.documentElement).getPropertyValue('--sav-color-warning')), iconRgb: icon, starRgb: star };
+      });
+      const html = '<sav-alert id="al" variant="warning">Careful</sav-alert><sav-level id="lv" label="Tags" icon="code" stars="3"></sav-level>';
+      await mount(html, { theme: 'light' });
+      const light = await measure();
+      assert.ok(light.icon >= 3, `light: the warning icon has ${light.icon}:1 on its box`);
+      assert.ok(light.star >= 3, `light: the stars have ${light.star}:1 on their label`);
+      await mount(html, { theme: 'dark' });
+      const dark = await measure();
+      assert.deepEqual(dark.iconRgb, dark.warning, 'dark: the icon keeps the warning colour');
+      assert.deepEqual(dark.starRgb, dark.warning, 'dark: the stars keep the warning colour');
+    },
+  },
+  {
     name: 'charts: "patterns" tells the series apart without colour',
     async run({ mount, page, eq, assert }) {
       const series = '"series":[{"name":"One","values":[3,5,2]},{"name":"Two","values":[4,2,6]},{"name":"Three","values":[2,4,3]}]';
