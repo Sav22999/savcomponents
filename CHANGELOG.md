@@ -2,6 +2,11 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.20 — 2026-12-20
+
+- Tooltip: taken out of the page while it waited to open (the pointer had just reached it, and the app drew that part of
+  the page again), it no longer tries to open and no longer throws an error.
+
 ## 1.3.19 — 2026-12-19
 
 - Focus that a component moves by itself shows its ring only after a key, as `:focus-visible` does: a dialog opened with a

@@ -1,4 +1,4 @@
-/* SavComponents v1.3.19: TypeScript declarations. Generated from dist/sav.js and docs/components.js by tests/types.test.js
+/* SavComponents v1.3.20: TypeScript declarations. Generated from dist/sav.js and docs/components.js by tests/types.test.js
    (UPDATE_TYPES=1 sh tools/test.sh types): do not edit by hand. */
 export {};
 

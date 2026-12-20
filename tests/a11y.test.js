@@ -75,6 +75,24 @@ module.exports = [
     },
   },
   {
+    name: 'tooltip: taken out of the page while it waits to open, it does not open (no error)',
+    async run({ mount, page, eq }) {
+      await mount(`<div style="padding:120px"><sav-tooltip id="t" content="Soon gone"><sav-button>Hover me</sav-button></sav-tooltip></div>`);
+      const btn = await page.locator('#t sav-button').boundingBox();
+      // the pointer arrives (the tooltip waits its delay to open), and the page removes the element meanwhile, as an app
+      // that draws its toolbar again does: the run fails on any error in the page
+      await page.mouse.move(btn.x + btn.width / 2, btn.y + btn.height / 2);
+      await page.$eval('#t', (el) => el.remove());
+      await page.waitForTimeout(400);
+      eq(await page.evaluate(() => document.querySelector('#t')?.open ?? false), false, 'not open');
+      // put back, it opens again as usual
+      await mount(`<div style="padding:120px"><sav-tooltip id="t2" content="Here"><sav-button>Hover me</sav-button></sav-tooltip></div>`);
+      const b2 = await page.locator('#t2 sav-button').boundingBox();
+      await page.mouse.move(0, 0); await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2); await page.waitForTimeout(400);
+      eq(await page.$eval('#t2', (el) => el.open), true, 'another one still opens');
+    },
+  },
+  {
     name: 'charts: "patterns" tells the series apart without colour',
     async run({ mount, page, eq, assert }) {
       const series = '"series":[{"name":"One","values":[3,5,2]},{"name":"Two","values":[4,2,6]},{"name":"Three","values":[2,4,3]}]';
