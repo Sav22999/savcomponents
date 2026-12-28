@@ -1,17 +1,17 @@
-# SavComponents 1.3.22
+# SavComponents 1.3.23
 
 > SavComponents (www.savcomponents.com) is a free, open-source (MIT) library of 83 web components for websites and web apps, by Saverio Morelli: buttons, fields, pickers, dialogs, tabs, tables, charts and more, written as plain HTML tags (<sav-button>, <sav-input>, <sav-dialog>…). No framework and no build step: one stylesheet and one script. Themes with CSS custom properties, light and dark modes and five styles (Soft, Tilt, Sharp, Brutal, Glass). Accessible (keyboard, screen readers), English and Italian built in.
 
 ## Use it on any site
 
 ```html
-<link rel="stylesheet" href="https://www.savcomponents.com/v/1.3.22/sav.css" integrity="sha384-+fVPWT8EgCOh8trMX9XZLNuNK1wuIxQbzidpaD6qUL6/a9VmZa7J/vlI6tbOZ0Vc" crossorigin="anonymous">
-<script src="https://www.savcomponents.com/v/1.3.22/sav.js" defer integrity="sha384-VnkHMAfVhidGJDRUymwC4mH0L71Evx3au7KVPTVHUJSifuQTNw3bzMHawBP5e1jm" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://www.savcomponents.com/v/1.3.23/sav.css" integrity="sha384-8EHbIZBibjIcNbhQxGd7Cz5zTwGlMoCdsBjEpWS1OcGGTLLE1D0nWBDMoJAlXnvC" crossorigin="anonymous">
+<script src="https://www.savcomponents.com/v/1.3.23/sav.js" defer integrity="sha384-XzWlBgcT/cUj04vrsOXWjL5hBY2VlORB4toNoavyer53k60KAdVSU/0+4S7ht/vI" crossorigin="anonymous"></script>
 
 <sav-button>Hello</sav-button>
 ```
 
-- The address contains the version (1.3.22 is the latest): a site keeps working the same way when a newer release comes out.
+- The address contains the version (1.3.23 is the latest): a site keeps working the same way when a newer release comes out.
 - Styles: add a class to <html>: sav-style-tilt, sav-style-sharp, sav-style-brutal or sav-style-glass (Soft is the default). Modes: sav-theme-light, sav-theme-dark or sav-theme-auto.
 - Theming: override CSS custom properties such as --sav-color-primary, --sav-color-bg, --sav-radius, --sav-font after sav.css; the customiser on the site exports them, and a theme saved with an account has its own link (/theme/<id>.css).
 - Languages: the words the components write follow <html lang>; add one with Sav.addStrings(lang, {English: translation}).
@@ -1330,7 +1330,7 @@ Example — On phones:
 
 ### Theme choice — `<sav-theme-choice>`
 
-Light, Dark or Auto (follows the system), each with its icon: a menu or buttons. no-auto leaves only Light and Dark. With apply it switches the page by itself.
+Light, Dark or Auto (follows the system), each with its icon: a menu (the same field and list as the select and the language choice) or buttons. no-auto leaves only Light and Dark. With apply it switches the page by itself.
 
 Documentation: https://www.savcomponents.com/#theme-choice
 
@@ -1341,14 +1341,14 @@ Attributes:
 - `appearance` (menu · buttons): Default menu.
 - `icons-only` (boolean): Only the icons (the names stay for screen readers).
 - `apply` (boolean): Calls Sav.setMode() on change.
-- `label` (string): Name for screen readers (default "Theme").
 - `size` (sm · md · lg): 
-- `sheet-on-mobile` (boolean): With the menu: on phones it opens as an action sheet (sav-action-sheet), titled by label.
+- `sheet-on-mobile` (boolean): With the menu: on phones the list opens as a sheet from the bottom, like the select, titled by label.
 - `label` (string): Name of the choice (default Theme): for screen readers, and the title of the sheet on phones.
 
 Events:
 
 - `change`: detail.value
+- `sav-show · sav-hide`: With the menu: the list opened or closed.
 
 Example — Menu and buttons:
 
@@ -1938,8 +1938,8 @@ Example — History, with avatars and relative times:
 
 ```html
 <sav-timeline style="max-width: 26rem">
-  <sav-timeline-item heading="Ada changed the title" icon="pencil"><sav-relative-time datetime="2026-12-28T09:16:56.437Z"></sav-relative-time></sav-timeline-item>
-  <sav-timeline-item heading="Alan left a comment" icon="message-circle">“Looks good to me.” · <sav-relative-time datetime="2026-12-28T06:21:56.438Z"></sav-relative-time></sav-timeline-item>
+  <sav-timeline-item heading="Ada changed the title" icon="pencil"><sav-relative-time datetime="2026-12-28T12:52:50.813Z"></sav-relative-time></sav-timeline-item>
+  <sav-timeline-item heading="Alan left a comment" icon="message-circle">“Looks good to me.” · <sav-relative-time datetime="2026-12-28T09:57:50.813Z"></sav-relative-time></sav-timeline-item>
   <sav-timeline-item heading="Build failed" variant="danger" icon="x">2 tests did not pass · yesterday</sav-timeline-item>
 </sav-timeline>
 ```
@@ -1988,11 +1988,11 @@ Example — Past, future, and dates:
 
 ```html
 <ul style="margin: 0; line-height: 1.9">
-  <li>Saved <sav-relative-time datetime="2026-12-28T09:21:36.438Z"></sav-relative-time></li>
-  <li>Edited <sav-relative-time datetime="2026-12-28T08:39:56.438Z"></sav-relative-time></li>
-  <li>Created <sav-relative-time datetime="2026-12-27T09:21:56.438Z"></sav-relative-time></li>
-  <li>Renews <sav-relative-time datetime="2027-01-09T09:21:56.438Z"></sav-relative-time></li>
-  <li>In Italian: <sav-relative-time locale="it" datetime="2026-12-28T06:21:56.438Z"></sav-relative-time></li>
+  <li>Saved <sav-relative-time datetime="2026-12-28T12:57:30.813Z"></sav-relative-time></li>
+  <li>Edited <sav-relative-time datetime="2026-12-28T12:15:50.813Z"></sav-relative-time></li>
+  <li>Created <sav-relative-time datetime="2026-12-27T12:57:50.813Z"></sav-relative-time></li>
+  <li>Renews <sav-relative-time datetime="2027-01-09T12:57:50.813Z"></sav-relative-time></li>
+  <li>In Italian: <sav-relative-time locale="it" datetime="2026-12-28T09:57:50.813Z"></sav-relative-time></li>
   <li>As a date: <sav-relative-time format="date" datetime="2026-11-01T09:00"></sav-relative-time></li>
 </ul>
 ```

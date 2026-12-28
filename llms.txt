@@ -5,13 +5,13 @@
 ## Use it on any site
 
 ```html
-<link rel="stylesheet" href="https://www.savcomponents.com/v/1.3.22/sav.css" integrity="sha384-+fVPWT8EgCOh8trMX9XZLNuNK1wuIxQbzidpaD6qUL6/a9VmZa7J/vlI6tbOZ0Vc" crossorigin="anonymous">
-<script src="https://www.savcomponents.com/v/1.3.22/sav.js" defer integrity="sha384-VnkHMAfVhidGJDRUymwC4mH0L71Evx3au7KVPTVHUJSifuQTNw3bzMHawBP5e1jm" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://www.savcomponents.com/v/1.3.23/sav.css" integrity="sha384-8EHbIZBibjIcNbhQxGd7Cz5zTwGlMoCdsBjEpWS1OcGGTLLE1D0nWBDMoJAlXnvC" crossorigin="anonymous">
+<script src="https://www.savcomponents.com/v/1.3.23/sav.js" defer integrity="sha384-XzWlBgcT/cUj04vrsOXWjL5hBY2VlORB4toNoavyer53k60KAdVSU/0+4S7ht/vI" crossorigin="anonymous"></script>
 
 <sav-button>Hello</sav-button>
 ```
 
-- The address contains the version (1.3.22 is the latest): a site keeps working the same way when a newer release comes out.
+- The address contains the version (1.3.23 is the latest): a site keeps working the same way when a newer release comes out.
 - Styles: add a class to <html>: sav-style-tilt, sav-style-sharp, sav-style-brutal or sav-style-glass (Soft is the default). Modes: sav-theme-light, sav-theme-dark or sav-theme-auto.
 - Theming: override CSS custom properties such as --sav-color-primary, --sav-color-bg, --sav-radius, --sav-font after sav.css; the customiser on the site exports them, and a theme saved with an account has its own link (/theme/<id>.css).
 - Languages: the words the components write follow <html lang>; add one with Sav.addStrings(lang, {English: translation}).
@@ -55,7 +55,7 @@
 - [Chip input](https://www.savcomponents.com/#chip-input): `<sav-chip-input>` A field whose values are chips: type one and press Enter, a comma or a semicolon, or paste a list; × or Backspace removes them. With kind="color" each chip is a colour with its swatch; with kind="number" only numbers go in. The value is the list.
 - [Language choice](https://www.savcomponents.com/#language-choice): `<sav-language-choice>` Choose a language from a complete list (about 140, already there): flag on the left, ISO 639-3 code on the right, search, one or many. Variants have their own flag (British and American English); several languages can share one (India, Spain, Switzerland). Names are in the page language, or in each language itself.
 - [Country choice](https://www.savcomponents.com/#country-choice): `<sav-country-choice>` Choose a country from the complete ISO list (249, already there): flag on the left, ISO 3166 code on the right (alpha-3 by default), search by name or code, one or many. Names follow the page language.
-- [Theme choice](https://www.savcomponents.com/#theme-choice): `<sav-theme-choice>` Light, Dark or Auto (follows the system), each with its icon: a menu or buttons. no-auto leaves only Light and Dark. With apply it switches the page by itself.
+- [Theme choice](https://www.savcomponents.com/#theme-choice): `<sav-theme-choice>` Light, Dark or Auto (follows the system), each with its icon: a menu (the same field and list as the select and the language choice) or buttons. no-auto leaves only Light and Dark. With apply it switches the page by itself.
 - [Drop zone](https://www.savcomponents.com/#dropzone): `<sav-dropzone>` An area that accepts things dragged from outside the page: files (upload), or text, links and HTML from other pages and apps — also pasted with Cmd/Ctrl+V. Accepted types, maximum size, one or many, a list of what was dropped. It belongs to forms.
 - [Range](https://www.savcomponents.com/#range): `<sav-range>` A slider for numbers within a range.
 - [Double range](https://www.savcomponents.com/#range-dual): `<sav-range-dual>` A slider with two handles for a span: a start and an end, such as a price band, an age group or a period between two dates. Each handle works with the keyboard like a normal slider.
