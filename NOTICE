@@ -5,7 +5,7 @@ Third-party material
 
 Most icons in icons/<version>/ (the icon sets shared by every library version) come from Lucide
 (https://lucide.dev), released under the ISC License: see
-icons/<version>/LICENSE-lucide.txt. The font fonts/stack-sans-notch.ttf (Stack Sans Notch,
+icons/<version>/LICENSE-lucide.txt. A few of them are also written in dist/sav.js. The font fonts/stack-sans-notch.ttf (Stack Sans Notch,
 https://github.com/DylanYoungKoto/Stack-Sans) is used only for the author's signature and keeps its own licence,
 the SIL Open Font License 1.1: see fonts/OFL.txt.
 

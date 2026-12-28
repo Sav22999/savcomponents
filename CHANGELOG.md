@@ -2,6 +2,15 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.22 — 2026-12-28
+
+- Video and audio: the Replay icon at the end shows also where the page cannot load anything from another site (a
+  Content-Security-Policy with `connect-src 'self'`, a page offline). It was loaded from the icon set only then, so the big
+  button stayed empty; the same for the icons of volume, loop, captions and picture in picture.
+- Every icon that a component draws by itself is now in the library: also the ones of the colour picker (the eyedropper),
+  the dropzone (a file), the stat (going down), the infinite scroll (Try again) and the menu. The drawings are the same.
+- Stat: the arrow going down is as large as the one going up. It came from the icon set, and was drawn a little larger.
+
 ## 1.3.21 — 2026-12-20
 
 - Alert: the icon keeps a contrast of 3:1 on its tinted box in the light theme. A light colour such as warning (yellow) is
