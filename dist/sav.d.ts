@@ -1,4 +1,4 @@
-/* SavComponents v1.3.22: TypeScript declarations. Generated from dist/sav.js and docs/components.js by tests/types.test.js
+/* SavComponents v1.3.23: TypeScript declarations. Generated from dist/sav.js and docs/components.js by tests/types.test.js
    (UPDATE_TYPES=1 sh tools/test.sh types): do not edit by hand. */
 export {};
 
@@ -772,7 +772,7 @@ declare global {
     readonly validity: ValidityState;
     value: any;
   }
-  /** Light, Dark or Auto (follows the system), each with its icon: a menu or buttons. no-auto leaves only Light and Dark. With apply it switches the page by itself. */
+  /** Light, Dark or Auto (follows the system), each with its icon: a menu (the same field and list as the select and the language choice) or buttons. no-auto leaves only Light and Dark. With apply it switches the page by itself. */
   interface SavThemeChoice extends HTMLElement {
     /** With no-auto, “auto” (or no value) shows the mode the system uses right now. */
     value: 'light' | 'dark' | 'auto';

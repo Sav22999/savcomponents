@@ -55,7 +55,7 @@
     'copy-button': [['Copying', 'fallback', 'Needs a secure page (https or localhost) for the Clipboard API; elsewhere it falls back to the older copy command, which some browsers refuse.']],
     'favourite-button': [['Remembering', 'differs', 'Kept in the browser (localStorage): private windows may forget it when closed.']],
     'new-label': [['Seen once', 'differs', 'seen-key is kept in the browser (localStorage): private windows may forget it.']],
-    'theme-choice': [['Auto', 'ok', 'Follows the light or dark setting of the system in every browser.']],
+    'theme-choice': [POPOVER, ['Auto', 'ok', 'Follows the light or dark setting of the system in every browser.']],
     dropzone: [['Dragging files', 'differs', 'On computers files can be dragged in; on phones and tablets the field opens the system file picker instead.']],
     sortable: [['Touch', 'ok', 'Mouse, touch and pen through pointer events, in every browser; the keyboard too.']],
     otp: [['Codes from messages', 'differs', 'iOS and Android offer to fill the code from an SMS (autocomplete="one-time-code"); computers do not.']],

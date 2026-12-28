@@ -2,6 +2,18 @@
 
 Every version is published at `https://savcomponents.com/v/<version>/` and never changes afterwards.
 
+## 1.3.23 — 2026-12-28
+
+- Theme choice: the menu looks and works like the language choice (and every select): the same field, an arrow that turns
+  when it opens, the chosen theme coloured and bold on a light row, the focus on it when the list opens, letters and ← → on
+  the closed field, and with `sheet-on-mobile` the same sheet with Done. It was a button with a menu, with only a tick on
+  the chosen theme. Attributes, `value` and the `change` event are the same.
+- Select, date and time picker, language and country choice: with `aria-label` and no visible label, screen readers read that
+  name and then the value («Style, Tilt»). They read only the value.
+- Select, language and country choice: after a choice the focus goes back to the field (it was lost on the page), and with
+  `multiple` the keys go on working in the open list after the first choice.
+- Select, language and country choice: a value with an icon or a flag is centred in the field (it was about 1px off).
+
 ## 1.3.22 — 2026-12-28
 
 - Video and audio: the Replay icon at the end shows also where the page cannot load anything from another site (a

@@ -31,6 +31,26 @@ module.exports = [
     },
   },
   {
+    name: 'select: after a choice the focus is on the field; with multiple the list keeps it and the keys go on',
+    async run({ mount, page, keys, prop, eq }) {
+      await mount(`<sav-select id="s" label="Fruit">${options}</sav-select><sav-select id="m" label="Many" multiple>${options}</sav-select>
+        <sav-select id="q" label="Search" multiple searchable>${options}</sav-select>`);
+      const on = (sel) => page.$eval(sel, (el) => { const a = el.shadowRoot.activeElement; return a && (a.className || a.localName); });
+      await page.click('#s .trigger'); await page.waitForTimeout(200);
+      await page.click('#s .opt[data-i="2"]'); await page.waitForTimeout(200);
+      eq([await prop('#s', 'value'), await on('#s')], ['banana', 'trigger'], 'by pointer');
+      await keys('Enter'); await page.waitForTimeout(200); await keys('ArrowUp', 'Enter'); await page.waitForTimeout(200);
+      eq([await prop('#s', 'value'), await on('#s')], ['apricot', 'trigger'], 'by keyboard');
+      for (const [id, el] of [['#m', 'list'], ['#q', 'input']]) {
+        await page.focus(id); await keys('Enter'); await page.waitForTimeout(200);
+        await keys('Enter', 'ArrowDown', 'Enter');
+        eq([await prop(id, 'value'), await on(id)], [['apple', 'apricot'], el], `${id}: two choices in a row`);
+        await keys('Escape'); await page.waitForTimeout(200);
+        eq(await on(id), 'trigger', `${id}: closed, back on the field`);
+      }
+    },
+  },
+  {
     name: 'menu and tree: type-ahead moves the focus',
     async run({ mount, page, type, pause, focused, eq }) {
       await mount(`<sav-menu id="m"><sav-menu-item>New</sav-menu-item><sav-menu-item>Open</sav-menu-item><sav-menu-item>Save</sav-menu-item><sav-menu-item>Save as</sav-menu-item><sav-menu-item>Share</sav-menu-item></sav-menu>

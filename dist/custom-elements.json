@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "readme": "SavComponents 1.3.22: generated from dist/sav.js and docs/components.js by tests/types.test.js.",
+  "readme": "SavComponents 1.3.23: generated from dist/sav.js and docs/components.js by tests/types.test.js.",
   "modules": [
     {
       "kind": "javascript-module",
@@ -8991,7 +8991,7 @@
           "name": "SavThemeChoice",
           "tagName": "sav-theme-choice",
           "customElement": true,
-          "description": "Light, Dark or Auto (follows the system), each with its icon: a menu or buttons. no-auto leaves only Light and Dark. With apply it switches the page by itself.",
+          "description": "Light, Dark or Auto (follows the system), each with its icon: a menu (the same field and list as the select and the language choice) or buttons. no-auto leaves only Light and Dark. With apply it switches the page by itself.",
           "attributes": [
             {
               "name": "value",
@@ -9042,7 +9042,7 @@
             },
             {
               "name": "label",
-              "description": "Name for screen readers (default \"Theme\").",
+              "description": "Name of the choice (default Theme): for screen readers, and the title of the sheet on phones.",
               "type": {
                 "text": "string"
               },
@@ -9050,7 +9050,7 @@
             },
             {
               "name": "sheet-on-mobile",
-              "description": "With the menu: on phones it opens as an action sheet (sav-action-sheet), titled by label.",
+              "description": "With the menu: on phones the list opens as a sheet from the bottom, like the select, titled by label.",
               "type": {
                 "text": "boolean"
               },
@@ -9086,6 +9086,10 @@
             {
               "name": "change",
               "description": "detail.value"
+            },
+            {
+              "name": "sav-show · sav-hide",
+              "description": "With the menu: the list opened or closed."
             }
           ],
           "slots": [],

@@ -673,9 +673,9 @@ window.SAVC_DOCS = [
     events: [['change · input', 'Like the select.'], ['sav-show · sav-hide', 'The list or calendar opened or closed.']],
   },
   {
-    builtFrom: ['dropdown', 'button'],
+    builtFrom: ['select'],
     id: 'theme-choice', name: 'Theme choice', play: { tag: 'sav-theme-choice', attrs: {} }, tag: 'sav-theme-choice', group: 'Forms', icon: 'theme-auto',
-    desc: 'Light, Dark or Auto (follows the system), each with its icon: a menu or buttons. no-auto leaves only Light and Dark. With apply it switches the page by itself.',
+    desc: 'Light, Dark or Auto (follows the system), each with its icon: a menu (the same field and list as the select and the language choice) or buttons. no-auto leaves only Light and Dark. With apply it switches the page by itself.',
     demos: [
       { title: 'Menu and buttons', html: `<sav-theme-choice value="auto"></sav-theme-choice>
 <sav-theme-choice appearance="buttons" value="light"></sav-theme-choice>
@@ -683,11 +683,11 @@ window.SAVC_DOCS = [
       { title: 'Only light and dark (no Auto)', html: `<sav-theme-choice no-auto value="light"></sav-theme-choice>
 <sav-theme-choice appearance="buttons" no-auto value="dark"></sav-theme-choice>
 <sav-theme-choice appearance="buttons" icons-only no-auto></sav-theme-choice>` },
-      { title: 'On phones', html: `<sav-theme-choice sheet-on-mobile label="Theme: action sheet" value="auto"></sav-theme-choice>
-<sav-theme-choice label="Theme: menu under the button" value="auto"></sav-theme-choice>` },
+      { title: 'On phones', html: `<sav-theme-choice sheet-on-mobile label="Theme: sheet from the bottom" value="auto"></sav-theme-choice>
+<sav-theme-choice label="Theme: list under the field" value="auto"></sav-theme-choice>` },
     ],
-    attrs: [['value', 'light · dark · auto', 'With no-auto, “auto” (or no value) shows the mode the system uses right now.'], ['no-auto', 'boolean', 'Only Light and Dark: the Auto choice is not offered.'], ['appearance', 'menu · buttons', 'Default menu.'], ['icons-only', 'boolean', 'Only the icons (the names stay for screen readers).'], ['apply', 'boolean', 'Calls Sav.setMode() on change.'], ['label', 'string', 'Name for screen readers (default "Theme").'], ['size', 'sm · md · lg', ''], ['sheet-on-mobile', 'boolean', 'With the menu: on phones it opens as an action sheet (sav-action-sheet), titled by label.'], ['label', 'string', 'Name of the choice (default Theme): for screen readers, and the title of the sheet on phones.']],
-    events: [['change', 'detail.value']],
+    attrs: [['value', 'light · dark · auto', 'With no-auto, “auto” (or no value) shows the mode the system uses right now.'], ['no-auto', 'boolean', 'Only Light and Dark: the Auto choice is not offered.'], ['appearance', 'menu · buttons', 'Default menu.'], ['icons-only', 'boolean', 'Only the icons (the names stay for screen readers).'], ['apply', 'boolean', 'Calls Sav.setMode() on change.'], ['size', 'sm · md · lg', ''], ['sheet-on-mobile', 'boolean', 'With the menu: on phones the list opens as a sheet from the bottom, like the select, titled by label.'], ['label', 'string', 'Name of the choice (default Theme): for screen readers, and the title of the sheet on phones.']],
+    events: [['change', 'detail.value'], ['sav-show · sav-hide', 'With the menu: the list opened or closed.']],
   },
   {
     builtFrom: ['button', 'list'],

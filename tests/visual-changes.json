@@ -1,4 +1,5 @@
 {
+  "1.3.23": ["theme-choice", "language-choice", "country-choice"],
   "1.3.22": ["stat"],
   "1.3.21": ["alert", "level-path"],
   "1.3.18": ["color-picker"],
